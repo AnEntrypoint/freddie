@@ -1,0 +1,106 @@
+{
+ "stdout": "TOOLS-DONE\n",
+ "calls": [
+  {
+   "name": "read",
+   "args": {
+    "file_path": "WORKSPACE/a.txt"
+   },
+   "isError": false,
+   "text": "<path>WORKSPACE/a.txt</path>\n<type>file</type>\n<content>\n1: line one\n2: line two\n3: line three\n\n(End of file - total 3 lines)\n</content>"
+  },
+  {
+   "name": "read",
+   "args": {
+    "file_path": "WORKSPACE/a.txt",
+    "offset": 2,
+    "limit": 1
+   },
+   "isError": false,
+   "text": "<path>WORKSPACE/a.txt</path>\n<type>file</type>\n<content>\n2: line two\n\n(Showing lines 2-2 of 3. Use offset=3 to continue.)\n</content>"
+  },
+  {
+   "name": "read",
+   "args": {
+    "file_path": "WORKSPACE/missing.txt"
+   },
+   "isError": true,
+   "text": "Error: cannot read \"WORKSPACE/missing.txt\": not found"
+  },
+  {
+   "name": "glob",
+   "args": {
+    "pattern": "**/*.js",
+    "path": "WORKSPACE"
+   },
+   "isError": false,
+   "text": "sub/b.js"
+  },
+  {
+   "name": "grep",
+   "args": {
+    "pattern": "line t",
+    "path": "WORKSPACE",
+    "include": "*.txt"
+   },
+   "isError": false,
+   "text": "Found 2 matches\n\na.txt\nLine 2: line two\nLine 3: line three"
+  },
+  {
+   "name": "write",
+   "args": {
+    "file_path": "WORKSPACE/new.txt",
+    "content": "hello\n"
+   },
+   "isError": false,
+   "text": "<path>WORKSPACE/new.txt</path>\n<type>file</type>\n<content>\nCreated file\n</content>"
+  },
+  {
+   "name": "edit",
+   "args": {
+    "file_path": "WORKSPACE/a.txt",
+    "old_string": "line two",
+    "new_string": "LINE TWO"
+   },
+   "isError": false,
+   "text": "The file WORKSPACE/a.txt has been updated successfully."
+  },
+  {
+   "name": "edit",
+   "args": {
+    "file_path": "WORKSPACE/a.txt",
+    "old_string": "not in the file",
+    "new_string": "x"
+   },
+   "isError": true,
+   "text": "Error: old_string was not found in \"WORKSPACE/a.txt\""
+  },
+  {
+   "name": "write",
+   "args": {
+    "file_path": "OUTSIDE/escape.txt",
+    "content": "no\n"
+   },
+   "isError": true,
+   "text": "Error: [sandbox: file access denied under workspace-write mode]\n[sandbox: escalation available — retry this exact operation once with sandbox_permissions (the narrowest wider mode that suffices) + justification; the approval prompt asks the user]"
+  },
+  {
+   "name": "todo_write",
+   "args": {
+    "todos": [
+     {
+      "content": "first",
+      "status": "pending"
+     }
+    ]
+   },
+   "isError": false,
+   "text": "Updated todo list: 1 pending, 0 in progress, 0 completed."
+  }
+ ],
+ "files": {
+  "a": "line one\nLINE TWO\nline three\n",
+  "created": "hello\n",
+  "escaped": false
+ }
+}
