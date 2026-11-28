@@ -43,3 +43,11 @@ The [CLI behavior reference](reference/README.md) owns exact layer precedence, f
 ## Development
 
 The workspace is buildless: from the repository root, `pnpm freddie <args...>` runs `apps/cli/src/bin.js` directly under Node and forwards every argument — no build step is required, in a fresh checkout or otherwise; the [source-execution reference](reference/README.md#source-execution) owns the module-resolution contract.
+
+## Parity witnesses for the Stage 5 cuts
+
+These run the real CLI against a local fake streaming model server, under Node or edge.js, and are the "before the cut" half of each witness:
+
+- `test/headless-turn.js`: `--profile headless "say hi"` prints the streamed answer; the server sees a bearer key, a usage-reporting stream, a system prompt and the tool list.
+- `test/agent-turn.js`: a two-step turn where the model calls `read` on a file in the workspace and then answers. It compares the stdout, the session log's event-type sequence (title events excluded; the log is written uncompressed through a patch overlay so the check does not depend on zstd), the tool call and result, and that the file contents reached the model in the follow-up request, against `test/agent-turn-fixture.json` (`--write` re-records it).
+- `test/resolve-plugins.js`: every bundle row resolves to the same file under Node and `resolveFrom`.
