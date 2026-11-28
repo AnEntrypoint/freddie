@@ -1,0 +1,173 @@
+{
+ "events": [
+  {
+   "type": "reasoning_delta",
+   "text": "thinking it over"
+  },
+  {
+   "type": "text_delta",
+   "text": "checking "
+  },
+  {
+   "type": "tool_start",
+   "id": "call_a",
+   "name": "read",
+   "input": {
+    "file_path": "/w/a"
+   }
+  },
+  {
+   "type": "tool_start",
+   "id": "call_b",
+   "name": "read",
+   "input": {
+    "file_path": "/w/b"
+   }
+  },
+  {
+   "type": "text_delta",
+   "text": "FX-DONE"
+  }
+ ],
+ "executed": [
+  {
+   "input": {
+    "file_path": "/w/a"
+   },
+   "executionId": "call_a",
+   "hasSignal": true
+  },
+  {
+   "input": {
+    "file_path": "/w/b"
+   },
+   "executionId": "call_b",
+   "hasSignal": true
+  }
+ ],
+ "result": {
+  "stopReason": "end_turn"
+ },
+ "requests": [
+  {
+   "url": "/chat/completions",
+   "authorization": "Bearer k",
+   "model": "m1",
+   "stream": null,
+   "streamOptions": null,
+   "maxTokens": null,
+   "thinking": null,
+   "reasoningEffort": null,
+   "bodyKeys": [
+    "messages",
+    "model",
+    "tools"
+   ],
+   "toolNames": [
+    "read"
+   ],
+   "roles": [
+    "system",
+    "user",
+    "assistant",
+    "tool",
+    "user"
+   ],
+   "first": {
+    "role": "system",
+    "content": "be brief"
+   },
+   "history": [
+    {
+     "role": "user",
+     "content": "earlier question"
+    },
+    {
+     "role": "assistant",
+     "content": "earlier answer",
+     "tool_calls": [
+      {
+       "id": "old_1",
+       "type": "function",
+       "function": {
+        "name": "read",
+        "arguments": "{\"file_path\":\"x\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "old_1",
+     "content": "old contents"
+    }
+   ],
+   "last": {
+    "role": "user",
+    "content": "now"
+   }
+  },
+  {
+   "url": "/chat/completions",
+   "authorization": "Bearer k",
+   "model": "m1",
+   "stream": null,
+   "streamOptions": null,
+   "maxTokens": null,
+   "thinking": null,
+   "reasoningEffort": null,
+   "bodyKeys": [
+    "messages",
+    "model",
+    "tools"
+   ],
+   "toolNames": [
+    "read"
+   ],
+   "roles": [
+    "system",
+    "user",
+    "assistant",
+    "tool",
+    "user",
+    "assistant",
+    "tool",
+    "tool"
+   ],
+   "first": {
+    "role": "system",
+    "content": "be brief"
+   },
+   "history": [
+    {
+     "role": "user",
+     "content": "earlier question"
+    },
+    {
+     "role": "assistant",
+     "content": "earlier answer",
+     "tool_calls": [
+      {
+       "id": "old_1",
+       "type": "function",
+       "function": {
+        "name": "read",
+        "arguments": "{\"file_path\":\"x\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "old_1",
+     "content": "old contents"
+    }
+   ],
+   "last": {
+    "role": "tool",
+    "tool_call_id": "call_b",
+    "content": "file contents\n\n part two"
+   }
+  }
+ ]
+}

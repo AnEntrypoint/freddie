@@ -12,12 +12,16 @@ Agent engine over `fx:host/agent`. Loading this plugin registers `ctx.agentEngin
 - `runToolCall` is the loop's own tool pipeline for one call (`tool/call`, the permission and approval gates in `prepare`, dispatch, `tool/result`). Denials and approvals therefore happen inside the custom tool, and no blocking `beforeTool` hook is needed while fx's native tools stay off.
 - A tool that concludes the turn aborts the fx prompt and completes the step. `max_output_tokens` ends the step as `max-tokens`; an error turn throws.
 
-## Contract assumed from fx
+## Contract, checked against fx 43302a0e
 
-- `agent(options)` accepts `instructions`, `tools` (`{ name, description, inputSchema, execute(input, { signal, executionId }) }`), `nativeTools: false`, `model` and `customProvider` (`{ provider: { name, baseUrl, protocol, models }, credentials() => { apiKey } }`).
-- `agent.session(id, { context, instructions }).prompt(input, { signal })` returns a turn that is an async iterable of events `{ type: 'text_delta' | 'reasoning_delta', text }` and `{ type: 'tool_start', id, name, input }`, with `result` resolving to `{ stopReason, error? }` (`end_turn`, `max_output_tokens`, `cancelled`, `error`, `refused`).
-- Every `tool_start` of a model message is delivered before the first `execute` of that message, and `executionId` equals the `tool_start` id (the engine falls back to the first unclaimed call of the same name).
-- `context` accepts freddie messages as they are.
+`test/fx-contract.js` runs a probe that imports no freddie package under fx's own edge binary (`FX_BIN`, default `/workspace/tmp/fx/edge-43302a0e/fx`; skipped when absent) against a local fake provider, and compares fx's behaviour with `test/fx-contract-fixture.json`:
+
+- `agent(options)` takes `instructions`, `tools` (`{ name, description, inputSchema, execute(input, { signal, executionId }) }`), `nativeTools: false`, `model`, `customProvider` (`{ provider: { name, baseUrl, protocol, models }, credentials() }`) and, for a loopback provider, `allowLoopback: true` (without it `web_fetch` refuses non-public addresses).
+- `agent.session(id, { context, instructions }).prompt(input, { signal })` returns an async iterable of `reasoning_delta`, `text_delta` and `tool_start { id, name, input }` events and a `result` promise of `{ stopReason, error? }`.
+- Every `tool_start` of a model message arrives before the first `execute`, and `executionId` is the `tool_start` id. A tool result may be `{ content, isError }` with a parts array; fx joins the parts with a blank line. Freddie's message format is accepted as `context`.
+- The model call is **not streamed**: one non-streaming `POST /chat/completions` per model message, so a message yields one `text_delta`.
+
+Where it differs from the provider path freddie uses today (`packages/llm/llm-deepseek`), the request body carries only `model`, `messages` and `tools`: no `stream` or `stream_options` (so no usage), no `max_tokens` unless `options.maxTokens` is set (freddie sends 256000 by default), no `thinking` or `reasoning_effort`, no `temperature` or `stop`, and reasoning blocks of earlier messages are not replayed. Events carry no usage and no per-call `request/header`. A provider cut onto this path therefore changes behaviour and does not pass `packages/llm/llm-deepseek/test/provider-parity.js` as it stands.
 
 ## Config
 
@@ -47,4 +51,4 @@ The request prefix is the loop's. Whether fx keeps the prefix byte-stable across
 
 - **One freddie step is one fx prompt.** fx may call the model several times inside it; only the first call has a `request/header` event, and steering and `next-step` inbox messages wait for the prompt to end.
 - **No usage on messages.** The event stream carries none.
-- **Not run against a real fx.** The tests use a fake agent that implements the contract above (`test/engine.mjs`, run with `fx js`).
+- **The engine has not run against a real fx.** `test/engine.mjs` uses a fake agent; fx's binary cannot load freddie packages yet because it loads `@freddie/freddie-runtime` twice (see the double-load note), so only the contract probe above runs under fx.
