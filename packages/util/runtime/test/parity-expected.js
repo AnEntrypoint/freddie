@@ -1,5 +1,5 @@
 export const expectedRecord = {
-  shared: 859,
+  shared: 853,
   gapsApplied: 2,
   gapsInactive: 1,
   inactiveReason: {

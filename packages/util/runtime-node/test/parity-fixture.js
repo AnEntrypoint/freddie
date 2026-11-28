@@ -14,9 +14,7 @@ const serialized = (fixture) => '{"version":1,"runtime":"node","shared":[\n' + f
 const writing = process.argv.includes('--write')
 process.argv.splice(2)
 
-const skip = process.versions.edge === undefined
-  ? new Set([...EDGE_DIFFERENCES].filter(name => name.startsWith('crypto.createHash md4')))
-  : EDGE_DIFFERENCES
+const skip = process.versions.edge === undefined ? new Set() : EDGE_DIFFERENCES
 const captured = await captureCases()
 
 if (writing) {

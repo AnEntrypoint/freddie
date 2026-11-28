@@ -1,9 +1,7 @@
 import '@freddie/freddie-runtime-node/install-node'
 
 const cases = await import(new URL('../../runtime/test/parity-cases.js', import.meta.url).href)
-const expected = process.versions.edge === undefined
-  ? new Set([...cases.EDGE_DIFFERENCES].filter(name => name.startsWith('crypto.createHash md4')))
-  : cases.EDGE_DIFFERENCES
+const expected = process.versions.edge === undefined ? new Set() : cases.EDGE_DIFFERENCES
 
 let mismatches = []
 try {

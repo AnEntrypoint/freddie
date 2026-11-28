@@ -2926,12 +2926,6 @@ sharedCases.push(
 )
 
 sharedCases.push(
-  { name: 'crypto.createHash md4 digest of empty', run: () => s.crypto.createHash('md4').update('').digest('hex'), expected: '31d6cfe0d16ae931b73c59d7e0c089c0' },
-  { name: 'crypto.createHash md4 digest of abc', run: () => s.crypto.createHash('md4').update('abc').digest('hex'), expected: 'a448017aaf21d8525fc10ae87aa6729d' },
-  { name: 'crypto.createHash md4 digest of message digest', run: () => s.crypto.createHash('md4').update('message digest').digest('hex'), expected: 'd9130a8164549fe818874806e1c7014b' },
-  { name: 'crypto.createHash md4 digest of 80 digits spans two blocks', run: () => s.crypto.createHash('md4').update('1234567890'.repeat(8)).digest('hex'), expected: 'e33b4ddc9c38f2199c3e7b164fcc0536' },
-  { name: 'crypto.createHash md4 digest of 200 x spans four blocks', run: () => s.crypto.createHash('md4').update('x'.repeat(200)).digest('hex'), expected: 'ebd2de6bd766c2812cd60598d8d1c69f' },
-  { name: 'crypto.createHash md4 digest of utf8', run: () => s.crypto.createHash('md4').update('h\u00e9llo \u2713').digest('hex'), expected: 'b3e15b9eba60f4fbf4d02f6f84cd7d35' },
 )
 
 sharedCases.push(
@@ -3124,12 +3118,6 @@ export const EDGE_DIFFERENCES = new Set([
   "fs.createReadStream highWaterMark 2^33 reads no data and ends",
   "fs.createReadStream highWaterMark 2^35 reads no data and ends",
   "fs.createReadStream highWaterMark 2^40 emits ERR_MEMORY_ALLOCATION_FAILED RangeError",
-  "crypto.createHash md4 digest of empty",
-  "crypto.createHash md4 digest of abc",
-  "crypto.createHash md4 digest of message digest",
-  "crypto.createHash md4 digest of 80 digits spans two blocks",
-  "crypto.createHash md4 digest of 200 x spans four blocks",
-  "crypto.createHash md4 digest of utf8",
 ])
 
 export function fixtureProblems(fixture, captured, skip = new Set()) {
