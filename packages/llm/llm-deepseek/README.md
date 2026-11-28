@@ -141,3 +141,7 @@ Loop-retained response blocks append to the next request and preserve its earlie
 - **Requests use raw `fetch`, not `@cordisjs/plugin-http`** — no shared proxy/interception configuration; adoption is deferred until a second adapter wants it (`TODO(http)`).
 - **Plugin-added content block types are skipped** — core text and supported image blocks are serialized, and empty tool output crosses the wire as the literal `(no output)`.
 - **Images are input-only durable attachments** — direct external URLs and assistant image output are not supported; DeepSeek input normally uses the Files API and uses inline base64 only for per-request recovery.
+
+## Parity witness for the providers cut
+
+`test/provider-parity.js` records what this provider does today as data (`test/provider-parity-fixture.json`): the wire body `serializeRequest` builds for five requests, the chunks `translate` yields for nine wire streams (text, reasoning, split and interleaved tool calls, token limit, unknown finish reason, empty reply, malformed payload, missing `[DONE]`), and how `parseSse` frames three byte streams. It runs under Node or edge.js and fails on any difference; `--write` re-records it. A replacement provider path must produce the same wire bodies from the same requests and the same chunks from the same payloads. `apps/cli/test/headless-turn.js` is the end-to-end half: the headless profile answers `say hi` against a local fake streaming server and the test checks the output and what the server received.

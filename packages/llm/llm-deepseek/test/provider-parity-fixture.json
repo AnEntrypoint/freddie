@@ -1,0 +1,516 @@
+{
+ "serialize": {
+  "system and one user message": {
+   "model": "deepseek-chat",
+   "messages": [
+    {
+     "role": "system",
+     "content": "be brief"
+    },
+    {
+     "role": "user",
+     "content": "hello"
+    }
+   ],
+   "stream": true,
+   "stream_options": {
+    "include_usage": true
+   }
+  },
+  "a tool round trip": {
+   "model": "deepseek-chat",
+   "messages": [
+    {
+     "role": "user",
+     "content": "read a.txt"
+    },
+    {
+     "role": "assistant",
+     "content": "reading",
+     "tool_calls": [
+      {
+       "id": "call_1",
+       "type": "function",
+       "function": {
+        "name": "read",
+        "arguments": "{\"path\":\"a.txt\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_1",
+     "content": "contents of a"
+    },
+    {
+     "role": "assistant",
+     "content": "it says: contents of a"
+    },
+    {
+     "role": "user",
+     "content": "and b.txt?"
+    }
+   ],
+   "stream": true,
+   "stream_options": {
+    "include_usage": true
+   },
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "description": "read a file",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "a failed tool result": {
+   "model": "deepseek-chat",
+   "messages": [
+    {
+     "role": "user",
+     "content": "read c.txt"
+    },
+    {
+     "role": "assistant",
+     "content": "",
+     "tool_calls": [
+      {
+       "id": "call_2",
+       "type": "function",
+       "function": {
+        "name": "read",
+        "arguments": "{\"path\":\"c.txt\"}"
+       }
+      }
+     ]
+    },
+    {
+     "role": "tool",
+     "tool_call_id": "call_2",
+     "content": "ENOENT"
+    }
+   ],
+   "stream": true,
+   "stream_options": {
+    "include_usage": true
+   },
+   "tools": [
+    {
+     "type": "function",
+     "function": {
+      "name": "read",
+      "description": "read a file",
+      "parameters": {
+       "type": "object",
+       "properties": {
+        "path": {
+         "type": "string"
+        }
+       },
+       "required": [
+        "path"
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "sampling options and reasoning effort": {
+   "model": "deepseek-reasoner",
+   "messages": [
+    {
+     "role": "system",
+     "content": "s"
+    },
+    {
+     "role": "user",
+     "content": "think"
+    }
+   ],
+   "stream": true,
+   "stream_options": {
+    "include_usage": true
+   },
+   "thinking": {
+    "type": "enabled"
+   },
+   "reasoning_effort": "high",
+   "temperature": 0.2,
+   "max_tokens": 4096,
+   "stop": [
+    "END"
+   ]
+  },
+  "a replayed reasoning block": {
+   "model": "deepseek-reasoner",
+   "messages": [
+    {
+     "role": "user",
+     "content": "q"
+    },
+    {
+     "role": "assistant",
+     "content": "answer",
+     "reasoning_content": "because"
+    },
+    {
+     "role": "user",
+     "content": "again"
+    }
+   ],
+   "stream": true,
+   "stream_options": {
+    "include_usage": true
+   }
+  }
+ },
+ "translate": {
+  "text then stop with usage": [
+   {
+    "type": "block-start",
+    "index": 0,
+    "blockType": "text"
+   },
+   {
+    "type": "text-delta",
+    "index": 0,
+    "text": "Hel"
+   },
+   {
+    "type": "text-delta",
+    "index": 0,
+    "text": "lo"
+   },
+   {
+    "type": "block-end",
+    "index": 0,
+    "block": {
+     "type": "text",
+     "text": "Hello"
+    }
+   },
+   {
+    "type": "usage",
+    "usage": {
+     "inputTokens": 4,
+     "outputTokens": 5,
+     "cacheReadTokens": 8,
+     "reasoningTokens": 2
+    }
+   },
+   {
+    "type": "finish",
+    "reason": {
+     "kind": "stop"
+    }
+   }
+  ],
+  "reasoning then text": [
+   {
+    "type": "block-start",
+    "index": 0,
+    "blockType": "reasoning"
+   },
+   {
+    "type": "reasoning-delta",
+    "index": 0,
+    "text": "hm"
+   },
+   {
+    "type": "reasoning-delta",
+    "index": 0,
+    "text": "mm"
+   },
+   {
+    "type": "block-start",
+    "index": 1,
+    "blockType": "text"
+   },
+   {
+    "type": "text-delta",
+    "index": 1,
+    "text": "ok"
+   },
+   {
+    "type": "block-end",
+    "index": 0,
+    "block": {
+     "type": "reasoning",
+     "text": "hmmm"
+    }
+   },
+   {
+    "type": "block-end",
+    "index": 1,
+    "block": {
+     "type": "text",
+     "text": "ok"
+    }
+   },
+   {
+    "type": "finish",
+    "reason": {
+     "kind": "stop"
+    }
+   }
+  ],
+  "one tool call split across payloads": [
+   {
+    "type": "block-start",
+    "index": 0,
+    "blockType": "tool-call"
+   },
+   {
+    "type": "tool-call-delta",
+    "index": 0,
+    "id": "call_9",
+    "name": "read",
+    "argumentsDelta": ""
+   },
+   {
+    "type": "tool-call-delta",
+    "index": 0,
+    "id": "call_9",
+    "name": "read",
+    "argumentsDelta": "{\"path\""
+   },
+   {
+    "type": "tool-call-delta",
+    "index": 0,
+    "id": "call_9",
+    "name": "read",
+    "argumentsDelta": ":\"a\"}"
+   },
+   {
+    "type": "block-end",
+    "index": 0,
+    "block": {
+     "type": "tool-call",
+     "id": "call_9",
+     "name": "read",
+     "arguments": "{\"path\":\"a\"}"
+    }
+   },
+   {
+    "type": "finish",
+    "reason": {
+     "kind": "tool-calls"
+    }
+   }
+  ],
+  "two interleaved tool calls": [
+   {
+    "type": "block-start",
+    "index": 0,
+    "blockType": "text"
+   },
+   {
+    "type": "text-delta",
+    "index": 0,
+    "text": "x"
+   },
+   {
+    "type": "block-start",
+    "index": 1,
+    "blockType": "tool-call"
+   },
+   {
+    "type": "tool-call-delta",
+    "index": 1,
+    "id": "a",
+    "name": "read",
+    "argumentsDelta": "{"
+   },
+   {
+    "type": "block-start",
+    "index": 2,
+    "blockType": "tool-call"
+   },
+   {
+    "type": "tool-call-delta",
+    "index": 2,
+    "id": "b",
+    "name": "read",
+    "argumentsDelta": "{"
+   },
+   {
+    "type": "tool-call-delta",
+    "index": 2,
+    "id": "b",
+    "name": "read",
+    "argumentsDelta": "}"
+   },
+   {
+    "type": "tool-call-delta",
+    "index": 1,
+    "id": "a",
+    "name": "read",
+    "argumentsDelta": "}"
+   },
+   {
+    "type": "block-end",
+    "index": 0,
+    "block": {
+     "type": "text",
+     "text": "x"
+    }
+   },
+   {
+    "type": "block-end",
+    "index": 1,
+    "block": {
+     "type": "tool-call",
+     "id": "a",
+     "name": "read",
+     "arguments": "{}"
+    }
+   },
+   {
+    "type": "block-end",
+    "index": 2,
+    "block": {
+     "type": "tool-call",
+     "id": "b",
+     "name": "read",
+     "arguments": "{}"
+    }
+   },
+   {
+    "type": "finish",
+    "reason": {
+     "kind": "tool-calls"
+    }
+   }
+  ],
+  "cut off by the token limit": [
+   {
+    "type": "block-start",
+    "index": 0,
+    "blockType": "text"
+   },
+   {
+    "type": "text-delta",
+    "index": 0,
+    "text": "part"
+   },
+   {
+    "type": "block-end",
+    "index": 0,
+    "block": {
+     "type": "text",
+     "text": "part"
+    }
+   },
+   {
+    "type": "finish",
+    "reason": {
+     "kind": "max-tokens"
+    }
+   }
+  ],
+  "an unknown finish reason": [
+   {
+    "type": "block-start",
+    "index": 0,
+    "blockType": "text"
+   },
+   {
+    "type": "text-delta",
+    "index": 0,
+    "text": "x"
+   },
+   {
+    "type": "block-end",
+    "index": 0,
+    "block": {
+     "type": "text",
+     "text": "x"
+    }
+   },
+   {
+    "type": "finish",
+    "reason": {
+     "kind": "error",
+     "failure": {
+      "message": "model stopped: content_filter",
+      "code": "CONTENT_FILTER"
+     }
+    }
+   }
+  ],
+  "a completed response with no content": [
+   {
+    "type": "finish",
+    "reason": {
+     "kind": "error",
+     "failure": {
+      "message": "model returned a completed response with no content",
+      "code": "EMPTY_RESPONSE"
+     }
+    }
+   }
+  ],
+  "a malformed payload": [
+   {
+    "threw": {
+     "name": "LlmError",
+     "code": "MALFORMED_RESPONSE",
+     "message": "malformed SSE payload: {not json"
+    }
+   }
+  ],
+  "no DONE marker": [
+   {
+    "type": "block-start",
+    "index": 0,
+    "blockType": "text"
+   },
+   {
+    "type": "text-delta",
+    "index": 0,
+    "text": "x"
+   },
+   {
+    "threw": {
+     "name": "LlmError",
+     "code": "STREAM_CLOSED",
+     "message": "SSE payload stream ended without [DONE]"
+    }
+   }
+  ]
+ },
+ "frames": {
+  "events split inside a field and a comment line": [
+   "{\"a\":1}",
+   "[DONE]"
+  ],
+  "CRLF framing and two data lines": [
+   "one\ntwo",
+   "[DONE]"
+  ],
+  "a stream that ends without DONE": [
+   "x",
+   {
+    "threw": {
+     "name": "LlmError",
+     "code": "STREAM_CLOSED",
+     "message": "SSE stream ended without [DONE]"
+    }
+   }
+  ]
+ }
+}

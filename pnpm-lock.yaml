@@ -5249,6 +5249,9 @@ importers:
       '@freddie/freddie-llm':
         specifier: '*'
         version: link:../llm
+      '@freddie/freddie-runtime-node':
+        specifier: '*'
+        version: link:../../util/runtime-node
       '@freddie/freddie-settings':
         specifier: '*'
         version: link:../../settings/settings

@@ -42,16 +42,17 @@
     "@freddie/schemastery": "*"
   },
   "devDependencies": {
-    "@freddie/freddie-attachment": "*",
+    "@freddie/cordis": "*",
+    "@freddie/freddie-anonymous-user-id": "*",
     "@freddie/freddie-atomic-write": "*",
+    "@freddie/freddie-attachment": "*",
     "@freddie/freddie-brand": "*",
     "@freddie/freddie-credentials": "*",
+    "@freddie/freddie-home-paths": "*",
     "@freddie/freddie-launch-environment": "*",
     "@freddie/freddie-llm": "*",
-    "@freddie/freddie-home-paths": "*",
+    "@freddie/freddie-runtime-node": "*",
     "@freddie/freddie-settings": "*",
-    "@freddie/freddie-timeout": "*",
-    "@freddie/freddie-anonymous-user-id": "*",
-    "@freddie/cordis": "*"
+    "@freddie/freddie-timeout": "*"
   }
 }
