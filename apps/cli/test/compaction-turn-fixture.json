@@ -1,0 +1,63 @@
+{
+ "stdout": "COMPACT-DONE\n",
+ "eventTypes": [
+  "session",
+  "permission/preset",
+  "sandbox/mode",
+  "approval/policy",
+  "agent/inbox/spliced",
+  "turn/start",
+  "agent/inbox/spliced",
+  "step/start",
+  "user/message x4",
+  "request/header",
+  "request/context",
+  "assistant/chunk x7",
+  "assistant/message",
+  "tool/call",
+  "tool/result",
+  "step/end",
+  "compaction/start",
+  "compaction/summary",
+  "user/message",
+  "compaction/end",
+  "compaction/start",
+  "compaction/end",
+  "step/start",
+  "user/message",
+  "assistant/chunk x4",
+  "assistant/message",
+  "step/end",
+  "turn/end"
+ ],
+ "compaction": [
+  {
+   "type": "compaction/start"
+  },
+  {
+   "type": "compaction/summary",
+   "summary": "SUMMARY-TEXT",
+   "llmStreamCall": true
+  },
+  {
+   "type": "compaction/end"
+  },
+  {
+   "type": "compaction/start"
+  },
+  {
+   "type": "compaction/end",
+   "error": "summary is not smaller than the shadowed content (105 estimated framed tokens >= 105)"
+  }
+ ],
+ "summarizerRequests": 2,
+ "finalRequestRoles": [
+  "system",
+  "user",
+  "assistant",
+  "tool",
+  "user"
+ ],
+ "finalRequestCarriesSummary": true,
+ "finalRequestKeepsToolResult": true
+}

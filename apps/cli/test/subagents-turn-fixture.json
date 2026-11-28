@@ -1,0 +1,104 @@
+{
+ "stdout": "PARENT-DONE\n",
+ "sessions": 2,
+ "parentEvents": [
+  "session",
+  "permission/preset",
+  "sandbox/mode",
+  "approval/policy",
+  "agent/inbox/spliced",
+  "turn/start",
+  "agent/inbox/spliced",
+  "step/start",
+  "user/message x4",
+  "request/header",
+  "request/context",
+  "assistant/chunk x7",
+  "assistant/message",
+  "tool/call",
+  "team/member x2",
+  "tool/result",
+  "step/end",
+  "step/start",
+  "assistant/chunk x4",
+  "assistant/message",
+  "tool/call",
+  "tool/result",
+  "step/end",
+  "agent/inbox/spliced",
+  "step/start",
+  "assistant/chunk x4",
+  "assistant/message",
+  "step/end",
+  "agent/inbox/spliced",
+  "step/start",
+  "user/message",
+  "assistant/chunk x4",
+  "assistant/message",
+  "step/end",
+  "turn/end"
+ ],
+ "childEvents": [
+  "session",
+  "subagent/descriptor",
+  "session/end-seed",
+  "sandbox/mode",
+  "approval/policy",
+  "agent/inbox/spliced",
+  "turn/start",
+  "agent/inbox/spliced",
+  "step/start",
+  "user/message x4",
+  "request/header",
+  "request/context",
+  "assistant/chunk x4",
+  "assistant/message",
+  "step/end",
+  "turn/end"
+ ],
+ "parentToolResults": [
+  {
+   "member": {
+    "id": "ID1",
+    "name": "child-one",
+    "role": "teammate",
+    "status": "racy",
+    "description": "do child work",
+    "provider": "spawn",
+    "context": "fresh",
+    "model": "deepseek-v4-flash",
+    "diagnostics": []
+   }
+  },
+  {
+   "timedOut": false
+  }
+ ],
+ "childDescriptor": [
+  "agentModel",
+  "agentProvider",
+  "label",
+  "mode",
+  "provider",
+  "version"
+ ],
+ "childOnlyTools": [
+  "report"
+ ],
+ "childToolCount": 36,
+ "childPromptReachedChild": true,
+ "finalParentRequestRoles": [
+  "system",
+  "user",
+  "user",
+  "user",
+  "user",
+  "assistant",
+  "tool",
+  "assistant",
+  "tool",
+  "assistant",
+  "user"
+ ],
+ "finalParentRequestReportsChild": "Background subagent ID1 finished and will do no further work unless you send it more.Its closing message:CHILD-ANSWER"
+}
