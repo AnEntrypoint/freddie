@@ -9,11 +9,14 @@ export const BIN = fileURLToPath(new URL('../../src/bin.js', import.meta.url))
 
 const chunk = (delta, finish) => `data: ${JSON.stringify({ id: 'c', object: 'chat.completion.chunk', model: 'fake', choices: [{ index: 0, delta, finish_reason: finish ?? null }] })}\n\n`
 
+let callCounter = 0
+
 export function reply(res, { text, toolCalls }) {
   res.writeHead(200, { 'content-type': 'text/event-stream' })
   if (text !== undefined) res.write(chunk({ role: 'assistant', content: text }))
   if (toolCalls !== undefined) {
-    res.write(chunk({ tool_calls: toolCalls.map(([name, args], index) => ({ index, id: `call_${name}_${index}`, function: { name, arguments: JSON.stringify(args) } })) }))
+    callCounter++
+    res.write(chunk({ tool_calls: toolCalls.map(([name, args], index) => ({ index, id: `call_${name}_${index}${callCounter > 1 ? `_${callCounter}` : ''}`, function: { name, arguments: JSON.stringify(args) } })) }))
     res.write(chunk({}, 'tool_calls'))
   } else {
     res.write(chunk({}, 'stop'))

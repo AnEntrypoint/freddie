@@ -1,0 +1,83 @@
+{
+ "stdout": "ESCALATION-DONE\n",
+ "results": [
+  {
+   "isError": true,
+   "text": "Error: [sandbox: file access denied under workspace-write mode]\n[sandbox: escalation available — retry this exact operation once with sandbox_permissions (the narrowest wider mode that suffices) + justification; the approval prompt asks the user]"
+  },
+  {
+   "isError": true,
+   "text": "Error: sandbox escalation to \"danger-full-access\" requires approval, but no approval channel is available"
+  },
+  {
+   "isError": true,
+   "text": "Error: invalid escalation: sandbox_permissions requires a justification"
+  }
+ ],
+ "approvals": [
+  {
+   "type": "approval/policy",
+   "policy": "ask"
+  },
+  {
+   "type": "approval/asked",
+   "id": "ID",
+   "toolName": "write",
+   "callId": "call_write_0_2",
+   "reason": "escalate sandbox to danger-full-access: the report must live outside the workspace"
+  },
+  {
+   "type": "approval/decided",
+   "id": "ID",
+   "outcome": "unavailable"
+  }
+ ],
+ "policyEvents": [
+  {
+   "type": "sandbox/mode",
+   "mode": "workspace-write"
+  },
+  {
+   "type": "approval/policy",
+   "policy": "ask"
+  }
+ ],
+ "eventTypes": [
+  "session",
+  "permission/preset",
+  "sandbox/mode",
+  "approval/policy",
+  "agent/inbox/spliced",
+  "turn/start",
+  "agent/inbox/spliced",
+  "step/start",
+  "user/message x4",
+  "request/header",
+  "request/context",
+  "assistant/chunk x4",
+  "assistant/message",
+  "tool/call",
+  "tool/result",
+  "step/end",
+  "step/start",
+  "assistant/chunk x4",
+  "assistant/message",
+  "tool/call",
+  "approval/asked",
+  "approval/decided",
+  "tool/result",
+  "step/end",
+  "step/start",
+  "assistant/chunk x4",
+  "assistant/message",
+  "tool/call",
+  "tool/result",
+  "step/end",
+  "step/start",
+  "assistant/chunk x4",
+  "assistant/message",
+  "step/end",
+  "turn/end"
+ ],
+ "fileCreated": false
+}

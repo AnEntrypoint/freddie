@@ -1,0 +1,141 @@
+{
+ "messages": [
+  {
+   "method": "session/update",
+   "update": {
+    "sessionUpdate": "tool_call",
+    "toolCallId": "call_write_0",
+    "title": "Write OUTSIDE/escape.txt",
+    "kind": "edit",
+    "status": "pending",
+    "rawInput": {
+     "file_path": "OUTSIDE/escape.txt",
+     "content": "escaped\n"
+    },
+    "content": [
+     {
+      "type": "diff",
+      "path": "OUTSIDE/escape.txt",
+      "oldText": null,
+      "newText": "escaped\n"
+     }
+    ],
+    "locations": [
+     {
+      "path": "OUTSIDE/escape.txt"
+     }
+    ]
+   }
+  },
+  {
+   "method": "session/update",
+   "update": {
+    "sessionUpdate": "tool_call_update",
+    "toolCallId": "call_write_0",
+    "status": "failed",
+    "content": [
+     {
+      "type": "content",
+      "content": {
+       "type": "text",
+       "text": "Error: [sandbox: file access denied under workspace-write mode]\n[sandbox: escalation available — retry this exact operation once with sandbox_permissions (the narrowest wider mode that suffices) + justification; the approval prompt asks the user]"
+      }
+     }
+    ],
+    "rawOutput": {
+     "text": "Error: [sandbox: file access denied under workspace-write mode]\n[sandbox: escalation available — retry this exact operation once with sandbox_permissions (the narrowest wider mode that suffices) + justification; the approval prompt asks the user]"
+    }
+   }
+  },
+  {
+   "method": "session/update",
+   "update": {
+    "sessionUpdate": "tool_call",
+    "toolCallId": "call_write_0_2",
+    "title": "Write OUTSIDE/escape.txt",
+    "kind": "edit",
+    "status": "pending",
+    "rawInput": {
+     "file_path": "OUTSIDE/escape.txt",
+     "content": "escaped\n",
+     "sandbox_permissions": "danger-full-access",
+     "justification": "the report must live outside the workspace"
+    },
+    "content": [
+     {
+      "type": "diff",
+      "path": "OUTSIDE/escape.txt",
+      "oldText": null,
+      "newText": "escaped\n"
+     }
+    ],
+    "locations": [
+     {
+      "path": "OUTSIDE/escape.txt"
+     }
+    ]
+   }
+  },
+  {
+   "jsonrpc": "2.0",
+   "id": 0,
+   "method": "session/request_permission",
+   "params": {
+    "sessionId": "ID1",
+    "toolCall": {
+     "toolCallId": "call_write_0_2"
+    },
+    "options": [
+     {
+      "optionId": "allow-once",
+      "name": "Allow once",
+      "kind": "allow_once"
+     },
+     {
+      "optionId": "reject-once",
+      "name": "Reject",
+      "kind": "reject_once"
+     }
+    ]
+   }
+  },
+  {
+   "method": "session/update",
+   "update": {
+    "sessionUpdate": "tool_call_update",
+    "toolCallId": "call_write_0_2",
+    "status": "completed",
+    "title": "Write OUTSIDE/escape.txt",
+    "content": [
+     {
+      "type": "diff",
+      "path": "OUTSIDE/escape.txt",
+      "oldText": null,
+      "newText": "escaped\n"
+     }
+    ],
+    "rawOutput": {
+     "text": "<path>OUTSIDE/escape.txt</path>\n<type>file</type>\n<content>\nCreated file\n</content>"
+    }
+   }
+  },
+  {
+   "method": "session/update",
+   "update": {
+    "sessionUpdate": "agent_message_chunk",
+    "content": {
+     "type": "text",
+     "text": "ACP-ESCALATION-DONE"
+    }
+   }
+  },
+  {
+   "jsonrpc": "2.0",
+   "id": 3,
+   "result": {
+    "stopReason": "end_turn"
+   }
+  }
+ ],
+ "fileCreated": true
+}

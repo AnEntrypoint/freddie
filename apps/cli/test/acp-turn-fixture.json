@@ -123,7 +123,7 @@
    "method": "session/update",
    "update": {
     "sessionUpdate": "tool_call",
-    "toolCallId": "call_edit_0",
+    "toolCallId": "call_edit_0_2",
     "title": "Edit WORKSPACE/notes.txt",
     "kind": "edit",
     "status": "pending",
@@ -151,7 +151,7 @@
    "method": "session/update",
    "update": {
     "sessionUpdate": "tool_call_update",
-    "toolCallId": "call_edit_0",
+    "toolCallId": "call_edit_0_2",
     "status": "completed",
     "title": "Edit WORKSPACE/notes.txt",
     "content": [
@@ -171,7 +171,7 @@
    "method": "session/update",
    "update": {
     "sessionUpdate": "tool_call",
-    "toolCallId": "call_read_1",
+    "toolCallId": "call_read_1_2",
     "title": "Read WORKSPACE/missing.txt",
     "kind": "read",
     "status": "pending",
@@ -190,7 +190,7 @@
    "method": "session/update",
    "update": {
     "sessionUpdate": "tool_call_update",
-    "toolCallId": "call_read_1",
+    "toolCallId": "call_read_1_2",
     "status": "failed",
     "content": [
      {

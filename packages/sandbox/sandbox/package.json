@@ -39,6 +39,7 @@
     "@freddie/cordis": "*",
     "@freddie/freddie-agent": "*",
     "@freddie/freddie-llm": "*",
+    "@freddie/freddie-runtime-node": "*",
     "@freddie/freddie-session": "*",
     "@freddie/freddie-system-prompt": "*"
   }

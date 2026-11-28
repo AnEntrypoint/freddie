@@ -1,0 +1,764 @@
+{
+ "runners": {
+  "linux, bwrap works and landlock would too": {
+   "read-only": {
+    "value": {
+     "argv": [
+      "bwrap",
+      "--ro-bind",
+      "/",
+      "/",
+      "--dev",
+      "/dev",
+      "--unshare-pid",
+      "--proc",
+      "/proc",
+      "--die-with-parent",
+      "--",
+      "bash",
+      "-c",
+      "echo hi"
+     ],
+     "enforcement": "full",
+     "denialSignatures": [
+      "read-only file system"
+     ],
+     "runnerFailureRules": [
+      {
+       "fatalSignatures": [
+        "bwrap: "
+       ]
+      }
+     ]
+    }
+   },
+   "workspace-write": {
+    "value": {
+     "argv": [
+      "bwrap",
+      "--ro-bind",
+      "/",
+      "/",
+      "--dev",
+      "/dev",
+      "--unshare-pid",
+      "--proc",
+      "/proc",
+      "--die-with-parent",
+      "--tmpfs",
+      "TMPDIR",
+      "--bind",
+      "/w/project",
+      "/w/project",
+      "--",
+      "bash",
+      "-c",
+      "echo hi"
+     ],
+     "enforcement": "full",
+     "denialSignatures": [
+      "read-only file system"
+     ],
+     "runnerFailureRules": [
+      {
+       "fatalSignatures": [
+        "bwrap: "
+       ]
+      }
+     ]
+    }
+   },
+   "danger-full-access": {
+    "value": {
+     "argv": [
+      "bwrap",
+      "--ro-bind",
+      "/",
+      "/",
+      "--dev",
+      "/dev",
+      "--unshare-pid",
+      "--proc",
+      "/proc",
+      "--die-with-parent",
+      "--",
+      "bash",
+      "-c",
+      "echo hi"
+     ],
+     "enforcement": "full",
+     "denialSignatures": [
+      "read-only file system"
+     ],
+     "runnerFailureRules": [
+      {
+       "fatalSignatures": [
+        "bwrap: "
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "linux, bwrap unusable and landlock full": {
+   "read-only": {
+    "value": {
+     "argv": [
+      "/launcher/landlock-run",
+      "--ro",
+      "/",
+      "--rw",
+      "/dev/null",
+      "--",
+      "bash",
+      "-c",
+      "echo hi"
+     ],
+     "enforcement": "full",
+     "denialSignatures": [
+      "permission denied"
+     ],
+     "runnerFailureRules": [
+      {
+       "allowedExitCodes": [
+        125
+       ],
+       "fatalSignatures": [
+        "landlock-run: "
+       ],
+       "informationalLines": [
+        "landlock-run: partial enforcement (older Landlock ABI)"
+       ]
+      }
+     ]
+    }
+   },
+   "workspace-write": {
+    "value": {
+     "argv": [
+      "/launcher/landlock-run",
+      "--ro",
+      "/",
+      "--rw",
+      "/dev/null",
+      "--rw",
+      "TMPDIR",
+      "--rw",
+      "/w/project",
+      "--",
+      "bash",
+      "-c",
+      "echo hi"
+     ],
+     "enforcement": "full",
+     "denialSignatures": [
+      "permission denied"
+     ],
+     "runnerFailureRules": [
+      {
+       "allowedExitCodes": [
+        125
+       ],
+       "fatalSignatures": [
+        "landlock-run: "
+       ],
+       "informationalLines": [
+        "landlock-run: partial enforcement (older Landlock ABI)"
+       ]
+      }
+     ]
+    }
+   },
+   "danger-full-access": {
+    "value": {
+     "argv": [
+      "/launcher/landlock-run",
+      "--ro",
+      "/",
+      "--rw",
+      "/dev/null",
+      "--",
+      "bash",
+      "-c",
+      "echo hi"
+     ],
+     "enforcement": "full",
+     "denialSignatures": [
+      "permission denied"
+     ],
+     "runnerFailureRules": [
+      {
+       "allowedExitCodes": [
+        125
+       ],
+       "fatalSignatures": [
+        "landlock-run: "
+       ],
+       "informationalLines": [
+        "landlock-run: partial enforcement (older Landlock ABI)"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "linux, bwrap unusable and landlock partial": {
+   "read-only": {
+    "value": {
+     "argv": [
+      "/launcher/landlock-run",
+      "--ro",
+      "/",
+      "--rw",
+      "/dev/null",
+      "--",
+      "bash",
+      "-c",
+      "echo hi"
+     ],
+     "enforcement": "partial",
+     "denialSignatures": [
+      "permission denied"
+     ],
+     "runnerFailureRules": [
+      {
+       "allowedExitCodes": [
+        125
+       ],
+       "fatalSignatures": [
+        "landlock-run: "
+       ],
+       "informationalLines": [
+        "landlock-run: partial enforcement (older Landlock ABI)"
+       ]
+      }
+     ]
+    }
+   },
+   "workspace-write": {
+    "value": {
+     "argv": [
+      "/launcher/landlock-run",
+      "--ro",
+      "/",
+      "--rw",
+      "/dev/null",
+      "--rw",
+      "TMPDIR",
+      "--rw",
+      "/w/project",
+      "--",
+      "bash",
+      "-c",
+      "echo hi"
+     ],
+     "enforcement": "partial",
+     "denialSignatures": [
+      "permission denied"
+     ],
+     "runnerFailureRules": [
+      {
+       "allowedExitCodes": [
+        125
+       ],
+       "fatalSignatures": [
+        "landlock-run: "
+       ],
+       "informationalLines": [
+        "landlock-run: partial enforcement (older Landlock ABI)"
+       ]
+      }
+     ]
+    }
+   },
+   "danger-full-access": {
+    "value": {
+     "argv": [
+      "/launcher/landlock-run",
+      "--ro",
+      "/",
+      "--rw",
+      "/dev/null",
+      "--",
+      "bash",
+      "-c",
+      "echo hi"
+     ],
+     "enforcement": "partial",
+     "denialSignatures": [
+      "permission denied"
+     ],
+     "runnerFailureRules": [
+      {
+       "allowedExitCodes": [
+        125
+       ],
+       "fatalSignatures": [
+        "landlock-run: "
+       ],
+       "informationalLines": [
+        "landlock-run: partial enforcement (older Landlock ABI)"
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "linux, nothing usable": {
+   "read-only": {
+    "threw": {
+     "name": "SandboxUnavailableError",
+     "code": "SANDBOX_UNAVAILABLE",
+     "message": "sandbox mode \"read-only\" is requested but no sandbox backend is usable on this host; refusing to run the command unconfined. Install bubblewrap or run a Landlock-enforcing kernel (Linux), or ensure sandbox-exec is usable (macOS) — otherwise switch the consumer to danger-full-access."
+    }
+   },
+   "workspace-write": {
+    "threw": {
+     "name": "SandboxUnavailableError",
+     "code": "SANDBOX_UNAVAILABLE",
+     "message": "sandbox mode \"workspace-write\" is requested but no sandbox backend is usable on this host; refusing to run the command unconfined. Install bubblewrap or run a Landlock-enforcing kernel (Linux), or ensure sandbox-exec is usable (macOS) — otherwise switch the consumer to danger-full-access."
+    }
+   },
+   "danger-full-access": {
+    "threw": {
+     "name": "SandboxUnavailableError",
+     "code": "SANDBOX_UNAVAILABLE",
+     "message": "sandbox mode \"danger-full-access\" is requested but no sandbox backend is usable on this host; refusing to run the command unconfined. Install bubblewrap or run a Landlock-enforcing kernel (Linux), or ensure sandbox-exec is usable (macOS) — otherwise switch the consumer to danger-full-access."
+    }
+   }
+  },
+  "darwin, seatbelt": {
+   "read-only": {
+    "value": {
+     "argv": [
+      "sandbox-exec",
+      "-p",
+      "(version 1) (allow default) (deny file-write*) (allow file-write* (literal \"/dev/null\"))",
+      "--",
+      "bash",
+      "-c",
+      "echo hi"
+     ],
+     "enforcement": "full",
+     "denialSignatures": [
+      "operation not permitted"
+     ],
+     "runnerFailureRules": [
+      {
+       "fatalSignatures": [
+        "sandbox-exec: "
+       ]
+      }
+     ]
+    }
+   },
+   "workspace-write": {
+    "value": {
+     "argv": [
+      "sandbox-exec",
+      "-p",
+      "(version 1) (allow default) (deny file-write*) (allow file-write* (literal \"/dev/null\")) (allow file-write* (subpath \"/w/project\") (subpath \"TMPDIR\"))",
+      "--",
+      "bash",
+      "-c",
+      "echo hi"
+     ],
+     "enforcement": "full",
+     "denialSignatures": [
+      "operation not permitted"
+     ],
+     "runnerFailureRules": [
+      {
+       "fatalSignatures": [
+        "sandbox-exec: "
+       ]
+      }
+     ]
+    }
+   },
+   "danger-full-access": {
+    "value": {
+     "argv": [
+      "sandbox-exec",
+      "-p",
+      "(version 1) (allow default) (deny file-write*) (allow file-write* (literal \"/dev/null\"))",
+      "--",
+      "bash",
+      "-c",
+      "echo hi"
+     ],
+     "enforcement": "full",
+     "denialSignatures": [
+      "operation not permitted"
+     ],
+     "runnerFailureRules": [
+      {
+       "fatalSignatures": [
+        "sandbox-exec: "
+       ]
+      }
+     ]
+    }
+   }
+  },
+  "an unsupported platform": {
+   "read-only": {
+    "threw": {
+     "name": "SandboxUnavailableError",
+     "code": "SANDBOX_UNAVAILABLE",
+     "message": "sandbox mode \"read-only\" is requested but no sandbox backend is usable on this host; refusing to run the command unconfined. Install bubblewrap or run a Landlock-enforcing kernel (Linux), or ensure sandbox-exec is usable (macOS) — otherwise switch the consumer to danger-full-access."
+    }
+   },
+   "workspace-write": {
+    "threw": {
+     "name": "SandboxUnavailableError",
+     "code": "SANDBOX_UNAVAILABLE",
+     "message": "sandbox mode \"workspace-write\" is requested but no sandbox backend is usable on this host; refusing to run the command unconfined. Install bubblewrap or run a Landlock-enforcing kernel (Linux), or ensure sandbox-exec is usable (macOS) — otherwise switch the consumer to danger-full-access."
+    }
+   },
+   "danger-full-access": {
+    "threw": {
+     "name": "SandboxUnavailableError",
+     "code": "SANDBOX_UNAVAILABLE",
+     "message": "sandbox mode \"danger-full-access\" is requested but no sandbox backend is usable on this host; refusing to run the command unconfined. Install bubblewrap or run a Landlock-enforcing kernel (Linux), or ensure sandbox-exec is usable (macOS) — otherwise switch the consumer to danger-full-access."
+    }
+   }
+  },
+  "a configured runner command": {
+   "read-only": {
+    "value": {
+     "argv": [
+      "my-runner",
+      "--strict",
+      "--ro-bind",
+      "/",
+      "/",
+      "--dev",
+      "/dev",
+      "--unshare-pid",
+      "--proc",
+      "/proc",
+      "--die-with-parent",
+      "--",
+      "ls"
+     ],
+     "enforcement": "full",
+     "denialSignatures": [
+      "read-only file system",
+      "permission denied"
+     ],
+     "runnerFailureRules": [
+      {
+       "fatalSignatures": [
+        "strict failure"
+       ]
+      }
+     ]
+    }
+   },
+   "workspace-write": {
+    "value": {
+     "argv": [
+      "my-runner",
+      "--strict",
+      "--ro-bind",
+      "/",
+      "/",
+      "--dev",
+      "/dev",
+      "--unshare-pid",
+      "--proc",
+      "/proc",
+      "--die-with-parent",
+      "--tmpfs",
+      "TMPDIR",
+      "--bind",
+      "/w/project",
+      "/w/project",
+      "--",
+      "ls"
+     ],
+     "enforcement": "full",
+     "denialSignatures": [
+      "read-only file system",
+      "permission denied"
+     ],
+     "runnerFailureRules": [
+      {
+       "fatalSignatures": [
+        "strict failure"
+       ]
+      }
+     ]
+    }
+   },
+   "danger-full-access": {
+    "value": {
+     "argv": [
+      "my-runner",
+      "--strict",
+      "--ro-bind",
+      "/",
+      "/",
+      "--dev",
+      "/dev",
+      "--unshare-pid",
+      "--proc",
+      "/proc",
+      "--die-with-parent",
+      "--",
+      "ls"
+     ],
+     "enforcement": "full",
+     "denialSignatures": [
+      "read-only file system",
+      "permission denied"
+     ],
+     "runnerFailureRules": [
+      {
+       "fatalSignatures": [
+        "strict failure"
+       ]
+      }
+     ]
+    }
+   }
+  }
+ },
+ "errors": {
+  "unavailable": "sandbox mode \"workspace-write\" is requested but no sandbox backend is usable on this host; refusing to run the command unconfined. Install bubblewrap or run a Landlock-enforcing kernel (Linux), or ensure sandbox-exec is usable (macOS) — otherwise switch the consumer to danger-full-access. Runner failure: probe failed",
+  "configuration": [
+   "sandbox: runnerFailureSignatures requires runnerCommand",
+   "sandbox: runnerCommand requires at least one runnerFailureSignatures entry",
+   "sandbox: runnerFailureSignatures entries must be non-empty single-line strings",
+   "sandbox: probeTimeoutMs must be a positive finite number"
+  ]
+ },
+ "policy": {
+  "noSession": {
+   "mode": "workspace-write",
+   "workspaceRoot": "/w/project"
+  },
+  "explicitMode": {
+   "mode": "danger-full-access",
+   "workspaceRoot": "/w/project"
+  },
+  "sessionCwd": {
+   "mode": "workspace-write",
+   "workspaceRoot": "/other/project",
+   "sessionId": "s1"
+  },
+  "sessionOverrideLastWins": {
+   "mode": "danger-full-access",
+   "workspaceRoot": "/other/project",
+   "sessionId": "s1"
+  },
+  "explicitBeatsOverride": {
+   "mode": "read-only",
+   "workspaceRoot": "/other/project",
+   "sessionId": "s1"
+  },
+  "fold": {
+   "empty": null,
+   "last": "danger-full-access",
+   "appended": [
+    "sandbox/mode",
+    "sandbox/mode"
+   ]
+  },
+  "defaults": {
+   "read": "read-only"
+  },
+  "context": {
+   "read-only": "Current FREDDIE file policy: read-only. Any available operation enforced by the FREDDIE file sandbox cannot modify files in the standing mode. Do not refuse a required modification from this policy alone: try an available tool normally and follow any denial and escalation guidance it returns.",
+   "workspace-write": "Current FREDDIE file policy: workspace-write. Any available operation enforced by the FREDDIE file sandbox may modify files under the session workspace: \"/other/project\". Some platform temporary areas may also be writable.",
+   "danger-full-access": "Current FREDDIE file policy: danger-full-access. The FREDDIE file sandbox does not restrict file modifications by available operations. Do not set sandbox_permissions: no wider mode exists."
+  },
+  "contributionName": "sandbox:policy",
+  "noSessionContext": ""
+ },
+ "escalation": {
+  "targets": {
+   "ESCALATION_TARGETS": [
+    "workspace-write",
+    "danger-full-access"
+   ],
+   "WIDER_MODES": {
+    "read-only": [
+     "workspace-write",
+     "danger-full-access"
+    ],
+    "workspace-write": [
+     "danger-full-access"
+    ]
+   }
+  },
+  "markers": {
+   "denied": [
+    "[sandbox: file access denied under read-only mode]",
+    "[sandbox: file access denied under workspace-write mode]",
+    "[sandbox: file access denied under danger-full-access mode]"
+   ],
+   "hint": "[sandbox: escalation available — retry this exact command once with sandbox_permissions (the narrowest wider mode that suffices) + justification; the approval prompt asks the user]"
+  },
+  "validate": [
+   "accepted",
+   "invalid escalation: sandbox_permissions requires a justification",
+   "invalid escalation: justification is only valid together with sandbox_permissions",
+   "invalid justification: expected a non-empty sentence",
+   "accepted"
+  ],
+  "approve": {
+   "read-only to workspace-write, user says allowed-once": {
+    "value": "workspace-write",
+    "asked": 1
+   },
+   "read-only to workspace-write, user says rejected": {
+    "threw": {
+     "name": "Error",
+     "message": "the user rejected escalating this command to \"workspace-write\""
+    },
+    "asked": 1
+   },
+   "read-only to workspace-write, user says cancelled": {
+    "threw": {
+     "name": "Error",
+     "message": "approval for escalating to \"workspace-write\" was cancelled"
+    },
+    "asked": 1
+   },
+   "read-only to workspace-write, user says unavailable": {
+    "threw": {
+     "name": "Error",
+     "message": "sandbox escalation to \"workspace-write\" requires approval, but no approval channel is available"
+    },
+    "asked": 1
+   },
+   "read-only to danger-full-access, user says allowed-once": {
+    "value": "danger-full-access",
+    "asked": 1
+   },
+   "read-only to danger-full-access, user says rejected": {
+    "threw": {
+     "name": "Error",
+     "message": "the user rejected escalating this command to \"danger-full-access\""
+    },
+    "asked": 1
+   },
+   "read-only to danger-full-access, user says cancelled": {
+    "threw": {
+     "name": "Error",
+     "message": "approval for escalating to \"danger-full-access\" was cancelled"
+    },
+    "asked": 1
+   },
+   "read-only to danger-full-access, user says unavailable": {
+    "threw": {
+     "name": "Error",
+     "message": "sandbox escalation to \"danger-full-access\" requires approval, but no approval channel is available"
+    },
+    "asked": 1
+   },
+   "workspace-write to danger-full-access, user says allowed-once": {
+    "value": "danger-full-access",
+    "asked": 1
+   },
+   "workspace-write to danger-full-access, user says rejected": {
+    "threw": {
+     "name": "Error",
+     "message": "the user rejected escalating this command to \"danger-full-access\""
+    },
+    "asked": 1
+   },
+   "workspace-write to danger-full-access, user says cancelled": {
+    "threw": {
+     "name": "Error",
+     "message": "approval for escalating to \"danger-full-access\" was cancelled"
+    },
+    "asked": 1
+   },
+   "workspace-write to danger-full-access, user says unavailable": {
+    "threw": {
+     "name": "Error",
+     "message": "sandbox escalation to \"danger-full-access\" requires approval, but no approval channel is available"
+    },
+    "asked": 1
+   },
+   "workspace-write to workspace-write, user says allowed-once": {
+    "value": "workspace-write",
+    "asked": 0
+   },
+   "workspace-write to workspace-write, user says rejected": {
+    "value": "workspace-write",
+    "asked": 0
+   },
+   "workspace-write to workspace-write, user says cancelled": {
+    "value": "workspace-write",
+    "asked": 0
+   },
+   "workspace-write to workspace-write, user says unavailable": {
+    "value": "workspace-write",
+    "asked": 0
+   },
+   "danger-full-access to workspace-write, user says allowed-once": {
+    "value": "danger-full-access",
+    "asked": 0
+   },
+   "danger-full-access to workspace-write, user says rejected": {
+    "value": "danger-full-access",
+    "asked": 0
+   },
+   "danger-full-access to workspace-write, user says cancelled": {
+    "value": "danger-full-access",
+    "asked": 0
+   },
+   "danger-full-access to workspace-write, user says unavailable": {
+    "value": "danger-full-access",
+    "asked": 0
+   },
+   "no approver": {
+    "threw": {
+     "name": "Error",
+     "message": "sandbox escalation to \"workspace-write\" requires approval, but no approval service is composed"
+    }
+   },
+   "no agent": {
+    "threw": {
+     "name": "Error",
+     "message": "sandbox escalation to \"workspace-write\" requires approval, but the call has no agent to route it through"
+    }
+   }
+  },
+  "approvalRequest": {
+   "reason": "escalate sandbox to workspace-write: write the report",
+   "toolName": "bash",
+   "callId": "call_1"
+  }
+ },
+ "classifiers": {
+  "denial": [
+   true,
+   false,
+   false,
+   false
+  ],
+  "runner": [
+   {
+    "detail": "bwrap: No permissions to create a new namespace"
+   },
+   {
+    "detail": "landlock-run: failed"
+   },
+   null,
+   null
+  ]
+ },
+ "roots": {
+  "read-only": [],
+  "workspace-write": [
+   "/w/project",
+   "TMPDIR"
+  ],
+  "danger-full-access": []
+ }
+}
