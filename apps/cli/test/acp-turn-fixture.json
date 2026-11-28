@@ -56,6 +56,45 @@
   {
    "method": "session/update",
    "update": {
+    "sessionUpdate": "tool_call",
+    "toolCallId": "call_read_0",
+    "title": "Read WORKSPACE/notes.txt",
+    "kind": "read",
+    "status": "pending",
+    "rawInput": {
+     "file_path": "WORKSPACE/notes.txt"
+    },
+    "locations": [
+     {
+      "path": "WORKSPACE/notes.txt",
+      "line": 1
+     }
+    ]
+   }
+  },
+  {
+   "method": "session/update",
+   "update": {
+    "sessionUpdate": "tool_call_update",
+    "toolCallId": "call_read_0",
+    "status": "completed",
+    "content": [
+     {
+      "type": "content",
+      "content": {
+       "type": "text",
+       "text": "<path>WORKSPACE/notes.txt</path>\n<type>file</type>\n<content>\n1: acp notes\n\n(End of file - total 1 lines)\n</content>"
+      }
+     }
+    ],
+    "rawOutput": {
+     "text": "<path>WORKSPACE/notes.txt</path>\n<type>file</type>\n<content>\n1: acp notes\n\n(End of file - total 1 lines)\n</content>"
+    }
+   }
+  },
+  {
+   "method": "session/update",
+   "update": {
     "sessionUpdate": "agent_message_chunk",
     "content": {
      "type": "text",
@@ -71,8 +110,122 @@
    }
   },
   {
+   "method": "session/update",
+   "update": {
+    "sessionUpdate": "agent_message_chunk",
+    "content": {
+     "type": "text",
+     "text": "editing"
+    }
+   }
+  },
+  {
+   "method": "session/update",
+   "update": {
+    "sessionUpdate": "tool_call",
+    "toolCallId": "call_edit_0",
+    "title": "Edit WORKSPACE/notes.txt",
+    "kind": "edit",
+    "status": "pending",
+    "rawInput": {
+     "file_path": "WORKSPACE/notes.txt",
+     "old_string": "acp notes",
+     "new_string": "ACP NOTES"
+    },
+    "content": [
+     {
+      "type": "diff",
+      "path": "WORKSPACE/notes.txt",
+      "oldText": "acp notes",
+      "newText": "ACP NOTES"
+     }
+    ],
+    "locations": [
+     {
+      "path": "WORKSPACE/notes.txt"
+     }
+    ]
+   }
+  },
+  {
+   "method": "session/update",
+   "update": {
+    "sessionUpdate": "tool_call_update",
+    "toolCallId": "call_edit_0",
+    "status": "completed",
+    "title": "Edit WORKSPACE/notes.txt",
+    "content": [
+     {
+      "type": "diff",
+      "path": "WORKSPACE/notes.txt",
+      "oldText": "acp notes",
+      "newText": "ACP NOTES"
+     }
+    ],
+    "rawOutput": {
+     "text": "The file WORKSPACE/notes.txt has been updated successfully."
+    }
+   }
+  },
+  {
+   "method": "session/update",
+   "update": {
+    "sessionUpdate": "tool_call",
+    "toolCallId": "call_read_1",
+    "title": "Read WORKSPACE/missing.txt",
+    "kind": "read",
+    "status": "pending",
+    "rawInput": {
+     "file_path": "WORKSPACE/missing.txt"
+    },
+    "locations": [
+     {
+      "path": "WORKSPACE/missing.txt",
+      "line": 1
+     }
+    ]
+   }
+  },
+  {
+   "method": "session/update",
+   "update": {
+    "sessionUpdate": "tool_call_update",
+    "toolCallId": "call_read_1",
+    "status": "failed",
+    "content": [
+     {
+      "type": "content",
+      "content": {
+       "type": "text",
+       "text": "Error: cannot read \"WORKSPACE/missing.txt\": not found"
+      }
+     }
+    ],
+    "rawOutput": {
+     "text": "Error: cannot read \"WORKSPACE/missing.txt\": not found"
+    }
+   }
+  },
+  {
+   "method": "session/update",
+   "update": {
+    "sessionUpdate": "agent_message_chunk",
+    "content": {
+     "type": "text",
+     "text": "ACP-EDIT-DONE"
+    }
+   }
+  },
+  {
    "jsonrpc": "2.0",
    "id": 5,
+   "result": {
+    "stopReason": "end_turn"
+   }
+  },
+  {
+   "jsonrpc": "2.0",
+   "id": 6,
    "error": {
     "code": -32602,
     "message": "Invalid params: unknown session: no-such-session"

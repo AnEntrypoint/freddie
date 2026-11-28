@@ -13,6 +13,7 @@ import {
 import { SessionId } from '@freddie/freddie-session'
 import { AcpContentError, admitAcpPrompt, assistantBlockToAcp, supportsAcpImagePrompts } from './content.js'
 import { turnEndToStopReason } from './codec.js'
+import { parseArguments, presentCall, presentResult, toolCallUpdate, toolResultUpdate } from './tool-updates.js'
 import { process } from '@freddie/freddie-runtime/process'
 
 export const name = 'acp'
@@ -111,11 +112,32 @@ export function apply(ctx, config) {
       })
   }
 
+  const callUpdate = (record, data) => {
+    const args = parseArguments(data.arguments)
+    record.calls.set(data.callId, { name: data.name, args })
+    return toolCallUpdate(data, presentCall(ctx, record.agent, data.name, args))
+  }
+
+  const resultUpdate = (record, data) => {
+    const part = data.message.content[0]
+    const result = { callId: part.toolCallId, isError: part.isError === true, content: part.content, ...data.meta === undefined ? {} : { meta: data.meta } }
+    return toolResultUpdate(result, presentResult(ctx, record.agent, record.calls.get(result.callId), result))
+  }
+
   ctx.on('session/event', (session, event) => {
     const record = sessions.get(session.header.id)
     if (record === undefined || record.agent.session !== session) return
     try {
-      if (event.type === 'assistant/message') {
+      if (event.type === 'tool/call' || event.type === 'tool/result') {
+        const previous = record.outputTail
+        const delivery = previous.then(async () => {
+          const update = event.type === 'tool/call' ? callUpdate(record, event.data) : resultUpdate(record, event.data)
+          await notify({ sessionId: record.agent.session.id, update })
+        })
+        record.outputTail = delivery.catch((error) => {
+          logger.warn(`acp: tool update conversion failed: ${errorChain(error)}`)
+        })
+      } else if (event.type === 'assistant/message') {
         const inflight = record.inflight?.turn === event.data.turn ? record.inflight : undefined
         const previous = record.outputTail
         const delivery = previous.then(async () => {
@@ -208,6 +230,7 @@ export function apply(ctx, config) {
           agent: handle.agent,
           dispose: () => handle.dispose(),
           outputTail: Promise.resolve(),
+          calls: new Map(),
           inflight: undefined,
         })
         return { sessionId }
