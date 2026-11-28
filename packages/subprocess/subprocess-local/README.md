@@ -29,3 +29,5 @@ No direct invalidation; the named consumers own any request-prefix changes.
 - **Completed spill files are not deleted** — bounded full-output recovery files (and the private per-process spill dir) accumulate under the OS tmpdir until something external cleans them; oversize incomplete spills are discarded and deletion is attempted immediately, but a cleanup failure can leave a bounded file behind.
 
 The raw process handling lives in `src/spawn.js`; `src/index.js` is the service wiring.
+
+`test/edge-surface.js` runs under Node or edge.js and checks the host surface the product leans on: an https server answering a verified request, HTTP keep-alive socket reuse, `close()` completing after `closeAllConnections()`, `node-pty` `resize` and `kill`, and recursive `fs.watch`. Each check was shown to fail when its property is broken.

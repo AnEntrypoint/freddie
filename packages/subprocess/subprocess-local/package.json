@@ -37,8 +37,9 @@
     "node-pty": "1.2.0-beta.15"
   },
   "devDependencies": {
+    "@freddie/cordis": "*",
+    "@freddie/freddie-runtime-node": "*",
     "@freddie/freddie-subprocess": "*",
-    "@freddie/freddie-timeout": "*",
-    "@freddie/cordis": "*"
+    "@freddie/freddie-timeout": "*"
   }
 }
