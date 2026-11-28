@@ -3091,7 +3091,7 @@ export const gapCases = [
   { name: 'os.release', run: () => s.os.release(), applies: () => s.os.release.name === 'unavailable' },
 ]
 
-const gapMessage = (name) => '@freddie/freddie-runtime: txiki.js has no ' + name + ', see docs/fx-split.md (txiki gaps)'
+const gapMessage = (name) => '@freddie/freddie-runtime: this runtime has no ' + name
 
 async function outcomeOf(run) {
   try {

@@ -859,7 +859,7 @@
   {"name":"dns.promises.lookup of localhost for family 4 lists only loopback entries of family 4","input":"async () => { const entries = await look('localhost', { family: 4, all: true }); return entries.length > 0 && entries.every((entry) => entry.address === '127.0.0.1' && entry.family === 4) }","kind":"value","output":true},
   {"name":"dns.promises.lookup of an unresolvable name rejects with a getaddrinfo error carrying the host","input":"async () => { const error = await look('no-such-host.invalid').catch((caught) => caught); return [['ENOTFOUND', 'EAI_AGAIN'].includes(error.code), error.syscall, error.hostname] }","kind":"value","output":[true,"getaddrinfo","no-such-host.invalid"]}
 ],"gaps":[
-  {"name":"vm.runInNewContext object result","input":"() => s.vm.runInNewContext('({})')","kind":"gap","output":"@freddie/freddie-runtime: txiki.js has no vm.runInNewContext object result, see docs/fx-split.md (txiki gaps)"},
-  {"name":"child-process.spawn stdio with a pipe at fd 0 to 2 beside an entry from fd 3","input":"() => s['child-process'].spawn('true', [], { stdio: ['pipe', 'pipe', 'pipe', 'pipe'] })","kind":"gap","output":"@freddie/freddie-runtime: txiki.js has no child-process.spawn stdio with a pipe at fd 0 to 2 beside an entry from fd 3, see docs/fx-split.md (txiki gaps)"},
-  {"name":"os.release","input":"() => s.os.release()","kind":"gap","output":"@freddie/freddie-runtime: txiki.js has no os.release, see docs/fx-split.md (txiki gaps)"}
+  {"name":"vm.runInNewContext object result","input":"() => s.vm.runInNewContext('({})')","kind":"gap","output":"@freddie/freddie-runtime: this runtime has no vm.runInNewContext object result"},
+  {"name":"child-process.spawn stdio with a pipe at fd 0 to 2 beside an entry from fd 3","input":"() => s['child-process'].spawn('true', [], { stdio: ['pipe', 'pipe', 'pipe', 'pipe'] })","kind":"gap","output":"@freddie/freddie-runtime: this runtime has no child-process.spawn stdio with a pipe at fd 0 to 2 beside an entry from fd 3"},
+  {"name":"os.release","input":"() => s.os.release()","kind":"gap","output":"@freddie/freddie-runtime: this runtime has no os.release"}
 ]}
