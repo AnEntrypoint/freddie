@@ -39,6 +39,8 @@ function targetOf(manifest, subpath) {
 }
 
 export function resolveFrom(baseUrl, specifier) {
+  if (specifier.startsWith('file:')) return specifier
+  if (specifier.startsWith('/')) return pathToFileURL(specifier).href
   const name = packageNameOf(specifier)
   const subpath = specifier.slice(name.length)
   for (let dir = dirname(fileURLToPath(baseUrl)); ; dir = dirname(dir)) {

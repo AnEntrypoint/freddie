@@ -113,3 +113,7 @@ Append-only; newly visible content follows the reusable request prefix and does 
 - **Reconnect triggers on transport close** — a crashed stdio child fires it; Streamable HTTP failures surface per request and through the SDK transport's own SSE-stream recovery, so an unreachable HTTP server is retried per call rather than respawned by the supervisor.
 - **Image is the only durable rich-result bridge** — PNG, JPEG, WebP, and GIF can enter Native context after exact capability proof. Audio and embedded-resource payloads remain execution-local with explicit diagnostics, while resource links preserve only their name and URI as text.
 - **Unsupported MCP output schemas are not enforced** — `structuredContent` falls back to `JsonValue` when the advertised schema uses vocabulary outside the harness subset.
+
+## Parity witness
+
+`test/mcp-turn.js` loads this plugin by absolute path into the headless profile against `test/echo-server.mjs` (a stdio MCP server with an `echo` tool and a `fail` tool that returns `isError`). A scripted model calls both; the test records the tool schemas the model was offered, each result and its `isError`, and the session-log event sequence (`test/mcp-turn-fixture.json`; `--write` re-records it). It runs under Node or edge.js and fails when the server-qualified naming changes.
