@@ -128,7 +128,8 @@
       "files": [
         "src/index.js",
         "src/codec.js",
-        "src/content.js"
+        "src/content.js",
+        "src/tool-updates.js"
       ]
     },
     "packages/api/gateway": {
