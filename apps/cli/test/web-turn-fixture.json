@@ -1,0 +1,208 @@
+{
+ "describe": {
+  "keys": [
+   "attachedSessions",
+   "canOpenPath",
+   "cwd",
+   "home",
+   "instanceId",
+   "model",
+   "provider",
+   "version"
+  ],
+  "cwd": "WORKSPACE",
+  "provider": "deepseek-official",
+  "attachedSessions": 0
+ },
+ "createKeys": [
+  "agentPreset",
+  "sessionId"
+ ],
+ "agentPreset": "standard",
+ "prompt": {
+  "accepted": true
+ },
+ "idleItem": {
+  "keys": [
+   "agentAvailable",
+   "agentPreset",
+   "blank",
+   "cwd",
+   "errored",
+   "projections",
+   "running",
+   "sessionId",
+   "updatedAt"
+  ],
+  "running": false,
+  "errored": false,
+  "blank": false,
+  "agentAvailable": true
+ },
+ "historyKeys": [
+  "events",
+  "hasMore",
+  "projections"
+ ],
+ "eventTypes": [
+  "permission/preset",
+  "sandbox/mode",
+  "approval/policy",
+  "agent/inbox/spliced",
+  "turn/start",
+  "agent/inbox/spliced",
+  "step/start",
+  "user/message x4",
+  "request/header",
+  "request/context",
+  "assistant/chunk x7",
+  "assistant/message",
+  "tool/call",
+  "tool/result",
+  "step/end",
+  "step/start",
+  "request/header",
+  "assistant/chunk x4",
+  "assistant/message",
+  "step/end",
+  "turn/end"
+ ],
+ "views": [
+  {
+   "type": "tool/call",
+   "view": {
+    "for": "call",
+    "view": {
+     "card": "generic",
+     "title": "Read WORKSPACE/n.txt",
+     "kind": "read",
+     "locations": [
+      {
+       "path": "WORKSPACE/n.txt",
+       "line": 1
+      }
+     ]
+    }
+   }
+  },
+  {
+   "type": "tool/result",
+   "view": {
+    "for": "result",
+    "view": {
+     "card": "read",
+     "path": "WORKSPACE/n.txt",
+     "offset": 1,
+     "lines": [
+      {
+       "number": 1,
+       "text": "web notes"
+      }
+     ],
+     "totalLines": 1,
+     "content": [
+      {
+       "type": "text",
+       "text": "1: web notes\n\n(End of file - total 1 lines)"
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "projectionKeys": [
+  "artifacts",
+  "contextBreakdown",
+  "contextPressure",
+  "goal",
+  "imageLimits",
+  "permissions",
+  "plan",
+  "sessionListMetadata",
+  "sessionStats",
+  "subagent",
+  "subagentTiming",
+  "title",
+  "todos",
+  "tokenUsage",
+  "turnOutline",
+  "workflow"
+ ],
+ "turnOutline": [
+  {
+   "turn": 1,
+   "seq": 4,
+   "prompt": "read the web notes",
+   "response": "WEB-DONE"
+  }
+ ],
+ "sessionStatsKeys": [
+  "decodeMs",
+  "decodeTokens",
+  "llmMs",
+  "steps",
+  "toolMs",
+  "ttftMs",
+  "ttftSteps",
+  "turns"
+ ],
+ "rename": {
+  "title": "Renamed title",
+  "seqIsNumber": true
+ },
+ "listedTitle": "Renamed title",
+ "forkKeys": [
+  "sessionId"
+ ],
+ "forkEventTypes": [
+  "permission/preset",
+  "sandbox/mode",
+  "approval/policy",
+  "agent/inbox/spliced",
+  "turn/start",
+  "agent/inbox/spliced",
+  "step/start",
+  "user/message x4",
+  "request/header",
+  "request/context",
+  "assistant/chunk x7",
+  "assistant/message",
+  "tool/call",
+  "tool/result",
+  "step/end",
+  "step/start",
+  "request/header",
+  "assistant/chunk x4",
+  "assistant/message",
+  "step/end",
+  "turn/end",
+  "session/end-seed"
+ ],
+ "models": {
+  "current": {
+   "provider": "deepseek-official",
+   "model": "deepseek-v4-flash",
+   "reasoningEffort": "high"
+  },
+  "routable": true,
+  "groupIds": [
+   "deepseek-official"
+  ]
+ },
+ "cancel": {
+  "accepted": true
+ },
+ "missing": {
+  "error": {
+   "code": "session-not-found",
+   "message": "session \"nope\" not found"
+  }
+ },
+ "notArray": {
+  "error": {
+   "code": "bad-request",
+   "message": "session.prompt requires payload.content as an array"
+  }
+ },
+ "modelRequests": 2
+}
