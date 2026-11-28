@@ -41,10 +41,16 @@ try {
   if (at < 0) { log('HARNESS_ERROR ' + text.slice(0, 500)); }
   else mismatches = JSON.parse(text.slice(at + 15)).mismatches
 }
+const unexpected = mismatches.filter(({ name }) => !cases.EDGE_DIFFERENCES.has(name)).map(({ name }) => name)
+const absent = [...cases.EDGE_DIFFERENCES].filter(name => !mismatches.some(mismatch => mismatch.name === name))
 const byModule = {}
 for (const { name } of mismatches) { const key = name.split(/[ .]/)[0]; byModule[key] = (byModule[key] ?? 0) + 1 }
 const result = { runtime: process.versions, shared: cases.sharedCases.length, passed: cases.sharedCases.length - mismatches.length, failed: mismatches.length, missingModules: missing, failuresByModule: byModule, timedOut, mismatches: mismatches.map((m) => ({ name: m.name, got: JSON.stringify(m.got), expected: JSON.stringify(m.expected) })) }
 writeFileSync(process.env.RESULT_FILE ?? join(work, 'result.json'), JSON.stringify(result, null, 1))
 log('BYPASS_SUMMARY ' + JSON.stringify({ shared: result.shared, passed: result.passed, failed: result.failed, missing: Object.keys(missing), byModule }))
 rmSync(work, { recursive: true, force: true })
+if (unexpected.length > 0 || absent.length > 0) {
+  log('PARITY_FAILED unexpected differences: ' + JSON.stringify(unexpected) + '; named differences that now pass: ' + JSON.stringify(absent))
+  process.exit(1)
+}
 process.exit(0)

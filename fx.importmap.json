@@ -161,7 +161,6 @@
     "@freddie/freddie-runtime": "packages/util/runtime/src/index.js",
     "@freddie/freddie-runtime/*": "packages/util/runtime/src/*.js",
     "@freddie/freddie-runtime/install-fx": "packages/util/runtime/src/install-fx.js",
-    "@freddie/freddie-runtime/install-txiki": "packages/util/runtime/src/install-txiki.js",
     "@freddie/freddie-sandbox": "packages/sandbox/sandbox/src/index.js",
     "@freddie/freddie-scope": "packages/core/scope/src/index.js",
     "@freddie/freddie-session": "packages/core/session/src/index.js",

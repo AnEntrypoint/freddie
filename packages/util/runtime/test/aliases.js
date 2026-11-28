@@ -7,8 +7,8 @@ import { fileURLToPath } from 'node:url'
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../../..')
 const SRC = join(ROOT, 'packages/util/runtime/src')
 const table = JSON.parse(readFileSync(join(SRC, 'aliases.json'), 'utf8'))
-const NOT_SEAMS = new Set(['runtime', 'fx', 'txiki', 'index', 'install-fx', 'install-txiki', 'install-browser'])
-const SEAM_ENTRIES = new Set(['install-fx', 'install-txiki', 'install-browser'])
+const NOT_SEAMS = new Set(['runtime', 'fx', 'index', 'install-fx', 'install-browser'])
+const SEAM_ENTRIES = new Set(['install-fx', 'install-browser'])
 const SHIPPED = /^(apps\/[^/]+|packages\/[^/]+\/[^/]+|framework\/[^/]+)\/src\//
 const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+|\brequire\s*\(\s*)(['"])([^'"]+)\1/g
 const failures = []
@@ -20,7 +20,7 @@ const seams = new Map()
 for (const [key, row] of Object.entries(table)) {
   if (!builtinModules.includes(key.slice(5))) fail(key + ' is not a Node module name')
   if (row.scope === 'shipped' && row.to === null) fail(key + ' is shipped and maps to nothing')
-  if (row.to !== null && row.to !== 'fx:host' && row.to !== 'txiki') fail(key + ' maps to ' + row.to)
+  if (row.to !== null && row.to !== 'runtime') fail(key + ' maps to ' + row.to)
   if (row.seam === undefined) continue
   if ('node:' + nodeNameOfSeam(row.seam) !== key) fail(key + ' has seam ' + row.seam + ', which would need a new name')
   seams.set(row.seam, key)

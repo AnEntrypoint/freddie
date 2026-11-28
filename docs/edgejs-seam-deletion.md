@@ -1,4 +1,4 @@
-# Seam deletion on edgejs (stage 2, freddie part): prepared, nothing changed yet
+# Seam deletion on edgejs (stage 2, freddie part): steps 1 to 4 applied 2026-11-28
 
 Plan: /workspace/hyperagent/specs/edgejs-swap.md, stage 2 (freddie): delete the shims in packages/util/runtime for every module edgejs provides, keeping the alias table, the parity cases and the node: import check. This file is Phase A only. The seam, src/txiki.js and every witness stay exactly as they are until the dispatcher's go decision.
 

@@ -22,16 +22,11 @@
     "./install-fx": {
       "default": "./src/install-fx.js"
     },
-    "./install-txiki": {
-      "default": "./src/install-txiki.js"
-    },
     "./package.json": "./package.json"
   },
   "files": [
     "src/index.js",
     "src/runtime.js",
-    "src/txiki.js",
-    "src/install-txiki.js",
     "src/install-browser.js",
     "src/fs.js",
     "src/fs-promises.js",
