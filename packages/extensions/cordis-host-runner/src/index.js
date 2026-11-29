@@ -732,7 +732,7 @@ class DynamicCordisRunnerService extends TypertRemoteService {
   }
 
   steerHostHandlerFailure(plugin, run, method, failure) {
-    const reportKey = `Host handler ${method} ${failure.message}`
+    const reportKey = `Host\0handler\0${method}\0${failure.message}`
     if (!this.claimRuntimeFailure(plugin, run, reportKey)) return
     const agents = this.rootCtx.get('agents')
     const agent = agents?.get(plugin.sessionId)
@@ -752,7 +752,7 @@ class DynamicCordisRunnerService extends TypertRemoteService {
   }
 
   steerGuardFailure(plugin, run, platform, failure) {
-    const reportKey = `${platform} guard ${failure.message}`
+    const reportKey = `${platform}\0guard\0${failure.message}`
     if (!this.claimRuntimeFailure(plugin, run, reportKey)) return
     const agents = this.rootCtx.get('agents')
     const agent = agents?.get(plugin.sessionId)
