@@ -1,0 +1,34 @@
+Usage: freddie [options] [command] [args...]
+
+freddie: boot a Freddie profile — an ordered stack of plugin-bundle patch layers
+under your own overrides.
+
+Arguments:
+  args                        arguments for the booted profile's app (see:
+                              freddie --profile <name> --help)
+
+Options:
+  -V, --version               output the version number
+  --profile <name>            the profile under $FREDDIE_HOME/profiles to boot
+  --patch <path>              extra patch-list overlay applied after the profile
+                              layer (repeatable)
+  --dump-config               print the composed profile tree and exit
+  --dump-default-config       print the profile tree without its user layer or
+                              --patch overlays and exit
+
+Commands:
+  web [options] [args...]     boot the web profile (alias of --profile web); the
+                              web app's own flags follow
+  plugin [options] [args...]  manage a profile's plugins by forwarding the
+                              remaining arguments to pnpm in the profile
+                              directory
+
+Examples:
+  freddie --profile web                          boot the web profile (same as: freddie web)
+  freddie headless "run the tests"                the profile may be the first argument instead of --profile
+  freddie --profile headless "run the tests"     answer one task, print the result, and exit
+  freddie --profile tui --patch ./extra.yml      boot a custom profile with one extra overlay
+  freddie --profile tui --resume <session>       arguments after the launcher flags reach the app
+  freddie --profile web --help                   the web app's own flags and help
+  freddie plugin --profile tui add <package>     install a plugin into the tui profile
+

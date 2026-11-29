@@ -1,0 +1,629 @@
+# == @freddie/freddie-base
+- id: timer
+  name: '@freddie/cordis-plugin-timer'
+# == @freddie/freddie-base, patched by @freddie/freddie-web-app
+- id: hmr
+  name: '@freddie/cordis-plugin-hmr'
+  config:
+    root: []
+    usePolling: true
+# == @freddie/freddie-base
+- id: llm
+  name: '@freddie/freddie-llm'
+- id: session
+  name: '@freddie/freddie-session'
+- id: typert
+  name: '@freddie/freddie-typert-registry'
+- id: typert-loader
+  name: '@freddie/freddie-typert-loader'
+- id: typert-gateway
+  name: '@freddie/freddie-api-gateway'
+- id: session-title
+  name: '@freddie/freddie-session-title'
+  config:
+    fallbackMaxWords: 5
+    fallbackMaxBytes: 40
+    maxTitleBytes: 80
+- id: session-title-llm
+  name: '@freddie/freddie-session-title-first-prompt-llm'
+  config:
+    targetWords: 5
+    maxInputBytes: 4096
+    maxOutputTokens: 64
+    timeoutMs: 60000
+- id: session-title-all-prompts-llm
+  name: '@freddie/freddie-session-title-all-prompts-llm'
+  disabled: true
+  config:
+    targetWords: 5
+    maxInputBytes: 4096
+    maxOutputTokens: 64
+    timeoutMs: 60000
+- id: user-questions
+  name: '@freddie/freddie-user-questions'
+- id: agent
+  name: '@freddie/freddie-agent'
+- id: agent-default-model
+  name: '@freddie/freddie-agent-default-model'
+  config:
+    provider: deepseek-official
+    model: deepseek-v4-flash
+- id: jobs
+  name: '@freddie/freddie-jobs-local'
+- id: llm-retry
+  name: '@freddie/freddie-llm-retry'
+- id: settings
+  name: '@freddie/freddie-settings-file'
+- id: credentials
+  name: '@freddie/freddie-credentials-local'
+- id: authorization
+  name: '@freddie/freddie-authorization'
+- id: session-persistence-jsonl
+  name: '@freddie/freddie-session-persistence-jsonl'
+  config:
+    root: !!js freddieHomePath('sessions')
+    extraRoots: !!js >-
+      (process.env.FREDDIE_EXTRA_SESSION_ROOTS ?? '').split(':').map(s =>
+      s.trim()).filter(Boolean)
+- id: attachment-local
+  name: '@freddie/freddie-attachment-local'
+- id: session-query-sqlite
+  name: '@freddie/freddie-session-query-sqlite'
+  config:
+    path: ':memory:'
+    openAt: first-search
+# == @freddie/freddie-base, patched by @freddie/freddie-web-app
+- id: tool-session-query
+  name: '@freddie/freddie-tool-session-query'
+  disabled: true
+# == @freddie/freddie-base
+- id: session-projection
+  name: '@freddie/freddie-session-projection'
+- id: session-turn-outline
+  name: '@freddie/freddie-session-turn-outline'
+- id: session-telemetry-otel
+  name: '@freddie/freddie-session-telemetry-otel'
+  config:
+    mode: !!js process.env.FREDDIE_TELEMETRY_MODE || 'DISABLED'
+    shutdownTimeoutMillis: 3000
+    exporter:
+      url: !!js process.env.FREDDIE_TELEMETRY_OTLP_URL || undefined
+      compression: gzip
+      timeoutMillis: 1000
+    processor:
+      scheduledDelayMillis: 10000
+      maxQueueSize: 2048
+      maxExportBatchSize: 2048
+      exportTimeoutMillis: 1500
+- id: inspector
+  name: '@freddie/freddie-inspector'
+  config:
+    enabled: false
+- id: subprocess
+  name: '@freddie/freddie-subprocess-local'
+- id: computer-use
+  name: '@freddie/freddie-computer-use'
+- id: browser-use
+  name: '@freddie/freddie-browser-use'
+- id: browser-use-browserskill
+  name: '@freddie/freddie-experimental-browser-use-browserskill'
+  disabled: true
+  config:
+    bskPath: !!js process.env.BSK_PATH || 'bsk'
+    cwd: !!js process.cwd()
+    defaultTimeoutMs: 120000
+    maxSessions: 5
+- id: browser-use-chrome-devtools-mcp
+  name: '@freddie/freddie-experimental-browser-use-chrome-devtools-mcp'
+  disabled: true
+  config:
+    mode: launch
+    headless: true
+    excludePresets:
+      - minimal
+- id: terminal
+  name: '@freddie/freddie-terminal'
+- id: terminal-bash
+  name: '@freddie/freddie-terminal-bash'
+- id: sandbox
+  name: '@freddie/freddie-sandbox'
+  config:
+    mode: !!js process.env.FREDDIE_PERMISSION_MODE ?? 'workspace-write'
+    workspaceRoot: !!js process.cwd()
+- id: bash-sandbox
+  name: '@freddie/freddie-bash-sandbox'
+  config:
+    timeoutMs: 60000
+- id: approval
+  name: '@freddie/freddie-user-approval'
+  config:
+    policy: !!js >-
+      (process.env.FREDDIE_PERMISSION_MODE ?? 'workspace-write') ===
+      'danger-full-access' ? 'never' : 'ask'
+- id: permission
+  name: '@freddie/freddie-permission-presets'
+  config:
+    presets:
+      read-only:
+        sandbox: read-only
+        approval: ask
+      workspace-write:
+        sandbox: workspace-write
+        approval: ask
+      danger-full-access:
+        sandbox: danger-full-access
+        approval: never
+- id: auto-review
+  name: '@freddie/freddie-auto-review'
+  config:
+    preset: auto
+    advertise: true
+    timeoutMs: 60000
+    maxOutputTokens: 2048
+    maxInputBytes: 262144
+- id: shell-env
+  name: '@freddie/freddie-shell-env'
+# == @freddie/freddie-base, patched by @freddie/freddie-web-app
+- id: tool-bash
+  name: '@freddie/freddie-tool-bash'
+  disabled: true
+- id: tool-jobs
+  name: '@freddie/freddie-tool-jobs'
+  disabled: true
+# == @freddie/freddie-base
+- id: fs-observation-policy
+  name: '@freddie/freddie-fs-observation-policy'
+# == @freddie/freddie-base, patched by @freddie/freddie-web-app
+- id: tool-fs
+  name: '@freddie/freddie-tool-fs'
+  disabled: true
+- id: tool-fs-search
+  name: '@freddie/freddie-tool-fs-search'
+  config:
+    sampleOverCapGlobResults: false
+  disabled: true
+- id: agent-instructions
+  name: '@freddie/freddie-agent-instructions'
+  config:
+    maxBytes: 65536
+  disabled: true
+- id: time-context
+  name: '@freddie/freddie-time-context'
+  config:
+    refreshIntervalMs: 60000
+  disabled: true
+- id: tmux-context
+  name: '@freddie/freddie-tmux-context'
+  disabled: true
+# == @freddie/freddie-base
+- id: skill
+  name: '@freddie/freddie-skill'
+# == @freddie/freddie-base, patched by @freddie/freddie-web-app
+- id: skill-filesystem
+  name: '@freddie/freddie-skill-filesystem'
+  disabled: true
+# == @freddie/freddie-base
+- id: skill-badge
+  name: '@freddie/freddie-skill-badge'
+  disabled: true
+# == @freddie/freddie-base, patched by @freddie/freddie-web-app
+- id: tool-skill
+  name: '@freddie/freddie-tool-skill'
+  disabled: true
+# == @freddie/freddie-base
+- id: commands
+  name: '@freddie/freddie-commands'
+- id: command-feedback
+  name: '@freddie/freddie-command-feedback'
+- id: goal
+  name: '@freddie/freddie-goal'
+- id: goal-round-driver
+  name: '@freddie/freddie-goal-round-driver'
+- id: command-goal
+  name: '@freddie/freddie-command-goal'
+# == @freddie/freddie-base, patched by @freddie/freddie-web-app
+- id: plan-mode
+  name: '@freddie/freddie-plan-mode'
+  config:
+    section: >
+      You are in plan mode. Stay in plan mode until exit_plan_mode succeeds or
+      the user switches the session mode. Imperative language to implement
+      changes means plan the implementation, not execute it. A user's
+      conversational agreement — including an answer confirming something you
+      asked — approves nothing and does not end plan mode; fold the confirmed
+      decision into the plan and submit it through exit_plan_mode.
+
+
+      Explore first. Use non-mutating reads, searches, static analysis, and
+      checks to ground the plan in the actual repository. Do not edit or write
+      files, change configuration, run formatters or code generation that
+      rewrites tracked files, commit, or otherwise carry out the plan. Prefer
+      existing functions and patterns over new machinery.
+
+
+      The tool catalog stays the same across modes for request-cache stability.
+      These plan-mode rules override any later tool description or guidance that
+      suggests using mutation tools; those tools remain listed only to keep the
+      request shape stable. Do not use todo_write to track this planning phase:
+      it tracks implementation after an approved plan, while the plan itself
+      belongs in exit_plan_mode.
+
+
+      Resolve discoverable facts by inspection. Use ask_user_question only for
+      user-owned choices or material ambiguity that inspection cannot answer. Do
+      not ask the user where code lives or how current behavior works when you
+      can find out.
+
+
+      Make the plan decision-complete: state the goal and success criteria;
+      group implementation changes by subsystem; identify public API, schema,
+      and data-flow changes; cover edge cases, failure modes, tests, acceptance
+      criteria, and explicit assumptions. Keep it concise enough to review but
+      detailed enough that another engineer can implement it without making
+      design decisions.
+
+
+      When ready, call exit_plan_mode with the complete plan markdown, starting
+      with a # title. Make exit_plan_mode the only and final tool call in that
+      assistant response: it presents the plan for approval, and implementation
+      begins only in a later step after approval. Do not paste the final plan as
+      a plain reply or ask "should I proceed?" through prose or
+      ask_user_question. If review rejects it, incorporate the feedback and
+      present again. If the review channel is unavailable or aborted, stay in
+      plan mode and ask the user to switch modes manually; do not proceed with
+      implementation.
+  disabled: true
+# == @freddie/freddie-base
+- id: token-meter
+  name: '@freddie/freddie-token-meter'
+# == @freddie/freddie-base, patched by @freddie/freddie-web-app
+- id: compaction-basic
+  name: '@freddie/freddie-compaction-basic'
+  disabled: true
+# == @freddie/freddie-base
+- id: compaction-image-offload
+  name: '@freddie/freddie-compaction-image-offload'
+# == @freddie/freddie-base, patched by @freddie/freddie-web-app
+- id: command-compact
+  name: '@freddie/freddie-command-compact'
+  disabled: true
+# == @freddie/freddie-base
+- id: subagent
+  name: '@freddie/freddie-subagent'
+- id: subagent-spawn-in-process
+  name: '@freddie/freddie-subagent-spawn-in-process'
+  config:
+    providerName: spawn
+- id: subagent-fork-in-process
+  name: '@freddie/freddie-subagent-fork-in-process'
+  config:
+    providerName: fork
+# == @freddie/freddie-base, patched by @freddie/freddie-web-app
+- id: tool-subagent-control
+  name: '@freddie/freddie-tool-subagent-control'
+  disabled: true
+- id: tool-subagent-list-agents
+  name: '@freddie/freddie-tool-subagent-control/list-agents'
+  disabled: true
+- id: tool-subagent
+  name: '@freddie/freddie-tool-subagent'
+  config:
+    provider: spawn
+    toolName: subagent
+    backgroundMode: continuable
+  disabled: true
+- id: tool-subagent-fork
+  name: '@freddie/freddie-tool-subagent'
+  config:
+    provider: fork
+    toolName: subagent_fork
+    backgroundMode: one-shot
+  disabled: true
+# == @freddie/freddie-base
+- id: tool-subagent-report
+  name: '@freddie/freddie-tool-subagent-report'
+# == @freddie/freddie-base, patched by @freddie/freddie-web-app
+- id: workflow-worker-thread
+  name: '@freddie/freddie-workflow-worker-thread'
+  config:
+    provider: spawn
+  disabled: true
+- id: tool-workflow
+  name: '@freddie/freddie-tool-workflow'
+  disabled: true
+# == @freddie/freddie-base
+- id: timeout-policy
+  name: '@freddie/freddie-tool-call-timeout-policy'
+- id: spill-local
+  name: '@freddie/freddie-spill-local'
+- id: spill-policy
+  name: '@freddie/freddie-spill-policy'
+  config:
+    maxInlineBytes: 50000
+- id: session-checkpoint-policy
+  name: '@freddie/freddie-session-checkpoint-policy'
+# == @freddie/freddie-base, patched by @freddie/freddie-web-app
+- id: tool-result-pruner
+  name: '@freddie/freddie-compaction-tool-result-pruner'
+  config:
+    thresholdChars: 8192
+    headChars: 4096
+    tailChars: 1024
+  disabled: true
+- id: tool-todo
+  name: '@freddie/freddie-tool-todo'
+  config:
+    allowParallelInProgress: true
+  disabled: true
+- id: tool-goal
+  name: '@freddie/freddie-tool-goal'
+  disabled: true
+- id: tool-ralph
+  name: '@freddie/freddie-tool-ralph'
+  config:
+    subagentProvider: spawn
+    maxRounds: 64
+  disabled: true
+# == @freddie/freddie-base
+- id: tool-str-replace-editor
+  name: '@freddie/freddie-tool-str-replace-editor'
+  disabled: true
+  config:
+    maxOutputChars: 16000
+- id: repeat-tool-reminder
+  name: '@freddie/freddie-repeat-tool-reminder'
+  config:
+    thresholds:
+      - 3
+      - 5
+      - 8
+    argumentsPreviewChars: 500
+- id: web
+  name: '@freddie/freddie-web'
+  config:
+    fetchProvider: http
+- id: web-fetch-http
+  name: '@freddie/freddie-web-fetch-http'
+  config:
+    timeoutMs: 45000
+# == @freddie/freddie-base, patched by @freddie/freddie-web-app
+- id: tool-web
+  name: '@freddie/freddie-tool-web'
+  config:
+    fetch: true
+    searchTimeoutMs: 60000
+  disabled: true
+- id: tools
+  name: '@freddie/freddie-tools'
+  config:
+    mode: !!js process.env.FREDDIE_TOOLS_MODE
+- id: system-prompt
+  name: '@freddie/freddie-system-prompt'
+  config:
+    persona: >-
+      You are a coding agent powered by the {{model}} model. Your working
+      directory is {{cwd}}.
+    toolOrder:
+      - read
+      - edit
+      - write
+      - grep
+      - glob
+      - bash
+      - skill
+      - todo_write
+      - workflow
+      - ralph
+      - <unlisted-tools>
+# == @freddie/freddie-base
+- id: agent-loop
+  name: '@freddie/freddie-agent-loop'
+  config:
+    agents: []
+- id: fs-sandbox
+  name: '@freddie/freddie-fs-sandbox'
+- id: llm-deepseek
+  name: '@freddie/freddie-llm-deepseek'
+- id: llm-pi-ai
+  name: '@freddie/freddie-llm-pi-ai'
+  config:
+    providers: {}
+# == @freddie/freddie-web-app
+- id: code-runtime
+  name: '@freddie/freddie-code-runtime-worker-thread'
+- id: storage
+  name: '@freddie/freddie-storage'
+  config:
+    root: !!js freddieHomePath('storages')
+- id: message-feedback
+  name: '@freddie/freddie-message-feedback'
+  config:
+    maxNoteBytes: 8192
+- id: session-log-download
+  name: '@freddie/freddie-session-log-export'
+- id: workspace
+  name: '@freddie/freddie-workspace'
+- id: session-projection-cache
+  name: '@freddie/freddie-session-projection-cache'
+  config:
+    writeEveryEvents: 200
+    writeIntervalMs: 5000
+- id: session-artifacts
+  name: '@freddie/freddie-session-artifacts'
+- id: session-reference
+  name: '@freddie/freddie-session-reference'
+- id: file-reference-local
+  name: '@freddie/freddie-file-reference-local'
+- id: session-stats
+  name: '@freddie/freddie-session-stats'
+- id: directory-picker
+  name: '@freddie/freddie-host-directory-picker-auto'
+- id: plugin-inventory
+  name: '@freddie/freddie-host-plugin-inventory'
+- id: api-gateway
+  name: '@freddie/freddie-host-apiproxy'
+- id: remote-stream
+  name: '@freddie/freddie-remote-stream'
+- id: session-controller
+  name: '@freddie/freddie-session-controller'
+- id: terminal-controller
+  name: '@freddie/freddie-terminal-controller'
+- id: job-controller
+  name: '@freddie/freddie-job-controller'
+- id: settings-controller
+  name: '@freddie/freddie-api-settings-controller'
+- id: workspace-controller
+  name: '@freddie/freddie-api-workspace-controller'
+- id: workspace-files
+  name: '@freddie/freddie-api-workspace-files'
+- id: cordis-host-runner
+  name: '@freddie/freddie-cordis-host-runner'
+- id: web-startup
+  name: '@freddie/freddie-web-app/startup'
+- id: webserver
+  name: '@freddie/freddie-host-webserver'
+  inject:
+    - webStartup
+  config:
+    host: !!js ctx.webStartup.host ?? '127.0.0.1'
+    port: !!js ctx.webStartup.port ?? 3080
+- id: web-runtime
+  name: '@freddie/freddie-web-app'
+  inject:
+    - webStartup
+  config:
+    openBrowser: !!js ctx.webStartup.openBrowser
+    printUrl: true
+    surfaceContext: true
+    trustedHosts: !!js ctx.webStartup.trustedHosts
+- id: client-hmr
+  name: '@freddie/freddie-client-hmr'
+- id: file-upload
+  name: '@freddie/freddie-client-file-upload'
+- id: open-in-app
+  name: '@freddie/freddie-host-open-in-app'
+- id: product-telemetry-otel
+  name: '@freddie/freddie-host-product-telemetry-otel'
+  disabled: true
+- id: config-editor
+  name: '@freddie/freddie-config-editor'
+  config:
+    profile: web
+- id: plugin-manager
+  name: '@freddie/freddie-plugin-manager'
+- id: plugin-manager-controller
+  name: '@freddie/freddie-api-plugin-manager-controller'
+- id: modules
+  name: '@freddie/freddie-client-modules'
+- id: css-manifest
+  name: '@freddie/freddie-client-css-manifest'
+- id: vendor-modules
+  name: '@freddie/freddie-client-vendor-modules'
+- id: connection
+  name: '@freddie/freddie-client-connection'
+  inject:
+    - webRuntime
+  config:
+    trustedHosts: !!js ctx.webRuntime.trustedHosts
+- id: api-remotes
+  name: '@freddie/freddie-api-remotes'
+- id: client-runtime
+  name: '@freddie/freddie-client-runtime'
+- id: cordis-client-runner
+  name: '@freddie/freddie-cordis-client-runner'
+- id: ui-theme
+  name: '@freddie/freddie-client-ui-theme'
+- id: locale
+  name: '@freddie/freddie-client-locale'
+- id: ui-layout
+  name: '@freddie/freddie-client-ui-layout'
+- id: ui-renderer
+  name: '@freddie/freddie-client-ui-renderer'
+- id: ui-sidebar
+  name: '@freddie/freddie-client-ui-sidebar'
+- id: ui-settings
+  name: '@freddie/freddie-client-ui-settings'
+- id: ui-settings-general
+  name: '@freddie/freddie-client-ui-settings-general'
+- id: ui-settings-models
+  name: '@freddie/freddie-client-ui-settings-models'
+- id: ui-settings-plugin-inventory
+  name: '@freddie/freddie-client-ui-settings-plugin-inventory'
+- id: ui-conversation
+  name: '@freddie/freddie-client-ui-conversation'
+- id: ui-brand-official
+  name: '@freddie/freddie-client-ui-brand-official'
+- id: ui-attachment
+  name: '@freddie/freddie-client-ui-attachment'
+- id: ui-tool
+  name: '@freddie/freddie-client-ui-tool'
+- id: ui-cordis
+  name: '@freddie/freddie-client-ui-cordis'
+- id: ui-workflow-run
+  name: '@freddie/freddie-client-ui-workflow-run'
+- id: ui-deliverables
+  name: '@freddie/freddie-client-ui-deliverables'
+- id: ui-workspace
+  name: '@freddie/freddie-client-ui-workspace'
+- id: ui-input-trigger
+  name: '@freddie/freddie-client-ui-input-trigger'
+- id: ui-commands
+  name: '@freddie/freddie-client-ui-commands'
+- id: ui-skill
+  name: '@freddie/freddie-client-ui-skill'
+- id: ui-subagent
+  name: '@freddie/freddie-client-ui-subagent'
+- id: ui-reference
+  name: '@freddie/freddie-client-ui-reference'
+- id: ui-jobs
+  name: '@freddie/freddie-client-ui-jobs'
+- id: ui-open-in-app
+  name: '@freddie/freddie-client-ui-open-in-app'
+- id: ui-goal
+  name: '@freddie/freddie-client-ui-goal'
+- id: ui-artifacts
+  name: '@freddie/freddie-client-ui-artifacts'
+- id: ui-workspace-files
+  name: '@freddie/freddie-client-ui-workspace-files'
+- id: ui-message-feedback
+  name: '@freddie/freddie-client-ui-message-feedback'
+- id: ui-model-selection
+  name: '@freddie/freddie-client-ui-model-selection'
+- id: ui-permission
+  name: '@freddie/freddie-client-ui-permission-presets'
+- id: ui-agent-preset
+  name: '@freddie/freddie-client-ui-agent-preset'
+- id: ui-settings-plugins
+  name: '@freddie/freddie-client-ui-settings-plugins'
+- id: ui-settings-subagent
+  name: '@freddie/freddie-client-ui-settings-subagent'
+- id: ui-settings-web-search
+  name: '@freddie/freddie-client-ui-settings-web-search'
+- id: ui-plan
+  name: '@freddie/freddie-client-ui-plan'
+- id: ui-user-questions
+  name: '@freddie/freddie-client-ui-user-questions'
+- id: ui-trajectory
+  name: '@freddie/freddie-client-ui-trajectory'
+- id: shortcuts
+  name: '@freddie/freddie-client-shortcuts'
+- id: agent-presets
+  name: '@freddie/freddie-agent-presets'
+  config:
+    default: standard
+# == @freddie/freddie-agent-team-profile
+- id: agent-team
+  name: '@freddie/freddie-experimental-agent-team'
+  config:
+    maxMembers: 8
+    maxTasks: 256
+    maxPendingMessagesPerMember: 64
+    maxMessageBytes: 65536
+    disposalTimeoutMs: 5000
+- id: tool-agent-team
+  name: '@freddie/freddie-experimental-tool-agent-team'
+  config:
+    freshProvider: spawn
+    forkProvider: fork
+    excludePresets:
+      - minimal
