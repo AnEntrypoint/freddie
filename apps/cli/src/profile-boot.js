@@ -14,6 +14,7 @@ import {
   watchUserPatches,
 } from '@freddie/freddie-app-boot'
 import { resolveFreddieHome } from '@freddie/freddie-home-paths'
+import { hasModule } from '@freddie/freddie-runtime/capability'
 import { ModuleLoader } from '@freddie/cordis-plugin-loader'
 
 const FiberState = { PENDING: 0, LOADING: 1, ACTIVE: 2, FAILED: 3, DISPOSED: 4, UNLOADING: 5 }
@@ -158,9 +159,11 @@ export async function runProfile(options) {
     ...loadOptionalPatches(NAME, homePatchPath()) ?? [],
     ...composed.overlays,
   ])
+  const fxAgent = await hasModule('fx:host/agent') ? await import('fx:host/agent') : undefined
   const ctx = await boot(NAME, rootConfig, structuredClone(allPatches(composed)), (hostCtx) => {
     app.current = hostCtx
     hostCtx.provide(FREDDIE_LAUNCH_ENVIRONMENT_KEY, options.environment)
+    if (fxAgent !== undefined) hostCtx.provide('fxAgent', fxAgent)
     provideCmdline(hostCtx, {
       args: options.args,
       exit: code => void shutdown.shutdown(code),
