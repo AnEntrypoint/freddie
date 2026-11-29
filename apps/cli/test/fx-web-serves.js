@@ -36,33 +36,37 @@ child.stdout.on('data', (part) => { output += part })
 child.stderr.on('data', (part) => { output += part })
 
 const problems = []
-let base
-for (let waited = 0; waited < 60000 && base === undefined; waited += 200) {
-  base = /freddie web: (http:\/\/[^\s]+)/.exec(output)?.[1]
-  if (base === undefined && child.exitCode !== null) break
-  if (base === undefined) await new Promise(resolve => setTimeout(resolve, 200))
+try {
+  let base
+  for (let waited = 0; waited < 60000 && base === undefined; waited += 200) {
+    base = /freddie web: (http:\/\/[^\s]+)/.exec(output)?.[1]
+    if (base === undefined && child.exitCode !== null) break
+    if (base === undefined) await new Promise(resolve => setTimeout(resolve, 200))
+  }
+  if (base === undefined) problems.push(`no address printed: ${output.slice(0, 300)}`)
+  else {
+    const page = await fetch(`${base}/`)
+    const html = await page.text()
+    if (page.status !== 200) problems.push(`GET / answered ${page.status}`)
+    if (!html.includes('<div id="root"') && !html.includes('id="root"')) problems.push('the page has no root element')
+    const rpc = await fetch(`${base}/api/host.describe`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ type: 'client-request', rpcId: 'rpc-1', method: 'host.describe', payload: {} }),
+    })
+    const reply = await rpc.json()
+    if (reply.result?.ok !== true) problems.push(`host.describe failed: ${JSON.stringify(reply).slice(0, 200)}`)
+  }
+} finally {
+  child.kill('SIGTERM')
+  await exited
+  model.closeAllConnections()
+  model.close()
+  rmSync(home, { recursive: true, force: true })
 }
-if (base === undefined) problems.push(`no address printed: ${output.slice(0, 300)}`)
-else {
-  const page = await fetch(`${base}/`)
-  const html = await page.text()
-  if (page.status !== 200) problems.push(`GET / answered ${page.status}`)
-  if (!html.includes('<div id="root"') && !html.includes("id=\"root\"")) problems.push('the page has no root element')
-  const rpc = await fetch(`${base}/api/host.describe`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ type: 'client-request', rpcId: 'rpc-1', method: 'host.describe', payload: {} }),
-  })
-  const reply = await rpc.json()
-  if (reply.result?.ok !== true) problems.push(`host.describe failed: ${JSON.stringify(reply).slice(0, 200)}`)
-}
-child.kill('SIGTERM')
-await exited
-model.close()
-rmSync(home, { recursive: true, force: true })
 
 if (problems.length > 0) {
   console.log('FX_WEB_SERVES_FAILED ' + JSON.stringify(problems))
   process.exit(1)
 }
-console.log(`fx-web-serves: fx freddie web with node absent from PATH printed its address, served the UI page at / and answered host.describe`)
+console.log('fx-web-serves: fx freddie web with node absent from PATH printed its address, served the UI page at / and answered host.describe; the server was stopped on exit')
