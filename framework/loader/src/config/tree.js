@@ -1,7 +1,6 @@
 import { composeError } from '@freddie/cordis'
 import { isNonNullable } from '@freddie/cosmokit'
 import { EntryGroup } from './group.js'
-import { resolveFrom } from '../resolve.js'
 
 export class EntryTree {
   static sep = ':'
@@ -141,6 +140,7 @@ export class EntryTree {
       } else if (name.startsWith('.')) {
         return await import( new URL(name, this.ctx.baseUrl).href)
       } else {
+        const { resolveFrom } = await import('../resolve.js')
         return await import(resolveFrom(this.ctx.baseUrl, name))
       }
     }, getOuterStack)

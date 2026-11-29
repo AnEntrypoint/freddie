@@ -2,7 +2,7 @@ import '@freddie/freddie-runtime-node/install-node'
 import { readFileSync, readdirSync } from '@freddie/freddie-runtime/fs'
 import { join } from '@freddie/freddie-runtime/path'
 import { fileURLToPath } from '@freddie/freddie-runtime/url'
-import { resolveFrom } from '@freddie/cordis-plugin-loader'
+import { resolveFrom } from '@freddie/cordis-plugin-loader/src/resolve.js'
 
 const bundles = new URL('../../../packages/bundle/', import.meta.url)
 const outcome = (resolve) => {

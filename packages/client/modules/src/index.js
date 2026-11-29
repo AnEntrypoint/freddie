@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from '@freddie/freddie-runtime/fs'
 import { createRequire } from '@freddie/freddie-runtime/module'
 import { dirname, join, normalize, relative, resolve, sep } from '@freddie/freddie-runtime/path'
 import { Service } from '@freddie/cordis'
-import { parse } from 'es-module-lexer/minimal'
+import { parse } from 'es-module-lexer/minimal/js'
 import { sendFile } from '@freddie/freddie-host-webserver'
 import { optionalStringArray, stripClientSuffix } from './client/manifest.js'
 
