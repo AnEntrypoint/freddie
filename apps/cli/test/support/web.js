@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { BIN } from './harness.js'
+import { assertGone, killGroup, reap, track } from './procs.js'
 
 const PLAIN_LOG = "- id: session-persistence-jsonl\n  config:\n    root: !!js freddieHomePath('sessions')\n    compression: none\n"
 
@@ -30,7 +31,9 @@ export async function startWeb({ prepare, respond }) {
     cwd: workspace,
     env: { ...process.env, FREDDIE_HOME: join(work, 'home'), DEEPSEEK_API_KEY: 'fake', DEEPSEEK_BASE_URL: `http://127.0.0.1:${model.address().port}` },
     stdio: ['ignore', 'pipe', 'pipe'],
+    detached: true,
   })
+  track(child)
   let output = ''
   child.stdout.on('data', (part) => { output += part })
   child.stderr.on('data', (part) => { output += part })
@@ -40,7 +43,9 @@ export async function startWeb({ prepare, respond }) {
     if (base === undefined) await new Promise(resolve => setTimeout(resolve, 200))
   }
   if (base === undefined) {
-    child.kill('SIGKILL')
+    await reap(child, work).catch(() => {})
+    model.close()
+    rmSync(work, { recursive: true, force: true })
     throw new Error(`the web profile printed no address: ${output.slice(0, 300)}`)
   }
   let rpc = 0
@@ -53,10 +58,12 @@ export async function startWeb({ prepare, respond }) {
     return (await response.json()).result
   }
   const stop = async () => {
-    child.kill('SIGKILL')
     model.close()
-    await new Promise(resolve => setTimeout(resolve, 100))
-    rmSync(work, { recursive: true, force: true })
+    try {
+      await reap(child, work)
+    } finally {
+      rmSync(work, { recursive: true, force: true })
+    }
   }
   const idle = async (sessionId, timeoutMs = 60000) => {
     for (let waited = 0; waited < timeoutMs; waited += 200) {
@@ -67,5 +74,5 @@ export async function startWeb({ prepare, respond }) {
     }
     throw new Error('the session never went idle')
   }
-  return { base, call, stop, idle, requests, context, output: () => output }
+  return { base, call, stop, idle, requests, context, output: () => output, assertGone: () => assertGone(child, work), pid: child.pid, kill: () => killGroup(child.pid) }
 }

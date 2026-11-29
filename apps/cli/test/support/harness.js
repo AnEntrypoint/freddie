@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { killGroup, reap, track } from './procs.js'
 
 export const BIN = fileURLToPath(new URL('../../src/bin.js', import.meta.url))
 
@@ -53,16 +54,19 @@ export async function runCli({ args, overlays = [], prepare, respond, input, std
     cwd: workspace,
     env: { ...process.env, FREDDIE_HOME: home, DEEPSEEK_API_KEY: 'fake', DEEPSEEK_BASE_URL: `http://127.0.0.1:${server.address().port}`, ...input?.(context) },
     stdio: [stdin === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'],
+    detached: true,
   })
+  track(child)
   let stdout = ''
   let stderr = ''
   child.stdout.on('data', (part) => { stdout += part })
   child.stderr.on('data', (part) => { stderr += part })
   stdin?.(child.stdin, () => stdout)
-  const timer = setTimeout(() => child.kill('SIGKILL'), timeoutMs)
+  const timer = setTimeout(() => killGroup(child.pid), timeoutMs)
   const code = await new Promise(resolve => child.on('exit', resolve))
   clearTimeout(timer)
   server.close()
+  await reap(child, work)
   const find = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap(entry => (entry.isDirectory() ? find(join(dir, entry.name)) : entry.name === 'session.jsonl' ? [join(dir, entry.name)] : []))
   const logs = existsSync(join(home, 'sessions')) ? find(join(home, 'sessions')) : []
   const sessions = logs.map(file => readFileSync(file, 'utf8').trim().split('\n').map(line => JSON.parse(line)))
