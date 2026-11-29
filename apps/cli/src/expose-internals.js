@@ -1,8 +1,12 @@
 import { process } from '@freddie/freddie-runtime/process'
 import { spawn } from '@freddie/freddie-runtime/child-process'
+import { basename } from '@freddie/freddie-runtime/path'
+
+const FX_BINARY = 'fx'
 
 export async function reexecWithExposeInternals() {
   if (process.execArgv.includes('--expose-internals')) return
+  if (basename(process.execPath) === FX_BINARY) return
   const child = spawn(
     process.execPath,
     ['--expose-internals', ...process.execArgv, process.argv[1], ...process.argv.slice(2)],

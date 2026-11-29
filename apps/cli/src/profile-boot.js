@@ -14,6 +14,7 @@ import {
   watchUserPatches,
 } from '@freddie/freddie-app-boot'
 import { resolveFreddieHome } from '@freddie/freddie-home-paths'
+import { ModuleLoader } from '@freddie/cordis-plugin-loader'
 
 const FiberState = { PENDING: 0, LOADING: 1, ACTIVE: 2, FAILED: 3, DISPOSED: 4, UNLOADING: 5 }
 
@@ -110,7 +111,9 @@ function composeProfile(name, patchFiles) {
   const telemetryPatch = resolveTelemetryPatch(process.env.FREDDIE_TELEMETRY_DISABLED, rows.has(TELEMETRY_ROW_ID))
   if (telemetryPatch !== undefined) composedOverlays.push(telemetryPatch)
   const hmrRow = rows.get('hmr') ?? findComposedRow(bundlePatches, 'hmr')
-  if (hmrRow !== undefined && hmrRow.disabled !== true && existsSync(WORKSPACE_PACKAGES_DIR)) {
+  if (hmrRow !== undefined && hmrRow.disabled !== true && ModuleLoader.fromInternal() === undefined) {
+    composedOverlays.push({ id: 'hmr', disabled: true })
+  } else if (hmrRow !== undefined && hmrRow.disabled !== true && existsSync(WORKSPACE_PACKAGES_DIR)) {
     const srcDirs = [
       ...findSrcDirs(WORKSPACE_PACKAGES_DIR),
       ...findSrcDirs(join(WORKSPACE_ROOT, 'apps')),
