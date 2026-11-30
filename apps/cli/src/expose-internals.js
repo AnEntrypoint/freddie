@@ -5,11 +5,12 @@ import { basename } from '@freddie/freddie-runtime/path'
 const FX_BINARY = 'fx'
 
 export async function reexecWithExposeInternals() {
-  if (process.execArgv.includes('--expose-internals')) return
   if (basename(process.execPath) === FX_BINARY) return
+  const execArgv = process.execArgv ?? []
+  if (execArgv.includes('--expose-internals')) return
   const child = spawn(
     process.execPath,
-    ['--expose-internals', ...process.execArgv, process.argv[1], ...process.argv.slice(2)],
+    ['--expose-internals', ...execArgv, process.argv[1], ...process.argv.slice(2)],
     { stdio: 'inherit' },
   )
   const code = await new Promise((resolvePromise) => {

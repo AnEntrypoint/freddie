@@ -31,7 +31,7 @@ const server = createServer((req, res) => {
 })
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
 const home = mkdtempSync(join(tmpdir(), 'fx-headless-turn-'))
-const child = spawn(FX, ['freddie', '--js-root', JS_ROOT, 'headless', 'say hi'], {
+const child = spawn(FX, ['freddie', '--js-root', JS_ROOT, '--permission-mode', 'yolo', 'headless', 'say hi'], {
   env: { PATH: CLEAN_PATH, HOME: home, FREDDIE_HOME: home, DEEPSEEK_API_KEY: 'fake', DEEPSEEK_BASE_URL: `http://127.0.0.1:${server.address().port}` },
   stdio: ['ignore', 'pipe', 'pipe'],
 })

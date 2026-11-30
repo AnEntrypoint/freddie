@@ -17,7 +17,7 @@ const cases = [
 ]
 const problems = []
 for (const [name, args] of cases) {
-  const run = spawnSync(FX, ['freddie', '--js-root', JS_ROOT, ...args], { env, encoding: 'utf8', timeout: 120000 })
+  const run = spawnSync(FX, ['freddie', '--js-root', JS_ROOT, '--permission-mode', 'yolo', ...args], { env, encoding: 'utf8', timeout: 120000 })
   if (run.status !== 0) problems.push(`${name}: exit ${run.status}: ${run.stderr.slice(0, 200)}`)
   if (run.stderr !== '') problems.push(`${name}: wrote to stderr: ${run.stderr.slice(0, 200)}`)
   const expected = readFileSync(join(FIXTURES, `${name}.txt`), 'utf8')
