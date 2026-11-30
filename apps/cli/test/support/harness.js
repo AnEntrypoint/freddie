@@ -52,7 +52,7 @@ export async function runCli({ args, overlays = [], prepare, respond, input, std
   const home = join(work, 'home')
   const child = spawn(process.execPath, [BIN, ...patches.flatMap(file => ['--patch', file]), ...args(context)], {
     cwd: workspace,
-    env: { ...process.env, FREDDIE_HOME: home, DEEPSEEK_API_KEY: 'fake', DEEPSEEK_BASE_URL: `http://127.0.0.1:${server.address().port}`, ...input?.(context) },
+    env: { PATH: '/usr/local/bin:/usr/bin:/bin', LANG: 'C.UTF-8', HOME: join(work, 'home-dir'), FREDDIE_HOME: home, DEEPSEEK_API_KEY: 'fake', DEEPSEEK_BASE_URL: `http://127.0.0.1:${server.address().port}`, ...input?.(context) },
     stdio: [stdin === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'],
     detached: true,
   })

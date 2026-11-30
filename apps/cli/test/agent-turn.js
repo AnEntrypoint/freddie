@@ -42,7 +42,7 @@ await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
 const home = join(work, 'home')
 const child = spawn(process.execPath, [BIN, '--patch', overlay, '--profile', 'headless', 'read the notes'], {
   cwd: workspace,
-  env: { ...process.env, FREDDIE_HOME: home, DEEPSEEK_API_KEY: 'fake', DEEPSEEK_BASE_URL: `http://127.0.0.1:${server.address().port}` },
+  env: { PATH: '/usr/local/bin:/usr/bin:/bin', LANG: 'C.UTF-8', HOME: join(work, 'home-dir'), FREDDIE_HOME: home, DEEPSEEK_API_KEY: 'fake', DEEPSEEK_BASE_URL: `http://127.0.0.1:${server.address().port}` },
   stdio: ['ignore', 'pipe', 'pipe'],
 })
 let stdout = ''
