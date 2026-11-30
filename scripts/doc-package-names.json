@@ -1,0 +1,54 @@
+[
+  {
+    "name": "@freddie/cordis-plugin-",
+    "reason": "Placeholder in a tutorial: stands for any cordis plugin name."
+  },
+  {
+    "name": "@freddie/freddie-",
+    "reason": "Placeholder in AGENTS and the package cookbook: stands for any package name."
+  },
+  {
+    "name": "@freddie/freddie-client-",
+    "reason": "Placeholder: stands for any client package name."
+  },
+  {
+    "name": "@freddie/freddie-experimental-",
+    "reason": "Placeholder: stands for any experimental package name."
+  },
+  {
+    "name": "@freddie/freddie-tool-",
+    "reason": "Placeholder in the extension cookbook: stands for any tool package name."
+  },
+  {
+    "name": "@freddie/freddie-my-cap",
+    "reason": "Example in the user development guide: a capability a reader would create."
+  },
+  {
+    "name": "@freddie/freddie-my-cap-local",
+    "reason": "Example in the user development guide: a local variant of the capability above."
+  },
+  {
+    "name": "@freddie/freddie-tool-my-cap",
+    "reason": "Example in the user development guide: a tool package for the capability above."
+  },
+  {
+    "name": "@freddie/freddie-invariants",
+    "reason": "Historical: the 2026-11-22 YAGNI note in docs/fx-cut-table.md records the removal of this package."
+  },
+  {
+    "name": "@freddie/freddie-sandbox-policy",
+    "reason": "Historical: docs/PENDING_VALIDATION.md records the merge of sandbox-policy into freddie-sandbox."
+  },
+  {
+    "name": "@freddie/freddie-timeout-guard",
+    "reason": "Open decision: packages/guard/timeout-policy/AGENTS.md proposes this name; the package is freddie-tool-call-timeout-policy until the owner decides."
+  },
+  {
+    "name": "@freddie/node-addon-landlock-run-",
+    "reason": "Open naming question: native/landlock-run/docs describe a prefix the package name (node-addon-landlock-run-workspace) does not follow; owner decision."
+  },
+  {
+    "name": "@freddie/node-addon-landlock-run-linux-",
+    "reason": "Open naming question: the platform packages named in native/landlock-run/docs are not in the workspace; owner decision with the landlock prefix above."
+  }
+]
