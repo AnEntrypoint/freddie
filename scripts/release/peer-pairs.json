@@ -15,12 +15,12 @@
     {
       "consumer": "@freddie/freddie-api-remotes",
       "peer": "@freddie/freddie-api-gateway",
-      "reason": "Service expectation in a mutual peer cycle (api-gateway -> client-connection -> host-apiproxy -> api-remotes). The consumer imports no gateway module; not yet proven unused, so it stays pending owner review."
+      "reason": "Service expectation: api-remotes injects the 'remote' service, which api-gateway registers (its client class calls super(ctx, 'remote')). The peer is needed; the cycle runs through host-apiproxy and terminal-controller."
     },
     {
       "consumer": "@freddie/freddie-job-controller",
       "peer": "@freddie/freddie-api-gateway",
-      "reason": "Service expectation in the same peer cycle as api-remotes -> api-gateway. The consumer imports no gateway module; pending owner review."
+      "reason": "Service expectation: job-controller injects the 'remote' service that api-gateway registers. The peer is needed; it sits in the same cycle as api-remotes."
     },
     {
       "consumer": "@freddie/freddie-client-runtime",
