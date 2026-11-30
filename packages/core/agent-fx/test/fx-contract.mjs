@@ -30,4 +30,6 @@ const controller = new AbortController()
 const turn = agent.session('s1', { context: history, instructions: 'be brief' }).prompt('now', { signal: controller.signal })
 for await (const event of turn) events.push(event)
 const result = await turn.result
-console.log(JSON.stringify({ events, executed, result }))
+for (const event of events) console.log(JSON.stringify({ event }))
+for (const item of executed) console.log(JSON.stringify({ executed: item }))
+console.log(JSON.stringify({ result }))

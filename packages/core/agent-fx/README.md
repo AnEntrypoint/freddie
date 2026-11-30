@@ -19,9 +19,9 @@ Agent engine over `fx:host/agent`. Loading this plugin registers `ctx.agentEngin
 - `agent(options)` takes `instructions`, `tools` (`{ name, description, inputSchema, execute(input, { signal, executionId }) }`), `nativeTools: false`, `model`, `customProvider` (`{ provider: { name, baseUrl, protocol, models }, credentials() }`) and, for a loopback provider, `allowLoopback: true` (without it `web_fetch` refuses non-public addresses).
 - `agent.session(id, { context, instructions }).prompt(input, { signal })` returns an async iterable of `reasoning_delta`, `text_delta` and `tool_start { id, name, input }` events and a `result` promise of `{ stopReason, error? }`.
 - Every `tool_start` of a model message arrives before the first `execute`, and `executionId` is the `tool_start` id. A tool result may be `{ content, isError }` with a parts array; fx joins the parts with a blank line. Freddie's message format is accepted as `context`.
-- The model call is **not streamed**: one non-streaming `POST /chat/completions` per model message, so a message yields one `text_delta`.
+- The model call **streams**: one `POST /chat/completions` per model message with `stream: true` and `stream_options.include_usage: true`; text, reasoning and tool-call deltas arrive as they are produced, and usage arrives on a `usage` event before the step ends.
 
-Where it differs from the provider path freddie uses today (`packages/llm/llm-deepseek`), the request body carries only `model`, `messages` and `tools`: no `stream` or `stream_options` (so no usage), no `max_tokens` unless `options.maxTokens` is set (freddie sends 256000 by default), no `thinking` or `reasoning_effort`, no `temperature` or `stop`, and reasoning blocks of earlier messages are not replayed. Events carry no usage and no per-call `request/header`. A provider cut onto this path therefore changes behaviour and does not pass `packages/llm/llm-deepseek/test/provider-parity.js` as it stands.
+Where it differs from the provider path freddie uses today (`packages/llm/llm-deepseek`), the request body carries only `model`, `messages` and `tools`: `stream` and `stream_options` as above, no `max_tokens` unless `options.maxTokens` is set (freddie sends 256000 by default), no `thinking` or `reasoning_effort`, no `temperature` or `stop`, and reasoning blocks of earlier messages are not replayed. Events carry no usage and no per-call `request/header`. A provider cut onto this path therefore changes behaviour and does not pass `packages/llm/llm-deepseek/test/provider-parity.js` as it stands.
 
 ## Config
 
@@ -50,5 +50,5 @@ The request prefix is the loop's. Whether fx keeps the prefix byte-stable across
 ## Known Limitations and Deferred Work
 
 - **One freddie step is one fx prompt.** fx may call the model several times inside it; only the first call has a `request/header` event, and steering and `next-step` inbox messages wait for the prompt to end.
-- **No usage on messages.** The event stream carries none.
+- **Usage is on the step, not the message.** The event stream reports it on `usage` and `step_end` events; messages carry none.
 - **The engine has not run against a real fx.** `test/engine.mjs` uses a fake agent; fx's binary cannot load freddie packages yet because it loads `@freddie/freddie-runtime` twice (see the double-load note), so only the contract probe above runs under fx.

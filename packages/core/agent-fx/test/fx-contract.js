@@ -18,11 +18,15 @@ const server = createServer((req, res) => {
   req.on('end', () => {
     const parsed = JSON.parse(body)
     requests.push({ url: req.url, authorization: req.headers.authorization, body: parsed })
-    res.writeHead(200, { 'content-type': 'application/json' })
-    const first = parsed.messages.at(-1).role === 'user'
-    res.end(JSON.stringify(first
-      ? { choices: [{ index: 0, finish_reason: 'tool_calls', message: { role: 'assistant', content: 'checking ', reasoning_content: 'thinking it over', tool_calls: [{ id: 'call_a', type: 'function', function: { name: 'read', arguments: '{"file_path":"/w/a"}' } }, { id: 'call_b', type: 'function', function: { name: 'read', arguments: '{"file_path":"/w/b"}' } }] } }], usage: { prompt_tokens: 9, completion_tokens: 4 } }
-      : { choices: [{ index: 0, finish_reason: 'stop', message: { role: 'assistant', content: 'FX-DONE' } }], usage: { prompt_tokens: 12, completion_tokens: 2 } }))
+    const deltas = parsed.messages.at(-1).role === 'user'
+      ? [{ role: 'assistant', content: 'checking ', reasoning_content: 'thinking it over' }, { tool_calls: [{ index: 0, id: 'call_a', type: 'function', function: { name: 'read', arguments: '{"file_path":"/w/a"}' } }] }, { tool_calls: [{ index: 1, id: 'call_b', type: 'function', function: { name: 'read', arguments: '{"file_path":"/w/b"}' } }] }]
+      : [{ role: 'assistant', content: 'FX-DONE' }]
+    const finish = parsed.messages.at(-1).role === 'user' ? 'tool_calls' : 'stop'
+    res.writeHead(200, { 'content-type': 'text/event-stream' })
+    deltas.forEach(delta => res.write(`data: ${JSON.stringify({ id: 'c', object: 'chat.completion.chunk', model: 'm1', choices: [{ index: 0, delta, finish_reason: null }] })}\n\n`))
+    res.write(`data: ${JSON.stringify({ id: 'c', object: 'chat.completion.chunk', model: 'm1', choices: [{ index: 0, delta: {}, finish_reason: finish }] })}\n\n`)
+    res.write(`data: ${JSON.stringify({ id: 'c', object: 'chat.completion.chunk', model: 'm1', choices: [], usage: { prompt_tokens: 9, completion_tokens: 4, total_tokens: 13 } })}\n\n`)
+    res.end('data: [DONE]\n\n')
   })
 })
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
@@ -37,9 +41,15 @@ const run = await new Promise((resolve) => {
 })
 server.close()
 const wrapper = (() => { try { return JSON.parse(run.stdout) } catch { return undefined } })()
-const line = wrapper?.console?.trim().split('\n').at(-1)
-let probe
-try { probe = JSON.parse(line) } catch { probe = undefined }
+let probe = { events: [], executed: [], result: undefined }
+try {
+  for (const line of wrapper.console.trim().split('\n')) {
+    const part = JSON.parse(line)
+    if ('event' in part) probe.events.push(part.event)
+    else if ('executed' in part) probe.executed.push(part.executed)
+    else probe.result = part.result
+  }
+} catch { probe = undefined }
 if (probe === undefined) {
   console.log('FX_CONTRACT_FAILED the probe printed no result: status ' + run.status + ' signal ' + run.signal + ' error ' + (run.error?.message ?? '') + ' ' + (run.stdout + run.stderr).slice(0, 400))
   process.exit(1)

@@ -1,12 +1,65 @@
 {
  "events": [
   {
+   "type": "step_start",
+   "step": 0,
+   "sessionId": "s1",
+   "model": "m1",
+   "system": "be brief",
+   "messageCount": 4,
+   "toolNames": [
+    "read"
+   ],
+   "options": {
+    "allowLoopback": true
+   }
+  },
+  {
    "type": "reasoning_delta",
    "text": "thinking it over"
   },
   {
    "type": "text_delta",
    "text": "checking "
+  },
+  {
+   "type": "usage",
+   "usage": {
+    "inputTokens": 9,
+    "outputTokens": 4,
+    "cacheReadTokens": 0,
+    "cacheWriteTokens": 0,
+    "reasoningTokens": 0,
+    "raw": {
+     "prompt_tokens": 9,
+     "completion_tokens": 4,
+     "total_tokens": 13
+    }
+   }
+  },
+  {
+   "type": "step_end",
+   "step": 0,
+   "finishReason": "tool_calls",
+   "usage": {
+    "inputTokens": 9,
+    "outputTokens": 4,
+    "cacheReadTokens": 0,
+    "cacheWriteTokens": 0,
+    "reasoningTokens": 0,
+    "raw": {
+     "prompt_tokens": 9,
+     "completion_tokens": 4,
+     "total_tokens": 13
+    }
+   },
+   "totalUsage": {
+    "inputTokens": 9,
+    "outputTokens": 4,
+    "cacheReadTokens": 0,
+    "cacheWriteTokens": 0,
+    "reasoningTokens": 0
+   }
   },
   {
    "type": "tool_start",
@@ -25,8 +78,61 @@
    }
   },
   {
+   "type": "step_start",
+   "step": 1,
+   "sessionId": "s1",
+   "model": "m1",
+   "system": "be brief",
+   "messageCount": 6,
+   "toolNames": [
+    "read"
+   ],
+   "options": {
+    "allowLoopback": true
+   }
+  },
+  {
    "type": "text_delta",
    "text": "FX-DONE"
+  },
+  {
+   "type": "usage",
+   "usage": {
+    "inputTokens": 9,
+    "outputTokens": 4,
+    "cacheReadTokens": 0,
+    "cacheWriteTokens": 0,
+    "reasoningTokens": 0,
+    "raw": {
+     "prompt_tokens": 9,
+     "completion_tokens": 4,
+     "total_tokens": 13
+    }
+   }
+  },
+  {
+   "type": "step_end",
+   "step": 1,
+   "finishReason": "stop",
+   "usage": {
+    "inputTokens": 9,
+    "outputTokens": 4,
+    "cacheReadTokens": 0,
+    "cacheWriteTokens": 0,
+    "reasoningTokens": 0,
+    "raw": {
+     "prompt_tokens": 9,
+     "completion_tokens": 4,
+     "total_tokens": 13
+    }
+   },
+   "totalUsage": {
+    "inputTokens": 18,
+    "outputTokens": 8,
+    "cacheReadTokens": 0,
+    "cacheWriteTokens": 0,
+    "reasoningTokens": 0
+   }
   }
  ],
  "executed": [
@@ -46,21 +152,32 @@
   }
  ],
  "result": {
-  "stopReason": "end_turn"
+  "stopReason": "end_turn",
+  "usage": {
+   "inputTokens": 18,
+   "outputTokens": 8,
+   "cacheReadTokens": 0,
+   "cacheWriteTokens": 0,
+   "reasoningTokens": 0
+  }
  },
  "requests": [
   {
    "url": "/chat/completions",
    "authorization": "Bearer k",
    "model": "m1",
-   "stream": null,
-   "streamOptions": null,
+   "stream": true,
+   "streamOptions": {
+    "include_usage": true
+   },
    "maxTokens": null,
    "thinking": null,
    "reasoningEffort": null,
    "bodyKeys": [
     "messages",
     "model",
+    "stream",
+    "stream_options",
     "tools"
    ],
    "toolNames": [
@@ -111,14 +228,18 @@
    "url": "/chat/completions",
    "authorization": "Bearer k",
    "model": "m1",
-   "stream": null,
-   "streamOptions": null,
+   "stream": true,
+   "streamOptions": {
+    "include_usage": true
+   },
    "maxTokens": null,
    "thinking": null,
    "reasoningEffort": null,
    "bodyKeys": [
     "messages",
     "model",
+    "stream",
+    "stream_options",
     "tools"
    ],
    "toolNames": [
