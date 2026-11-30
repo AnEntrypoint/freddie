@@ -55,8 +55,7 @@
     "src/process.js",
     "src/aliases.json",
     "src/fx.js",
-    "src/install-fx.js",
-    "src/capability.js"
+    "src/install-fx.js"
   ],
   "license": "MIT"
 }

@@ -14,7 +14,7 @@ import {
   watchUserPatches,
 } from '@freddie/freddie-app-boot'
 import { resolveFreddieHome } from '@freddie/freddie-home-paths'
-import { hasModule } from '@freddie/freddie-runtime/capability'
+import { hasModule } from './capability.js'
 import { ModuleLoader } from '@freddie/cordis-plugin-loader'
 
 const FiberState = { PENDING: 0, LOADING: 1, ACTIVE: 2, FAILED: 3, DISPOSED: 4, UNLOADING: 5 }
