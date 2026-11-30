@@ -30,7 +30,8 @@
     "release:pack": "node scripts/release/pack.js",
     "release:verify-packed-install": "node scripts/release/verify-packed-install.js",
     "release:publish": "node scripts/release/publish.js",
-    "freddie": "node apps/cli/src/bin.js"
+    "freddie": "node apps/cli/src/bin.js",
+    "check:docs": "node scripts/check-doc-budgets.js && node scripts/check-doc-package-names.js"
   },
   "dependencies": {
     "@freddie/freddie-runtime": "*"
