@@ -39,6 +39,8 @@ async function drive() {
   const notArray = unwrap(await web.call('session.prompt', { sessionId, content: 'x' }))
   const projections = history.projections?.values ?? {}
 
+  const sourceLabel = source => (source.kind === 'plugin' ? `plugin:${source.plugin}` : source.kind)
+
   const observed = {
     describe: { keys: keys(describe), cwd: scrub(describe.cwd), provider: describe.provider, attachedSessions: describe.attachedSessions },
     createKeys: keys(created),
@@ -47,6 +49,7 @@ async function drive() {
     idleItem: { keys: keys(item), running: item.running, errored: item.errored, blank: item.blank, agentAvailable: item.agentAvailable },
     historyKeys: keys(history),
     eventTypes: collapse(events.map(entry => entry.event)).map(({ type, count }) => (count > 1 ? `${type} x${count}` : type)),
+    userMessageSources: events.filter(entry => entry.event.type === 'user/message').map(entry => sourceLabel(entry.event.data.source)),
     views,
     projectionKeys: keys(projections),
     turnOutline: scrub(projections.turnOutline),

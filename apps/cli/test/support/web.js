@@ -29,7 +29,14 @@ export async function startWeb({ prepare, respond }) {
   await new Promise(resolve => model.listen(0, '127.0.0.1', resolve))
   const child = spawn(process.execPath, [BIN, '--patch', overlay, '--profile', 'web', '--no-open', '--port', '0'], {
     cwd: workspace,
-    env: { ...process.env, FREDDIE_HOME: join(work, 'home'), DEEPSEEK_API_KEY: 'fake', DEEPSEEK_BASE_URL: `http://127.0.0.1:${model.address().port}` },
+    env: {
+      PATH: '/usr/local/bin:/usr/bin:/bin',
+      LANG: 'C.UTF-8',
+      HOME: join(work, 'home-dir'),
+      FREDDIE_HOME: join(work, 'home'),
+      DEEPSEEK_API_KEY: 'fake',
+      DEEPSEEK_BASE_URL: `http://127.0.0.1:${model.address().port}`,
+    },
     stdio: ['ignore', 'pipe', 'pipe'],
     detached: true,
   })
