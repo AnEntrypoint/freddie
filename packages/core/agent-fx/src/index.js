@@ -24,7 +24,11 @@ export function apply(ctx, config) {
   const providerFor = (provider) => {
     const route = routes.get(provider)
     if (route === undefined) throw new Error(`agent-fx: provider "${provider}" has no route in the plugin config`)
-    return toFxProvider(route, ref => ctx.credentials.resolve(ref))
+    return toFxProvider(route, async ref => {
+      const hit = await ctx.credentials.resolve(ref)
+      if (hit === undefined) throw new Error(`agent-fx: no API key for provider "${provider}"; store ${ref} through the credentials service or export it in the launching environment`)
+      return hit.value
+    })
   }
   ctx.provide('agentEngine', new FxEngine({ createAgent: options => ctx.fxAgent.agent(options), providerFor }))
 }

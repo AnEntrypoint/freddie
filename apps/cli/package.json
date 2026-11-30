@@ -24,6 +24,7 @@
     "@freddie/cordis-plugin-include": "*",
     "@freddie/cordis-plugin-loader": "*",
     "@freddie/cordis-plugin-timer": "*",
+    "@freddie/freddie-agent-fx": "*",
     "@freddie/freddie-agent-tool-presentation": "*",
     "@freddie/freddie-agent-team-profile": "*",
     "@freddie/freddie-app-boot": "*",
