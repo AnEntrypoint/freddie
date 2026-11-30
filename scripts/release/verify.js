@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { isEntry } from './process.js'
 import { releaseFamily } from './families.js'
@@ -15,6 +16,17 @@ function reportPublishOrder(family, plan) {
     + ' or its own cycle. npm treats an unmet peer as a warning, so this orders nothing and blocks nothing:',
   )
   for (const edge of plan.droppedPeerEdges) console.log(`  ${edge.consumer} -> ${edge.peer}`)
+}
+
+function verifyRecordedPeers(family, plan) {
+  const recorded = JSON.parse(readFileSync(new URL('./peer-pairs.json', import.meta.url), 'utf8'))
+  const known = new Set((recorded[family.id] ?? []).map(entry => `${entry.consumer} -> ${entry.peer}`))
+  const unexplained = plan.droppedPeerEdges.filter(edge => !known.has(`${edge.consumer} -> ${edge.peer}`))
+  if (unexplained.length === 0) return
+  throw new Error(
+    `release family ${family.id}: ${String(unexplained.length)} unordered peer declaration(s) not recorded in scripts/release/peer-pairs.json:\n`
+    + unexplained.map(edge => `  ${edge.consumer} -> ${edge.peer}`).join('\n'),
+  )
 }
 
 function verifyPublishable(members) {
@@ -56,6 +68,7 @@ function main() {
     )
   }
   reportPublishOrder(family, plan)
+  verifyRecordedPeers(family, plan)
 
   const publishing = process.env.RELEASE_PUBLISH === 'true'
   if (publishing) {

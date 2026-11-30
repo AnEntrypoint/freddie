@@ -1,0 +1,41 @@
+{
+  "vendor": [
+    {
+      "consumer": "@freddie/cordis-plugin-include",
+      "peer": "@freddie/cordis",
+      "reason": "framework/cordis/bin.js imports the include plugin, so the core declares it as a peer; the plugin peers the core it runs under. Host and plugin: the peer cycle is inherent, npm treats it as a warning."
+    },
+    {
+      "consumer": "@freddie/cordis-plugin-loader",
+      "peer": "@freddie/cordis",
+      "reason": "framework/cordis/bin.js imports the loader plugin; the loader peers the core it runs under. Host and plugin: the peer cycle is inherent, npm treats it as a warning."
+    }
+  ],
+  "freddie": [
+    {
+      "consumer": "@freddie/freddie-api-remotes",
+      "peer": "@freddie/freddie-api-gateway",
+      "reason": "Service expectation in a mutual peer cycle (api-gateway -> client-connection -> host-apiproxy -> api-remotes). The consumer imports no gateway module; not yet proven unused, so it stays pending owner review."
+    },
+    {
+      "consumer": "@freddie/freddie-job-controller",
+      "peer": "@freddie/freddie-api-gateway",
+      "reason": "Service expectation in the same peer cycle as api-remotes -> api-gateway. The consumer imports no gateway module; pending owner review."
+    },
+    {
+      "consumer": "@freddie/freddie-client-runtime",
+      "peer": "@freddie/freddie-api-remotes",
+      "reason": "Peer cycle through terminal-controller, which peers client-runtime. The consumer injects the remote service that api-remotes provides."
+    },
+    {
+      "consumer": "@freddie/freddie-client-runtime",
+      "peer": "@freddie/freddie-client-connection",
+      "reason": "Peer cycle through host-apiproxy and api-remotes. client-connection provides the connection service client-runtime injects."
+    },
+    {
+      "consumer": "@freddie/freddie-client-runtime",
+      "peer": "@freddie/freddie-host-apiproxy",
+      "reason": "Peer cycle through api-remotes and terminal-controller. client-runtime imports host-apiproxy in five source files, so the peer is a runtime import in a mixed cycle."
+    }
+  ]
+}
