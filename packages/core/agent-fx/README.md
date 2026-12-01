@@ -7,8 +7,8 @@ Agent engine over `fx:host/agent`. Loading this plugin registers `ctx.agentEngin
 `FxEngine.step({ request, turn, step, session, signal, runToolCall })` receives the request the loop already built and logged (`request/header`, system, tools, messages, provider, model):
 
 - Builds an fx agent with `instructions` (the system context), `tools` (each freddie tool as a custom JS tool whose `execute` calls `runToolCall`), `nativeTools: false` and `customProvider` for the request's provider.
-- Opens the fx session under the freddie session id with the conversation before its trailing user messages as `context`, and prompts with the trailing user messages joined by a blank line. A conversation that ends in a tool result is refused.
-- Turns the fx event stream into session events: `text_delta` and `reasoning_delta` extend the current block, `tool_start` adds a tool-call block. When the first custom tool of a batch is about to run, the message so far is written as `assistant/chunk` events and one `assistant/message`, so the message exists before its tool results, exactly as in the native loop. The final message is written when the turn ends.
+- Opens the fx session under the freddie session id with every message before the last user message as `context`, and prompts with the last user message. Earlier user messages (system prompt, time context) stay separate messages. A conversation that ends in a tool result is refused.
+- Turns the fx event stream into session events: `text_delta` and `reasoning_delta` extend the current block, `tool_start` adds a tool-call block. A `step_start` after the first writes `step/end` for the previous step and `step/start` for the next, numbered from the loop's step; the loop brackets the whole call with the first `step/start` and the last `step/end`. When the first custom tool of a batch is about to run, the message so far is written as `assistant/chunk` events and one `assistant/message`, so the message exists before its tool results, exactly as in the native loop. The final message is written when the turn ends.
 - `runToolCall` is the loop's own tool pipeline for one call (`tool/call`, the permission and approval gates in `prepare`, dispatch, `tool/result`). Denials and approvals therefore happen inside the custom tool, and no blocking `beforeTool` hook is needed while fx's native tools stay off.
 - A tool that concludes the turn aborts the fx prompt and completes the step. `max_output_tokens` ends the step as `max-tokens`; an error turn throws.
 
@@ -49,6 +49,6 @@ The request prefix is the loop's. Whether fx keeps the prefix byte-stable across
 
 ## Known Limitations and Deferred Work
 
-- **One freddie step is one fx prompt.** fx may call the model several times inside it; only the first call has a `request/header` event, and steering and `next-step` inbox messages wait for the prompt to end.
+- **One freddie step is one fx prompt.** fx may call the model several times inside it; only the first call has a `request/header` event, the later calls appear as step boundaries, and steering and `next-step` inbox messages wait for the prompt to end.
 - **Usage is on the step, not the message.** The event stream reports it on `usage` and `step_end` events; messages carry none.
-- **The engine has not run against a real fx.** `test/engine.mjs` uses a fake agent; fx's binary cannot load freddie packages yet because it loads `@freddie/freddie-runtime` twice (see the double-load note), so only the contract probe above runs under fx.
+- **fx gaps worked around in freddie.** fx's `stat` ignores `bigint: true` (the mode is a Number), so the fs-local probe coerces it; fx's `FileHandle.writeFile` in append mode writes at offset 0, so the jsonl session writer appends through `appendFile`. Repros are in the Agent Note 2026-12-01-agent-fx-tool-turn-on-fx.md.

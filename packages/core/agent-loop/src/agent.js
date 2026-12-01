@@ -364,7 +364,7 @@ export class ReactLoopAgent {
       step,
       signal,
       session: this.session,
-      runToolCall: (block, callSignal) => this.runEngineToolCall(turn, step, block, callSignal),
+      runToolCall: (block, callSignal) => this.loopCtx.agents.withInitiator(this, () => this.runEngineToolCall(turn, step, block, callSignal)),
     })
   }
 

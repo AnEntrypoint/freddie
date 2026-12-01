@@ -3,6 +3,7 @@ import { activeRuntime } from './runtime.js'
 const { fsPromises } = activeRuntime()
 
 export const access = fsPromises.access
+export const appendFile = fsPromises.appendFile
 export const chmod = fsPromises.chmod
 export const constants = fsPromises.constants
 export const cp = fsPromises.cp

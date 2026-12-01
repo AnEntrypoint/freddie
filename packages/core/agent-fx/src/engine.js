@@ -6,11 +6,9 @@ const textOf = message => message.content.filter(block => block.type === 'text')
 const isPlainUser = message => message.role === 'user' && message.content.every(block => block.type !== 'tool-result')
 
 export function splitPrompt(messages) {
-  let cut = messages.length
-  while (cut > 0 && isPlainUser(messages[cut - 1])) cut--
-  const prompt = messages.slice(cut)
-  if (prompt.length === 0) throw new Error('fx engine: the conversation does not end in a user message, so there is nothing to prompt with')
-  return { context: messages.slice(0, cut), input: prompt.map(textOf).join('\n\n') }
+  const last = messages.at(-1)
+  if (last === undefined || !isPlainUser(last)) throw new Error('fx engine: the conversation does not end in a user message, so there is nothing to prompt with')
+  return { context: messages.slice(0, -1), input: textOf(last) }
 }
 
 export class FxEngine {
@@ -20,12 +18,14 @@ export class FxEngine {
   }
 
   async step({ request, turn, step, session, signal, runToolCall }) {
-    const recorder = new MessageRecorder(session, turn, step, { provider: request.provider, model: request.model })
+    const source = { provider: request.provider, model: request.model }
+    let recorder = new MessageRecorder(session, turn, step, source)
     const stop = new AbortController()
     const forward = () => stop.abort(signal.reason)
     signal.addEventListener('abort', forward, { once: true })
     let concluded = false
     const tools = toFxTools(request.tools ?? [], async (name, input, context) => {
+      recorder.toolCall(context?.executionId, name, input)
       recorder.flush(FINISH_KINDS.toolCalls)
       const call = recorder.claim(context?.executionId, name)
       const outcome = await runToolCall(call, signal)
@@ -45,7 +45,15 @@ export class FxEngine {
     const { context, input } = splitPrompt(request.messages)
     const turnHandle = agent.session(request.sessionId, { context, instructions: request.system }).prompt(input, { signal: stop.signal })
     try {
-      for await (const event of turnHandle) this.handle(recorder, event)
+      for await (const event of turnHandle) {
+        if (event.type === 'step_start' && event.step > 0) {
+          recorder.flush(FINISH_KINDS.toolCalls)
+          session.append('step/end', { turn, step: step + event.step - 1 })
+          session.append('step/start', { turn, step: step + event.step })
+          recorder = new MessageRecorder(session, turn, step + event.step, source)
+        }
+        this.handle(recorder, event)
+      }
       const result = await turnHandle.result
       if (result.stopReason === 'error') throw new LlmError(result.error?.message ?? 'fx agent turn failed', 'UNKNOWN', { message: result.error?.message ?? 'fx agent turn failed', code: 'UNKNOWN' })
       recorder.flush(result.stopReason === 'max_output_tokens' ? FINISH_KINDS.maxTokens : FINISH_KINDS.stop)

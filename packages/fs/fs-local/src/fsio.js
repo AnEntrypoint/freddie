@@ -107,7 +107,7 @@ export async function probe(absolutePath) {
   if (!info) return null
   return {
     version: versionOf(info),
-    mode: Number(info.mode & 0o777n),
+    mode: Number(BigInt(info.mode) & 0o777n),
     type: pathType(info),
     size: Number(info.size),
   }
@@ -118,7 +118,7 @@ export async function probeNoFollow(absolutePath) {
   if (!info) return null
   return {
     version: versionOf(info),
-    mode: Number(info.mode & 0o777n),
+    mode: Number(BigInt(info.mode) & 0o777n),
     type: pathLinkType(info),
     size: Number(info.size),
   }

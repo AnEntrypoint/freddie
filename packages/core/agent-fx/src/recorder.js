@@ -5,6 +5,7 @@ const FINISH_KINDS = { stop: 'stop', toolCalls: 'tool-calls', maxTokens: 'max-to
 export class MessageRecorder {
   blocks = []
   unclaimed = []
+  announced = new Set()
 
   constructor(session, turn, step, source) {
     this.session = session
@@ -20,6 +21,8 @@ export class MessageRecorder {
   }
 
   toolCall(id, name, input) {
+    if (this.announced.has(id)) return
+    this.announced.add(id)
     const block = { type: 'tool-call', id, name, arguments: JSON.stringify(input ?? {}) }
     this.blocks.push(block)
     this.unclaimed.push(block)

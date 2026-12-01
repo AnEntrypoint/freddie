@@ -1,6 +1,6 @@
 import z from '@freddie/schemastery'
 import { readdirSync } from '@freddie/freddie-runtime/fs'
-import { open, mkdir, readFile, readdir, realpath, link, rm, stat, truncate } from '@freddie/freddie-runtime/fs-promises'
+import { appendFile, open, mkdir, readFile, readdir, realpath, link, rm, stat, truncate } from '@freddie/freddie-runtime/fs-promises'
 import { dirname, join, resolve } from '@freddie/freddie-runtime/path'
 import { performance } from '@freddie/freddie-runtime/perf-hooks'
 import { scheduler } from '@freddie/freddie-runtime/timers-promises'
@@ -479,7 +479,7 @@ export class JsonlSessionPersistence extends SessionPersistence {
     try {
       const { size: before } = await handle.stat()
       try {
-        await handle.writeFile(content)
+        await appendFile(path, content)
         await handle.sync()
       } catch (error) {
         try {
