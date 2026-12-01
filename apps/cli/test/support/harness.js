@@ -7,6 +7,13 @@ import { fileURLToPath } from 'node:url'
 import { killGroup, reap, track } from './procs.js'
 
 export const BIN = fileURLToPath(new URL('../../src/bin.js', import.meta.url))
+const REPO_ROOT = fileURLToPath(new URL('../../../../', import.meta.url))
+
+function requireFxBinary() {
+  const fx = process.env.FX_BIN
+  if (!fx) throw new Error('FX_BIN must name the fx binary')
+  return fx
+}
 
 const chunk = (delta, finish) => `data: ${JSON.stringify({ id: 'c', object: 'chat.completion.chunk', model: 'fake', choices: [{ index: 0, delta, finish_reason: finish ?? null }] })}\n\n`
 
@@ -27,7 +34,7 @@ export function reply(res, { text, toolCalls }) {
 
 const PLAIN_LOG = "- id: session-persistence-jsonl\n  config:\n    root: !!js freddieHomePath('sessions')\n    compression: none\n"
 
-export async function runCli({ args, overlays = [], prepare, respond, input, stdin, timeoutMs = 150000 }) {
+export async function runCli({ args, overlays = [], prepare, respond, input, stdin, timeoutMs = 150000, fx = false, permissionMode }) {
   const work = mkdtempSync(join(tmpdir(), 'cli-witness-'))
   const workspace = join(work, 'workspace')
   mkdirSync(workspace)
@@ -50,7 +57,11 @@ export async function runCli({ args, overlays = [], prepare, respond, input, std
   })
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   const home = join(work, 'home')
-  const child = spawn(process.execPath, [BIN, ...patches.flatMap(file => ['--patch', file]), ...args(context)], {
+  const patchArgs = patches.flatMap(file => ['--patch', file])
+  const command = fx
+    ? [requireFxBinary(), ['freddie', '--js-root', REPO_ROOT, ...permissionMode === undefined ? [] : ['--permission-mode', permissionMode], ...patchArgs, ...args(context)]]
+    : [process.execPath, [BIN, ...patchArgs, ...args(context)]]
+  const child = spawn(command[0], command[1], {
     cwd: workspace,
     env: { PATH: '/usr/local/bin:/usr/bin:/bin', LANG: 'C.UTF-8', HOME: join(work, 'home-dir'), FREDDIE_HOME: home, DEEPSEEK_API_KEY: 'fake', DEEPSEEK_BASE_URL: `http://127.0.0.1:${server.address().port}`, ...input?.(context) },
     stdio: [stdin === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'],

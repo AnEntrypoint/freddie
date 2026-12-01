@@ -2,6 +2,8 @@ import { check, collapse, reply, runCli } from './support/harness.js'
 
 const mentions = (request, text) => request.messages.some(message => String(message.content).includes(text))
 const result = await runCli({
+  fx: true,
+  permissionMode: 'yolo',
   args: () => ['--profile', 'headless', 'delegate the work'],
   respond: (request, res) => {
     if (!request.tools) return reply(res, { text: 'Title' })
@@ -31,7 +33,7 @@ const stable = text => {
 }
 const parentRequests = result.requests.filter(request => request.tools && !mentions(request, 'CHILD-TASK') || mentions(request, 'delegate the work'))
 const childRequest = result.requests.find(request => request.tools && mentions(request, 'CHILD-TASK') && !mentions(request, 'delegate the work'))
-const parentTools = new Set(parentRequests[0]?.tools.map(tool => tool.function.name))
+const parentTools = new Set(parentRequests.find(request => request.tools)?.tools.map(tool => tool.function.name))
 const lastParent = parentRequests.at(-1)
 const observed = {
   stdout: result.stdout,
@@ -47,4 +49,8 @@ const observed = {
   finalParentRequestReportsChild: lastParent === undefined ? null : scrub(lastParent.messages.at(-1).content),
 }
 result.cleanup()
+const chunkRuns = types => types.map(type => type.replace(/^assistant\/chunk x\d+$/, 'assistant/chunk'))
+observed.parentEvents = chunkRuns(observed.parentEvents)
+observed.childEvents = chunkRuns(observed.childEvents)
+observed.finalParentRequestReportsChild = observed.finalParentRequestReportsChild?.replace(/\n+/g, '')
 check('subagents-turn', new URL('./subagents-turn-fixture.json', import.meta.url), observed, result)
