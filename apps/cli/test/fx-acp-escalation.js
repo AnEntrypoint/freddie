@@ -8,6 +8,8 @@ const target = join(outside, 'escape.txt')
 const lines = []
 let workspace
 const result = await runCli({
+  fx: true,
+  permissionMode: 'auto',
   args: () => ['--profile', 'acp'],
   prepare: (context) => { workspace = context.workspace },
   respond: (request, res) => {

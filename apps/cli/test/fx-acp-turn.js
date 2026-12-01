@@ -4,6 +4,8 @@ import { check, reply, runCli } from './support/harness.js'
 const lines = []
 let workspace
 const result = await runCli({
+  fx: true,
+  permissionMode: 'yolo',
   args: () => ['--profile', 'acp'],
   prepare: (context) => {
     workspace = context.workspace
