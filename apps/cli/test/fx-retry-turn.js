@@ -1,18 +1,33 @@
 import { createServer } from 'node:http'
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const BIN = fileURLToPath(new URL('../src/bin.js', import.meta.url))
+const FX = process.env.FX_BIN
+if (!FX) throw new Error('FX_BIN must name the fx binary')
+const JS_ROOT = fileURLToPath(new URL('../../..', import.meta.url))
+const CLEAN_PATH = '/usr/local/bin:/usr/bin:/bin'
+if (spawnSync('sh', ['-c', 'command -v node'], { env: { PATH: CLEAN_PATH } }).status === 0) {
+  throw new Error('node is on the clean PATH; the witness needs it absent')
+}
+
 const requests = []
+let rejected = false
 const chunk = (delta, finish) => `data: ${JSON.stringify({ id: 'c1', object: 'chat.completion.chunk', model: 'fake', choices: [{ index: 0, delta, finish_reason: finish ?? null }] })}\n\n`
 const server = createServer((req, res) => {
   let body = ''
   req.on('data', (part) => { body += part })
   req.on('end', () => {
-    requests.push({ method: req.method, url: req.url, authorization: req.headers.authorization, body: JSON.parse(body) })
+    const parsed = JSON.parse(body)
+    requests.push({ method: req.method, url: req.url, authorization: req.headers.authorization, body: parsed })
+    if (!rejected && Array.isArray(parsed.tools) && parsed.tools.length > 0) {
+      rejected = true
+      res.writeHead(429, { 'content-type': 'application/json', 'retry-after': '0' })
+      res.end(JSON.stringify({ error: { message: 'rate limited', type: 'rate_limit_error' } }))
+      return
+    }
     res.writeHead(200, { 'content-type': 'text/event-stream' })
     res.write(chunk({ role: 'assistant', content: '' }))
     res.write(chunk({ content: 'FAKE-' }))
@@ -23,9 +38,9 @@ const server = createServer((req, res) => {
   })
 })
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
-const home = mkdtempSync(join(tmpdir(), 'headless-turn-'))
-const child = spawn(process.execPath, [BIN, '--profile', 'headless', 'say hi'], {
-  env: { ...process.env, FREDDIE_HOME: home, DEEPSEEK_API_KEY: 'fake', DEEPSEEK_BASE_URL: `http://127.0.0.1:${server.address().port}` },
+const home = mkdtempSync(join(tmpdir(), 'fx-retry-turn-'))
+const child = spawn(FX, ['freddie', '--js-root', JS_ROOT, '--permission-mode', 'yolo', 'headless', 'say hi'], {
+  env: { PATH: CLEAN_PATH, HOME: home, FREDDIE_HOME: home, DEEPSEEK_API_KEY: 'fake', DEEPSEEK_BASE_URL: `http://127.0.0.1:${server.address().port}` },
   stdio: ['ignore', 'pipe', 'pipe'],
 })
 let stdout = ''
@@ -36,10 +51,12 @@ const code = await new Promise(resolve => child.on('exit', resolve))
 server.close()
 rmSync(home, { recursive: true, force: true })
 
-const turn = requests.find(request => request.body.messages?.some(message => message.role === 'user' && String(message.content).includes('say hi')))
+const tasks = requests.filter(request => Array.isArray(request.body.tools) && request.body.tools.length > 0 && request.body.messages?.some(message => message.role === 'user' && String(message.content).includes('say hi')))
+const turn = tasks.at(-1)
 const problems = []
 if (code !== 0) problems.push(`exit code ${code}: ${stderr.slice(0, 200)}`)
 if (stdout !== 'FAKE-ANSWER\n') problems.push(`stdout ${JSON.stringify(stdout)}`)
+if (tasks.length !== 2) problems.push(`${tasks.length} task request(s), expected the rejected attempt and one retry`)
 if (turn === undefined) problems.push('no model request carried the task')
 else {
   if (turn.url !== '/chat/completions' || turn.method !== 'POST') problems.push(`request went to ${turn.method} ${turn.url}`)
@@ -49,7 +66,7 @@ else {
   if (!Array.isArray(turn.body.tools) || turn.body.tools.length === 0) problems.push('the request carries no tools')
 }
 if (problems.length > 0) {
-  console.log('HEADLESS_TURN_FAILED ' + JSON.stringify(problems))
+  console.log('FX_RETRY_TURN_FAILED ' + JSON.stringify(problems))
   process.exit(1)
 }
-console.log(`headless-turn: "say hi" printed FAKE-ANSWER, ${requests.length} model request(s), the task request streams with usage, a system prompt, ${turn.body.tools.length} tools and a bearer key`)
+console.log(`fx-retry-turn: fx freddie retried a rate-limited task request and printed FAKE-ANSWER with node absent from PATH (${tasks.length} task requests, ${requests.length} model requests in total)`)

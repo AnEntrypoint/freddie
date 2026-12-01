@@ -48,16 +48,6 @@ writeFileSync(overlay, `- id: session-persistence-jsonl
   config:
     root: !!js freddieHomePath('sessions')
     compression: none
-- insert:
-    - id: agent-fx
-      name: '@freddie/freddie-agent-fx'
-      config:
-        providers:
-          - name: deepseek-official
-            baseUrl: http://127.0.0.1:${server.address().port}
-            protocol: openai-chat-completions
-            models: [deepseek-v4-flash]
-            credentialRef: DEEPSEEK_API_KEY
 `)
 const child = spawn(FX, ['freddie', '--js-root', JS_ROOT, '--permission-mode', 'yolo', '--patch', overlay, '--profile', 'headless', 'read the notes'], {
   cwd: workspace,

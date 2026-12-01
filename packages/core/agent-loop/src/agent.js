@@ -23,6 +23,8 @@ function requestProposal(header) {
   return proposal
 }
 
+const ENGINE_COMMIT_TYPES = new Set(['assistant/chunk', 'assistant/message', 'tool/call', 'tool/result'])
+
 export class ReactLoopAgent {
   inbox
   phase
@@ -357,15 +359,36 @@ export class ReactLoopAgent {
 
   async stepWithEngine(engine, assembly, system) {
     const { turn, step, abort: { signal } } = this.phase
-    const { request } = await this.buildRequest(turn, step, assembly.tools, system, this.session.deriveMessages(), signal)
-    return engine.step({
-      request,
-      turn,
-      step,
-      signal,
-      session: this.session,
-      runToolCall: (block, callSignal) => this.loopCtx.agents.withInitiator(this, () => this.runEngineToolCall(turn, step, block, callSignal)),
-    })
+    while (true) {
+      const { request, preparedCall } = await this.buildRequest(turn, step, assembly.tools, system, this.session.deriveMessages(), signal)
+      const committed = this.session.events.length
+      try {
+        return await engine.step({
+          request,
+          turn,
+          step,
+          signal,
+          session: this.session,
+          runToolCall: (block, callSignal) => this.loopCtx.agents.withInitiator(this, () => this.runEngineToolCall(turn, step, block, callSignal)),
+        })
+      } catch (error) {
+        const committedHere = this.session.events.slice(committed).some(event => ENGINE_COMMIT_TYPES.has(event.type) && event.data.turn === turn && event.data.step === step)
+        if (signal.aborted || !(error instanceof LlmError) || committedHere) throw error
+        const action = await this.dispatch.waterfall(
+          'agent/request-error', {
+            turn,
+            step,
+            provider: request.provider,
+            failure: error.failure,
+            retryPolicy: this.loopCtx.llm.retryPolicyOf(request.provider),
+            signal,
+          },
+          () => Promise.resolve(undefined),
+        )
+        signal.throwIfAborted()
+        if (action?.kind !== 'retry') throw error
+      }
+    }
   }
 
   async runEngineToolCall(turn, step, block, signal) {

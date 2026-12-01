@@ -378,6 +378,19 @@
   name: '@freddie/freddie-llm-pi-ai'
   config:
     providers: {}
+- id: agent-fx
+  name: '@freddie/freddie-agent-fx'
+  disabled: !!js process.execPath.split('/').pop() !== 'fx'
+  config:
+    providers:
+      - name: deepseek-official
+        baseUrl: !!js process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com'
+        protocol: openai-chat-completions
+        models:
+          - deepseek-v4-flash
+          - deepseek-v4-pro
+          - deepseek-v4-flash-vision-exp
+        credentialRef: DEEPSEEK_API_KEY
 # == @freddie/freddie-acp-app
 - id: acp-startup
   name: '@freddie/freddie-acp-app/startup'

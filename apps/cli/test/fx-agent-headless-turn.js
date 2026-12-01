@@ -32,17 +32,7 @@ const server = createServer((req, res) => {
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
 const work = mkdtempSync(join(tmpdir(), 'fx-agent-headless-turn-'))
 const overlay = join(work, 'agent-fx.yml')
-writeFileSync(overlay, `- insert:
-    - id: agent-fx
-      name: '@freddie/freddie-agent-fx'
-      config:
-        providers:
-          - name: deepseek-official
-            baseUrl: http://127.0.0.1:${server.address().port}
-            protocol: openai-chat-completions
-            models: [deepseek-v4-flash]
-            credentialRef: DEEPSEEK_API_KEY
-`)
+writeFileSync(overlay, '[]\n')
 const home = join(work, 'home')
 const child = spawn(FX, ['freddie', '--js-root', JS_ROOT, '--permission-mode', 'yolo', '--patch', overlay, '--profile', 'headless', 'say hi'], {
   env: { PATH: CLEAN_PATH, HOME: join(work, 'h'), FREDDIE_HOME: home, DEEPSEEK_API_KEY: 'fake', DEEPSEEK_BASE_URL: `http://127.0.0.1:${server.address().port}` },

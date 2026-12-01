@@ -1,6 +1,6 @@
 # @freddie/freddie-agent-fx
 
-Agent engine over `fx:host/agent`. Loading this plugin registers `ctx.agentEngine`; the agent loop then hands each step to it instead of calling `ctx.llm.stream` itself. Without the plugin the loop is unchanged, so the native loop stays the default. The plugin is the adapter for the in-process agent surface freddie asked fx for: custom JS tools, a custom provider and per-request system context. It cannot run against fx 9b0167c8, whose `agent()` is a child-process wrapper that observes events.
+Agent engine over `fx:host/agent`. Loading this plugin registers `ctx.agentEngine`; the agent loop then hands each step to it instead of calling `ctx.llm.stream` itself. The base bundle loads it, and it is on only when the process is the fx binary (its executable is named `fx`); on Node the loop is unchanged. A profile patch with `disabled: true` opts out. The plugin is the adapter for the in-process agent surface freddie asked fx for: custom JS tools, a custom provider and per-request system context. It cannot run against fx 9b0167c8, whose `agent()` is a child-process wrapper that observes events; the witnesses run against fx a32a2e75.
 
 ## What a step does
 
@@ -11,6 +11,7 @@ Agent engine over `fx:host/agent`. Loading this plugin registers `ctx.agentEngin
 - Turns the fx event stream into session events: `text_delta` and `reasoning_delta` extend the current block, `tool_start` adds a tool-call block. A `step_start` after the first writes `step/end` for the previous step and `step/start` for the next, numbered from the loop's step; the loop brackets the whole call with the first `step/start` and the last `step/end`. When the first custom tool of a batch is about to run, the message so far is written as `assistant/chunk` events and one `assistant/message`, so the message exists before its tool results, exactly as in the native loop. The final message is written when the turn ends.
 - `runToolCall` is the loop's own tool pipeline for one call (`tool/call`, the permission and approval gates in `prepare`, dispatch, `tool/result`). Denials and approvals therefore happen inside the custom tool, and no blocking `beforeTool` hook is needed while fx's native tools stay off.
 - A tool that concludes the turn aborts the fx prompt and completes the step. `max_output_tokens` ends the step as `max-tokens`; an error turn throws.
+- A provider answer of 429 is classified `RATE_LIMIT` and a 5xx `SERVER`; other failures stay `UNKNOWN`. When the failed attempt committed no content of its own turn and step, the loop runs the `agent/request-error` waterfall with the provider's retry policy (`ctx.llm.retryPolicyOf`) and reruns the step on `retry`, as the native loop does (llm-retry, witnessed by `apps/cli/test/fx-retry-turn.js`).
 
 ## Contract, checked against fx 43302a0e
 
@@ -29,7 +30,7 @@ Where it differs from the provider path freddie uses today (`packages/llm/llm-de
 | --- | --- | --- | --- |
 | `providers` | array | `[]` | One route per provider name the loop may request: `name`, `baseUrl`, `protocol` (`openai-chat-completions` or `anthropic-messages`), `models`, `credentialRef` resolved through `ctx.credentials` when fx asks for the key |
 
-The plugin injects `credentials` and `fxAgent`; `fxAgent` is the host service exposing `agent(options)` and has no provider yet, so loading the plugin today fails loud.
+The plugin injects `credentials` and `fxAgent`; `fxAgent` is the host service exposing `agent(options)`, provided by profile boot when `fx:host/agent` loads. Without it the plugin fails loud at load.
 
 ## Model Experience
 

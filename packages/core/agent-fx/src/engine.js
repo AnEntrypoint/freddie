@@ -5,6 +5,16 @@ import { toFxTools } from './tools.js'
 const textOf = message => message.content.filter(block => block.type === 'text').map(block => block.text).join('\n\n')
 const isPlainUser = message => message.role === 'user' && message.content.every(block => block.type !== 'tool-result')
 
+const PROVIDER_STATUS = /^provider answered (\d{3})\b/
+
+function classifyFailure(error) {
+  if (!(error instanceof LlmError) || error.failure?.code !== 'UNKNOWN') return error
+  const status = Number(PROVIDER_STATUS.exec(error.message)?.[1])
+  const code = status === 429 ? 'RATE_LIMIT' : status >= 500 && status <= 599 ? 'SERVER' : undefined
+  if (code === undefined) return error
+  return new LlmError(error.message, code, { ...error.failure, code })
+}
+
 export function splitPrompt(messages) {
   const last = messages.at(-1)
   if (last === undefined || !isPlainUser(last)) throw new Error('fx engine: the conversation does not end in a user message, so there is nothing to prompt with')
@@ -64,7 +74,7 @@ export class FxEngine {
         recorder.flush(FINISH_KINDS.stop)
         return { kind: 'completed' }
       }
-      throw error
+      throw classifyFailure(error)
     } finally {
       signal.removeEventListener('abort', forward)
     }

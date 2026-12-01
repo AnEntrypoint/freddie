@@ -35,6 +35,7 @@
     "@freddie/cordis-plugin-timer": "*",
     "@freddie/freddie-agent": "*",
     "@freddie/freddie-agent-default-model": "*",
+    "@freddie/freddie-agent-fx": "*",
     "@freddie/freddie-agent-loop": "*",
     "@freddie/freddie-attachment-local": "*",
     "@freddie/freddie-shell-env": "*",

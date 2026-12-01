@@ -266,6 +266,10 @@ export class LlmRuntime extends Service {
     return this.registration(provider).retryPolicy
   }
 
+  retryPolicyOf(provider) {
+    return this.adapters.get(provider)?.retryPolicy
+  }
+
   detachedModalities(modalities) {
     return modalities === undefined ? undefined : [...modalities]
   }

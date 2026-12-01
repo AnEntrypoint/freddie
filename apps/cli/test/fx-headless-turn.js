@@ -43,7 +43,7 @@ const code = await new Promise(resolve => child.on('exit', resolve))
 server.close()
 rmSync(home, { recursive: true, force: true })
 
-const turn = requests.find(request => request.body.messages?.some(message => message.role === 'user' && String(message.content).includes('say hi')))
+const turn = requests.find(request => Array.isArray(request.body.tools) && request.body.tools.length > 0 && request.body.messages?.some(message => message.role === 'user' && String(message.content).includes('say hi')))
 const problems = []
 if (code !== 0) problems.push(`exit code ${code}: ${stderr.slice(0, 200)}`)
 if (stdout !== 'FAKE-ANSWER\n') problems.push(`stdout ${JSON.stringify(stdout)}`)
