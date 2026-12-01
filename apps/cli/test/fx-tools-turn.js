@@ -5,7 +5,6 @@ import { homedir, tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const BIN = fileURLToPath(new URL('../src/bin.js', import.meta.url))
 const FIXTURE = new URL('./tools-turn-fixture.json', import.meta.url)
 const writing = process.argv.includes('--write')
 
@@ -56,7 +55,7 @@ const server = createServer((req, res) => {
 })
 await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
 const home = join(work, 'home')
-const child = spawn(process.execPath, [BIN, '--patch', overlay, '--profile', 'headless', 'exercise the tools'], {
+const child = spawn(process.env.FX_BIN, ['freddie', '--js-root', '/workspace/freddie', '--permission-mode', 'auto', '--patch', overlay, '--profile', 'headless', 'exercise the tools'], {
   cwd: workspace,
   env: { ...process.env, FREDDIE_HOME: home, DEEPSEEK_API_KEY: 'fake', DEEPSEEK_BASE_URL: `http://127.0.0.1:${server.address().port}` },
   stdio: ['ignore', 'pipe', 'pipe'],

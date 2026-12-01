@@ -7,6 +7,8 @@ const outside = mkdtempSync(join(homedir(), '.escalation-outside-'))
 const target = join(outside, 'escape.txt')
 const ESCALATION = { sandbox_permissions: 'danger-full-access', justification: 'the report must live outside the workspace' }
 const result = await runCli({
+  fx: true,
+  permissionMode: 'auto',
   args: () => ['--profile', 'headless', 'escalate the write'],
   respond: (request, res) => {
     if (!request.tools) return reply(res, { text: 'Title' })
@@ -30,4 +32,5 @@ const observed = {
 }
 rmSync(outside, { recursive: true, force: true })
 result.cleanup()
-check('escalation-turn', new URL('./escalation-turn-fixture.json', import.meta.url), observed, result)
+observed.eventTypes = observed.eventTypes.map(type => type.replace(/^assistant\/chunk x\d+$/, 'assistant/chunk'))
+check('escalation-turn', new URL('./fx-escalation-turn-fixture.json', import.meta.url), observed, result)
