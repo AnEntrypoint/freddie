@@ -24,14 +24,15 @@ const handlers = {
   },
 }
 
-createInterface({ input: process.stdin }).on('line', line => {
-  if (line.trim() === '') return
+const lines = createInterface({ input: process.stdin })
+for await (const line of lines) {
+  if (line.trim() === '') continue
   const message = JSON.parse(line)
-  if (message.id === undefined) return
+  if (message.id === undefined) continue
   const handler = handlers[message.method]
   if (handler === undefined) {
     send({ jsonrpc: '2.0', id: message.id, error: { code: -32601, message: `method not found: ${message.method}` } })
-    return
+    continue
   }
   send({ jsonrpc: '2.0', id: message.id, result: handler(message) })
-})
+}
