@@ -1,16 +1,5 @@
 {
-  "vendor": [
-    {
-      "consumer": "@freddie/cordis-plugin-include",
-      "peer": "@freddie/cordis",
-      "reason": "framework/cordis/bin.js imports the include plugin, so the core declares it as a peer; the plugin peers the core it runs under. Host and plugin: the peer cycle is inherent, npm treats it as a warning."
-    },
-    {
-      "consumer": "@freddie/cordis-plugin-loader",
-      "peer": "@freddie/cordis",
-      "reason": "framework/cordis/bin.js imports the loader plugin; the loader peers the core it runs under. Host and plugin: the peer cycle is inherent, npm treats it as a warning."
-    }
-  ],
+  "vendor": [],
   "freddie": [
     {
       "consumer": "@freddie/freddie-api-remotes",

@@ -137,7 +137,7 @@ Node-only uses that stay outside the adapter, each by design:
 
 | File | Uses at e11df906 |
 |---|---|
-| framework/cordis/bin.js | modules: url; process: cwd x1 |
+| framework/cordis-cli/bin.js | modules: url; process: cwd x1 |
 | framework/cosmokit/src/types.js | Buffer x8 |
 | framework/hmr/src/error.js | modules: fs |
 | framework/hmr/src/index.js | modules: path, fs-promises, url, module, async-hooks; process: argv x1 |

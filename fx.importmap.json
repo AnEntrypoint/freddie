@@ -77,6 +77,7 @@
     "@freddie/cosmokit": "framework/cosmokit/src/index.js",
     "@freddie/freddie-agent": "packages/core/agent/src/index.js",
     "@freddie/freddie-agent-default-model": "packages/core/agent-default-model/src/index.js",
+    "@freddie/freddie-agent-fx": "packages/core/agent-fx/src/index.js",
     "@freddie/freddie-agent-instructions": "packages/context/agent-instructions/src/index.js",
     "@freddie/freddie-agent-loop": "packages/core/agent-loop/src/index.js",
     "@freddie/freddie-agent-team-profile": "packages/bundle/agent-team-profile/src/index.js",

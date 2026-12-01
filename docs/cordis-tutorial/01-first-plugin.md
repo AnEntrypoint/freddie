@@ -31,7 +31,7 @@ The file is a list of plugin entries. `name` is a module specifier — a relativ
 ## Run it
 
 ```sh
-node ../../framework/cordis/bin.js
+node ../../framework/cordis-cli/bin.js
 ```
 
 Expected output:

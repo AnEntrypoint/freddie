@@ -28,14 +28,14 @@ cd examples/cordis-tutorial
 Every chapter runs the same command from this directory:
 
 ```sh
-node ../../framework/cordis/bin.js
+node ../../framework/cordis-cli/bin.js
 ```
 
-That one-file launcher (see [framework/cordis/bin.js](../../framework/cordis/bin.js)) creates a root `Context`, mounts the Loader plugin, and tells it to load `./cordis.yml` from the current directory. Everything else — which plugins exist, how they are configured — comes from that YAML file, which you will write in a moment. Node (`^22.19` or newer) strips the type annotations itself, so the TypeScript files the config points at run under plain `node` with no build step and no loader flag; only erasable syntax works, so no `enum` and no constructor parameter properties.
+That one-file launcher (see [framework/cordis-cli/bin.js](../../framework/cordis-cli/bin.js)) creates a root `Context`, mounts the Loader plugin, and tells it to load `./cordis.yml` from the current directory. Everything else — which plugins exist, how they are configured — comes from that YAML file, which you will write in a moment. Node (`^22.19` or newer) strips the type annotations itself, so the TypeScript files the config points at run under plain `node` with no build step and no loader flag; only erasable syntax works, so no `enum` and no constructor parameter properties.
 
 > **Resolution limit.** From `examples/cordis-tutorial`, `@freddie/cordis-plugin-*` and `@freddie/freddie-*` resolve, but `@freddie/cordis` and `@freddie/schemastery` do not. A chapter file that imports either as a runtime value fails with `Cannot find package` until the scratch directory can resolve it: `Service` in chapters 3 and 4, `Schema` in chapter 5, and `FiberState` in chapter 6's `diagnose.ts`. `import type` lines are erased and work everywhere, so chapters 1, 2, and 7 run as written — as does chapter 6's HMR reload demo, whose files only `import type` from `@freddie/cordis`.
 >
-> **Verified fix.** For chapters 3, 4, 5, and chapter 6's `diagnose.ts`/`needs-timer.ts` pair, create the scratch directory under `packages/llm/llm-retry/.scratch-<name>/` instead (gitignored by the repo's `packages/*/*/.scratch-*/` rule; that package's own dependencies resolve both `@freddie/cordis` and `@freddie/schemastery`, plus `@freddie/cordis-plugin-include`) and run `node ../../../../framework/cordis/bin.js` from it. This does not cover chapter 6's HMR reload demo (`@freddie/cordis-plugin-logger-console` and `@freddie/cordis-plugin-timer` are not dependencies of `llm-retry` or of any other in-repo package outside the `examples` workspace member itself), so keep running that one part from `examples/cordis-tutorial` as shown below.
+> **Verified fix.** For chapters 3, 4, 5, and chapter 6's `diagnose.ts`/`needs-timer.ts` pair, create the scratch directory under `packages/llm/llm-retry/.scratch-<name>/` instead (gitignored by the repo's `packages/*/*/.scratch-*/` rule; that package's own dependencies resolve both `@freddie/cordis` and `@freddie/schemastery`, plus `@freddie/cordis-plugin-include`) and run `node ../../../../framework/cordis-cli/bin.js` from it. This does not cover chapter 6's HMR reload demo (`@freddie/cordis-plugin-logger-console` and `@freddie/cordis-plugin-timer` are not dependencies of `llm-retry` or of any other in-repo package outside the `examples` workspace member itself), so keep running that one part from `examples/cordis-tutorial` as shown below.
 
 ## Chapters
 

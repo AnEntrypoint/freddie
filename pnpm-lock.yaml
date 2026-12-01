@@ -297,15 +297,27 @@ importers:
 
   framework/cordis:
     dependencies:
+      '@freddie/cosmokit':
+        specifier: link:../cosmokit
+        version: link:../cosmokit
+      '@freddie/freddie-runtime':
+        specifier: '*'
+        version: link:../../packages/util/runtime
+      '@freddie/freddie-runtime-node':
+        specifier: '*'
+        version: link:../../packages/util/runtime-node
+
+  framework/cordis-cli:
+    dependencies:
+      '@freddie/cordis':
+        specifier: '*'
+        version: link:../cordis
       '@freddie/cordis-plugin-include':
         specifier: '*'
         version: link:../include
       '@freddie/cordis-plugin-loader':
         specifier: '*'
         version: link:../loader
-      '@freddie/cosmokit':
-        specifier: link:../cosmokit
-        version: link:../cosmokit
       '@freddie/freddie-runtime':
         specifier: '*'
         version: link:../../packages/util/runtime

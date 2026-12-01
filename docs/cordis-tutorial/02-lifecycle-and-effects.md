@@ -46,7 +46,7 @@ Point `cordis.yml` at it:
 - name: './lifecycle.ts'
 ```
 
-Run (`node ../../framework/cordis/bin.js`) and you get:
+Run (`node ../../framework/cordis-cli/bin.js`) and you get:
 
 ```
 heartbeat plugin loading

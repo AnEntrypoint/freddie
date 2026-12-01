@@ -42,7 +42,7 @@ Two support plugins joined the list: HMR logs through the Cordis logger service,
 HMR reads Node's loader internals through the Loader's native helper. Run Cordis under plain `node`:
 
 ```sh
-node ../../framework/cordis/bin.js
+node ../../framework/cordis-cli/bin.js
 ```
 
 Now edit `hello.ts` — change the log message — and save:
@@ -98,7 +98,7 @@ export function apply(ctx: Context) {
 - name: './diagnose.ts'
 ```
 
-Run it (plain `node ../../../../framework/cordis/bin.js` from `packages/llm/llm-retry/.scratch-<name>/`, where `@freddie/cordis` resolves for the `FiberState` import; stop with Ctrl-C):
+Run it (plain `node ../../../../framework/cordis-cli/bin.js` from `packages/llm/llm-retry/.scratch-<name>/`, where `@freddie/cordis` resolves for the `FiberState` import; stop with Ctrl-C):
 
 ```
 needs-timer is PENDING — a required service is missing

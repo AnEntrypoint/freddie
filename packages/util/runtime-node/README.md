@@ -1,6 +1,6 @@
 # @freddie/freddie-runtime-node
 
-The Node host backend of the runtime seam. `src/node.js` builds the 25-member runtime object from Node's built-in modules; `src/install-node.js` installs it through `installRuntime` from `@freddie/freddie-runtime`. Node hosts import `@freddie/freddie-runtime-node/install-node` as their first import: `apps/cli/src/bin.js`, `framework/cordis/bin.js` and the worker entries of code-runtime-worker-thread, inspector and workflow-worker-thread.
+The Node host backend of the runtime seam. `src/node.js` builds the 25-member runtime object from Node's built-in modules; `src/install-node.js` installs it through `installRuntime` from `@freddie/freddie-runtime`. Node hosts import `@freddie/freddie-runtime-node/install-node` as their first import: `apps/cli/src/bin.js`, `framework/cordis-cli/bin.js` and the worker entries of code-runtime-worker-thread, inspector and workflow-worker-thread.
 
 ## Transitional
 

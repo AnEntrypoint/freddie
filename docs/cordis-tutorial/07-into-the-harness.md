@@ -81,7 +81,7 @@ The `import type {} from '@freddie/freddie-tools'` line imports nothing at runti
 `@freddie/freddie-tools` injects the `systemPrompt` service because tools contribute schemas to the system prompt, so the composition lists its provider too. Without it, the tools plugin remains PENDING as described in [chapter 6](06-composition-and-hmr.md).
 
 ```sh
-node ../../framework/cordis/bin.js
+node ../../framework/cordis-cli/bin.js
 ```
 
 ```

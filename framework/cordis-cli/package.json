@@ -1,0 +1,30 @@
+{
+  "name": "@freddie/cordis-cli",
+  "description": "The standalone cordis launcher: mounts the loader and the include plugin on ./cordis.yml",
+  "version": "4.0.2",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lanmower/freddie.git",
+    "directory": "framework/cordis-cli"
+  },
+  "type": "module",
+  "bin": "bin.js",
+  "files": [
+    "bin.js"
+  ],
+  "author": "Shigma <shigma10826@gmail.com>",
+  "license": "MIT",
+  "dependencies": {
+    "@freddie/cordis": "*",
+    "@freddie/cordis-plugin-include": "*",
+    "@freddie/cordis-plugin-loader": "*",
+    "@freddie/freddie-runtime": "*",
+    "@freddie/freddie-runtime-node": "*"
+  },
+  "exports": {
+    "./package.json": "./package.json"
+  }
+}

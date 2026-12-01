@@ -28,8 +28,13 @@
       },
       "srcWildcard": true,
       "files": [
-        "bin.js",
         "src"
+      ]
+    },
+    "framework/cordis-cli": {
+      "entries": {},
+      "files": [
+        "bin.js"
       ]
     },
     "framework/cosmokit": {
@@ -252,16 +257,6 @@
         "src/**/*.js"
       ]
     },
-    "packages/attachment/attachment-local": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/index.js",
-        "src/*.js"
-      ]
-    },
     "packages/attachment/attachment": {
       "entries": {
         ".": "src/index.js"
@@ -272,6 +267,16 @@
         "src/brand.js",
         "src/error.js",
         "src/admission.js"
+      ]
+    },
+    "packages/attachment/attachment-local": {
+      "entries": {
+        ".": "src/index.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/index.js",
+        "src/*.js"
       ]
     },
     "packages/boot/app-boot": {
@@ -774,6 +779,18 @@
         "src/client/*.js"
       ]
     },
+    "packages/client/ui-settings": {
+      "entries": {
+        ".": "src/index.js",
+        "./client": "src/client/index.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/*.js",
+        "src/client/*.js",
+        "src/client/contract/*.js"
+      ]
+    },
     "packages/client/ui-settings-general": {
       "entries": {
         ".": "src/index.js",
@@ -866,18 +883,6 @@
         "src/client/WebSearchCard.js",
         "src/client/locales.js",
         "src/client/web-search-card-controller.js"
-      ]
-    },
-    "packages/client/ui-settings": {
-      "entries": {
-        ".": "src/index.js",
-        "./client": "src/client/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/*.js",
-        "src/client/*.js",
-        "src/client/contract/*.js"
       ]
     },
     "packages/client/ui-sidebar": {
@@ -976,15 +981,6 @@
         "src/**/*.js"
       ]
     },
-    "packages/client/ui-workspace-files": {
-      "entries": {
-        ".": "src/index.js",
-        "./client": "src/client/index.js"
-      },
-      "files": [
-        "src/**/*.js"
-      ]
-    },
     "packages/client/ui-workspace": {
       "entries": {
         ".": "src/index.js",
@@ -1003,6 +999,15 @@
         "src/client/tree.js",
         "src/client/rows/Rows.js",
         "src/client/rows/Rows.css.js"
+      ]
+    },
+    "packages/client/ui-workspace-files": {
+      "entries": {
+        ".": "src/index.js",
+        "./client": "src/client/index.js"
+      },
+      "files": [
+        "src/**/*.js"
       ]
     },
     "packages/client/vendor-modules": {
@@ -1025,15 +1030,6 @@
         "src/**/*.css"
       ]
     },
-    "packages/code-runtime/code-runtime-worker-thread": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/*.js"
-      ]
-    },
     "packages/code-runtime/code-runtime": {
       "entries": {
         ".": "src/index.js"
@@ -1043,6 +1039,15 @@
         "src/index.js"
       ]
     },
+    "packages/code-runtime/code-runtime-worker-thread": {
+      "entries": {
+        ".": "src/index.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/*.js"
+      ]
+    },
     "packages/compaction/command-compact": {
       "entries": {
         ".": "src/index.js"
@@ -1050,6 +1055,17 @@
       "srcWildcard": true,
       "files": [
         "src/index.js"
+      ]
+    },
+    "packages/compaction/compaction": {
+      "entries": {
+        ".": "src/index.js",
+        "./types": "src/types.js",
+        "./checkpoint": "src/checkpoint.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/*.js"
       ]
     },
     "packages/compaction/compaction-basic": {
@@ -1083,17 +1099,6 @@
         "src/*.js"
       ]
     },
-    "packages/compaction/compaction": {
-      "entries": {
-        ".": "src/index.js",
-        "./types": "src/types.js",
-        "./checkpoint": "src/checkpoint.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/*.js"
-      ]
-    },
     "packages/computer-use/computer-use": {
       "entries": {
         ".": "src/index.js",
@@ -1119,17 +1124,6 @@
         "src/state.js"
       ]
     },
-    "packages/context/file-reference-local": {
-      "entries": {
-        ".": "src/index.js",
-        "./search": "src/search.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/index.js",
-        "src/search.js"
-      ]
-    },
     "packages/context/file-reference": {
       "entries": {
         ".": "src/index.js",
@@ -1145,6 +1139,17 @@
         "src/types.js",
         "src/typert.host.js",
         "src/typert.remote-client.js"
+      ]
+    },
+    "packages/context/file-reference-local": {
+      "entries": {
+        ".": "src/index.js",
+        "./search": "src/search.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/index.js",
+        "src/search.js"
       ]
     },
     "packages/context/session-reference": {
@@ -1184,6 +1189,22 @@
         "src/index.js"
       ]
     },
+    "packages/core/agent": {
+      "entries": {
+        ".": "src/index.js",
+        "./types": "src/types.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/index.js",
+        "src/types.js",
+        "src/dispatch.js",
+        "src/inbox.js",
+        "src/consumed-work.js",
+        "src/model-selection.js",
+        "src/runtime-types.js"
+      ]
+    },
     "packages/core/agent-default-model": {
       "entries": {
         ".": "src/index.js"
@@ -1191,6 +1212,15 @@
       "srcWildcard": true,
       "files": [
         "src/index.js"
+      ]
+    },
+    "packages/core/agent-fx": {
+      "entries": {
+        ".": "src/index.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/*.js"
       ]
     },
     "packages/core/agent-loop": {
@@ -1212,31 +1242,6 @@
       "srcWildcard": true,
       "files": [
         "src/index.js"
-      ]
-    },
-    "packages/core/agent": {
-      "entries": {
-        ".": "src/index.js",
-        "./types": "src/types.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/index.js",
-        "src/types.js",
-        "src/dispatch.js",
-        "src/inbox.js",
-        "src/consumed-work.js",
-        "src/model-selection.js",
-        "src/runtime-types.js"
-      ]
-    },
-    "packages/core/agent-fx": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/*.js"
       ]
     },
     "packages/core/scope": {
@@ -1291,15 +1296,6 @@
         "src/types.js"
       ]
     },
-    "packages/credentials/credentials-local": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/index.js"
-      ]
-    },
     "packages/credentials/credentials": {
       "entries": {
         ".": "src/index.js",
@@ -1309,6 +1305,15 @@
       "files": [
         "src/index.js",
         "src/types.js"
+      ]
+    },
+    "packages/credentials/credentials-local": {
+      "entries": {
+        ".": "src/index.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/index.js"
       ]
     },
     "packages/experimental/agent-team": {
@@ -1429,6 +1434,16 @@
         "src/typert.remote-client.js"
       ]
     },
+    "packages/fs/fs": {
+      "entries": {
+        ".": "src/index.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/index.js",
+        "src/types.js"
+      ]
+    },
     "packages/fs/fs-local": {
       "entries": {
         ".": "src/index.js"
@@ -1458,30 +1473,6 @@
         "src/containment.js"
       ]
     },
-    "packages/fs/fs": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/index.js",
-        "src/types.js"
-      ]
-    },
-    "packages/fs/tool-fs-search": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/index.js",
-        "src/direct-call.js",
-        "src/glob.js",
-        "src/grep.js",
-        "src/presentation.js",
-        "src/search-core.js"
-      ]
-    },
     "packages/fs/tool-fs": {
       "entries": {
         ".": "src/index.js"
@@ -1501,6 +1492,20 @@
         "src/write.js"
       ]
     },
+    "packages/fs/tool-fs-search": {
+      "entries": {
+        ".": "src/index.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/index.js",
+        "src/direct-call.js",
+        "src/glob.js",
+        "src/grep.js",
+        "src/presentation.js",
+        "src/search-core.js"
+      ]
+    },
     "packages/fs/tool-str-replace-editor": {
       "entries": {
         ".": "src/index.js"
@@ -1516,15 +1521,6 @@
       "srcWildcard": true,
       "files": [
         "src/index.js"
-      ]
-    },
-    "packages/goal/goal-round-driver": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/*.js"
       ]
     },
     "packages/goal/goal": {
@@ -1545,6 +1541,15 @@
         "src/runtime.js",
         "src/typert.host.js",
         "src/typert.remote-client.js"
+      ]
+    },
+    "packages/goal/goal-round-driver": {
+      "entries": {
+        ".": "src/index.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/*.js"
       ]
     },
     "packages/goal/tool-goal": {
@@ -1586,6 +1591,15 @@
         "src/**/*.js"
       ]
     },
+    "packages/host/directory-picker": {
+      "entries": {
+        ".": "src/index.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/index.js"
+      ]
+    },
     "packages/host/directory-picker-auto": {
       "entries": {
         ".": "src/index.js"
@@ -1611,15 +1625,6 @@
       "srcWildcard": true,
       "files": [
         "src/*.js"
-      ]
-    },
-    "packages/host/directory-picker": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/index.js"
       ]
     },
     "packages/host/frontend-static": {
@@ -1765,15 +1770,6 @@
         "src/types.js"
       ]
     },
-    "packages/jobs/jobs-local": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/index.js"
-      ]
-    },
     "packages/jobs/jobs": {
       "entries": {
         ".": "src/index.js",
@@ -1784,6 +1780,15 @@
         "src/*.js"
       ]
     },
+    "packages/jobs/jobs-local": {
+      "entries": {
+        ".": "src/index.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/index.js"
+      ]
+    },
     "packages/jobs/tool-jobs": {
       "entries": {
         ".": "src/index.js"
@@ -1791,6 +1796,18 @@
       "srcWildcard": true,
       "files": [
         "src/*.js"
+      ]
+    },
+    "packages/llm/llm": {
+      "entries": {
+        ".": "src/index.js",
+        "./types": "src/types.js",
+        "./brand": "src/brand.js",
+        "./message": "src/message.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/**/*.js"
       ]
     },
     "packages/llm/llm-deepseek": {
@@ -1818,18 +1835,6 @@
       "files": [
         "src/index.js",
         "src/brand.js"
-      ]
-    },
-    "packages/llm/llm": {
-      "entries": {
-        ".": "src/index.js",
-        "./types": "src/types.js",
-        "./brand": "src/brand.js",
-        "./message": "src/message.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/**/*.js"
       ]
     },
     "packages/llm/token-meter": {
@@ -1947,6 +1952,15 @@
         "src/**/*.js"
       ]
     },
+    "packages/session-query/session-query": {
+      "entries": {
+        ".": "src/index.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/*.js"
+      ]
+    },
     "packages/session-query/session-query-sqlite": {
       "entries": {
         ".": "src/index.js"
@@ -1956,15 +1970,6 @@
         "src/index.js",
         "src/query.js",
         "src/schema.js"
-      ]
-    },
-    "packages/session-query/session-query": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/*.js"
       ]
     },
     "packages/session-query/tool-session-query": {
@@ -2001,6 +2006,15 @@
         "src/index.js"
       ]
     },
+    "packages/session/session-persistence": {
+      "entries": {
+        ".": "src/index.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/**/*.js"
+      ]
+    },
     "packages/session/session-persistence-jsonl": {
       "entries": {
         ".": "src/index.js"
@@ -2014,13 +2028,15 @@
         "src/zstd-public-decoder.js"
       ]
     },
-    "packages/session/session-persistence": {
+    "packages/session/session-projection": {
       "entries": {
-        ".": "src/index.js"
+        ".": "src/index.js",
+        "./types": "src/types.js"
       },
       "srcWildcard": true,
       "files": [
-        "src/**/*.js"
+        "src/index.js",
+        "src/types.js"
       ]
     },
     "packages/session/session-projection-cache": {
@@ -2031,17 +2047,6 @@
       "files": [
         "src/index.js",
         "src/spec.js"
-      ]
-    },
-    "packages/session/session-projection": {
-      "entries": {
-        ".": "src/index.js",
-        "./types": "src/types.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/index.js",
-        "src/types.js"
       ]
     },
     "packages/session/session-stats": {
@@ -2058,6 +2063,16 @@
         "src/projection.js"
       ]
     },
+    "packages/session/session-telemetry": {
+      "entries": {
+        ".": "src/index.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/index.js",
+        "src/coordinator.js"
+      ]
+    },
     "packages/session/session-telemetry-otel": {
       "entries": {
         ".": "src/index.js"
@@ -2067,14 +2082,18 @@
         "src/*.js"
       ]
     },
-    "packages/session/session-telemetry": {
+    "packages/session/session-title": {
       "entries": {
-        ".": "src/index.js"
+        ".": "src/index.js",
+        "./types": "src/types.js",
+        "./client": "src/client.js"
       },
       "srcWildcard": true,
       "files": [
         "src/index.js",
-        "src/coordinator.js"
+        "src/types.js",
+        "src/client.js",
+        "src/normalize.js"
       ]
     },
     "packages/session/session-title-all-prompts-llm": {
@@ -2102,20 +2121,6 @@
         "src/index.js"
       ]
     },
-    "packages/session/session-title": {
-      "entries": {
-        ".": "src/index.js",
-        "./types": "src/types.js",
-        "./client": "src/client.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/index.js",
-        "src/types.js",
-        "src/client.js",
-        "src/normalize.js"
-      ]
-    },
     "packages/session/session-turn-outline": {
       "entries": {
         ".": "src/index.js",
@@ -2130,15 +2135,6 @@
         "src/projection.js"
       ]
     },
-    "packages/settings/settings-file": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/index.js"
-      ]
-    },
     "packages/settings/settings": {
       "entries": {
         ".": "src/index.js"
@@ -2147,6 +2143,15 @@
       "files": [
         "src/index.js",
         "src/redact.js"
+      ]
+    },
+    "packages/settings/settings-file": {
+      "entries": {
+        ".": "src/index.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/index.js"
       ]
     },
     "packages/shell/bash-local": {
@@ -2167,15 +2172,6 @@
         "src/index.js"
       ]
     },
-    "packages/shell/shell-env": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/index.js"
-      ]
-    },
     "packages/shell/shell": {
       "entries": {
         ".": "src/index.js"
@@ -2187,10 +2183,11 @@
         "src/types.js"
       ]
     },
-    "packages/shell/tool-bash-persistent": {
+    "packages/shell/shell-env": {
       "entries": {
         ".": "src/index.js"
       },
+      "srcWildcard": true,
       "files": [
         "src/index.js"
       ]
@@ -2204,6 +2201,23 @@
         "src/index.js",
         "src/background.js",
         "src/render.js"
+      ]
+    },
+    "packages/shell/tool-bash-persistent": {
+      "entries": {
+        ".": "src/index.js"
+      },
+      "files": [
+        "src/index.js"
+      ]
+    },
+    "packages/skill/skill": {
+      "entries": {
+        ".": "src/index.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/index.js"
       ]
     },
     "packages/skill/skill-badge": {
@@ -2224,7 +2238,7 @@
         "src/index.js"
       ]
     },
-    "packages/skill/skill": {
+    "packages/skill/tool-skill": {
       "entries": {
         ".": "src/index.js"
       },
@@ -2233,13 +2247,14 @@
         "src/index.js"
       ]
     },
-    "packages/skill/tool-skill": {
+    "packages/spill/spill": {
       "entries": {
         ".": "src/index.js"
       },
       "srcWildcard": true,
       "files": [
-        "src/index.js"
+        "src/index.js",
+        "src/types.js"
       ]
     },
     "packages/spill/spill-local": {
@@ -2261,16 +2276,6 @@
         "src/index.js"
       ]
     },
-    "packages/spill/spill": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/index.js",
-        "src/types.js"
-      ]
-    },
     "packages/storage/storage": {
       "entries": {
         ".": "src/index.js"
@@ -2287,6 +2292,16 @@
         "src/domain.js",
         "src/spec.js",
         "src/facility.js"
+      ]
+    },
+    "packages/subagent/subagent": {
+      "entries": {
+        ".": "src/index.js",
+        "./client": "src/client.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/*.js"
       ]
     },
     "packages/subagent/subagent-fork-in-process": {
@@ -2317,14 +2332,13 @@
         "src/index.js"
       ]
     },
-    "packages/subagent/subagent": {
+    "packages/subagent/tool-subagent": {
       "entries": {
-        ".": "src/index.js",
-        "./client": "src/client.js"
+        ".": "src/index.js"
       },
       "srcWildcard": true,
       "files": [
-        "src/*.js"
+        "src/index.js"
       ]
     },
     "packages/subagent/tool-subagent-control": {
@@ -2347,13 +2361,14 @@
         "src/index.js"
       ]
     },
-    "packages/subagent/tool-subagent": {
+    "packages/subprocess/subprocess": {
       "entries": {
         ".": "src/index.js"
       },
       "srcWildcard": true,
       "files": [
-        "src/index.js"
+        "src/index.js",
+        "src/types.js"
       ]
     },
     "packages/subprocess/subprocess-local": {
@@ -2366,7 +2381,7 @@
         "scripts/ensure-spawn-helper.mjs"
       ]
     },
-    "packages/subprocess/subprocess": {
+    "packages/terminal/terminal": {
       "entries": {
         ".": "src/index.js"
       },
@@ -2386,16 +2401,6 @@
         "src/config.js",
         "src/sanitize.js",
         "src/session.js"
-      ]
-    },
-    "packages/terminal/terminal": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/index.js",
-        "src/types.js"
       ]
     },
     "packages/todo/tool-todo": {
@@ -2528,16 +2533,6 @@
         "src/index.js"
       ]
     },
-    "packages/util/runtime-node": {
-      "entries": {
-        ".": "src/install-node.js",
-        "./install-node": "src/install-node.js"
-      },
-      "files": [
-        "src/node.js",
-        "src/install-node.js"
-      ]
-    },
     "packages/util/runtime": {
       "entries": {
         ".": "src/index.js",
@@ -2578,6 +2573,16 @@
         "src/install-fx.js"
       ]
     },
+    "packages/util/runtime-node": {
+      "entries": {
+        ".": "src/install-node.js",
+        "./install-node": "src/install-node.js"
+      },
+      "files": [
+        "src/node.js",
+        "src/install-node.js"
+      ]
+    },
     "packages/util/time": {
       "entries": {
         ".": "src/index.js"
@@ -2616,6 +2621,16 @@
         "src/search.js"
       ]
     },
+    "packages/web/web": {
+      "entries": {
+        ".": "src/index.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/index.js",
+        "src/types.js"
+      ]
+    },
     "packages/web/web-fetch-http": {
       "entries": {
         ".": "src/index.js"
@@ -2627,16 +2642,6 @@
         "src/network.js",
         "src/policy.js",
         "src/provider.js"
-      ]
-    },
-    "packages/web/web": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/index.js",
-        "src/types.js"
       ]
     },
     "packages/workflow/tool-ralph": {
@@ -2657,15 +2662,6 @@
         "src/index.js"
       ]
     },
-    "packages/workflow/workflow-worker-thread": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/**/*.js"
-      ]
-    },
     "packages/workflow/workflow": {
       "entries": {
         ".": "src/index.js",
@@ -2676,6 +2672,15 @@
         "src/index.js",
         "src/graph.js",
         "src/types.js"
+      ]
+    },
+    "packages/workflow/workflow-worker-thread": {
+      "entries": {
+        ".": "src/index.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/**/*.js"
       ]
     },
     "packages/workspace/workspace": {

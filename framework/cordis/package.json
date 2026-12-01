@@ -13,7 +13,6 @@
   "sideEffects": false,
   "type": "module",
   "main": "src/index.js",
-  "bin": "bin.js",
   "exports": {
     ".": {
       "default": "./src/index.js"
@@ -22,23 +21,10 @@
     "./package.json": "./package.json"
   },
   "files": [
-    "bin.js",
     "src"
   ],
   "author": "Shigma <shigma10826@gmail.com>",
   "license": "MIT",
-  "peerDependencies": {
-    "@freddie/cordis-plugin-include": "*",
-    "@freddie/cordis-plugin-loader": "*"
-  },
-  "peerDependenciesMeta": {
-    "@freddie/cordis-plugin-include": {
-      "optional": true
-    },
-    "@freddie/cordis-plugin-loader": {
-      "optional": true
-    }
-  },
   "dependencies": {
     "@freddie/cosmokit": "*",
     "@freddie/freddie-runtime": "*",
