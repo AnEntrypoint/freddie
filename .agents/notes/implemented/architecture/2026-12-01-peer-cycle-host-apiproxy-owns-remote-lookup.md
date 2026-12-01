@@ -1,0 +1,6 @@
+# Peer cycle: host-apiproxy owns the remote agent lookup
+
+- The cycle api-remotes -> api-gateway -> client-connection -> host-apiproxy -> api-remotes went through one dependency: host-apiproxy depended on api-remotes for its agent lookup and the forwarded-event allowlist. Both modules are host-side (they use ctx.agents, sessionPersistence and the typert inject), so they moved to packages/host/apiproxy/src (remote-agent-lookup.js, remote-events.js). host-apiproxy depends on typert-protocol instead of api-remotes.
+- The release verifier now reports one unordered freddie peer (was five). The four cleared edges are removed from peer-pairs.json.
+- The last edge, client-runtime -> api-remotes, closes the cycle api-remotes -> terminal-controller -> client-runtime. api-remotes peers terminal-controller only so that its client index can mount the terminal-controller remote. The cut is to mount that remote from terminal-controller itself, which removes the terminal-controller peer from api-remotes. It is recorded in peer-pairs.json until then. Marking the peer optional does not clear it: the verifier counts optional peers.
+- The remotes README claimed the client key face imports the allowlist. No client code does, so that claim was already stale; the README now names the host-apiproxy owner.

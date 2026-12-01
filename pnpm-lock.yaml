@@ -4667,9 +4667,6 @@ importers:
       '@freddie/freddie-agent':
         specifier: '*'
         version: link:../../core/agent
-      '@freddie/freddie-api-remotes':
-        specifier: '*'
-        version: link:../../api/remotes
       '@freddie/freddie-attachment':
         specifier: '*'
         version: link:../../attachment/attachment
@@ -4736,6 +4733,9 @@ importers:
       '@freddie/freddie-tools':
         specifier: '*'
         version: link:../../core/tools
+      '@freddie/freddie-typert-protocol':
+        specifier: '*'
+        version: link:../../typert/protocol
       '@freddie/freddie-user-approval':
         specifier: '*'
         version: link:../../interaction/user-approval
@@ -4764,9 +4764,6 @@ importers:
       '@freddie/freddie-storage':
         specifier: '*'
         version: link:../../storage/storage
-      '@freddie/freddie-typert-protocol':
-        specifier: '*'
-        version: link:../../typert/protocol
       '@freddie/freddie-typert-registry':
         specifier: '*'
         version: link:../../typert/registry

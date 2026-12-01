@@ -26,7 +26,7 @@ const GENERIC_SKIPS = [
   { file: 'apps/cli/config/agent-presets/cordis/agent.cordis.yml', upstream: ['cordis'] },
   { file: 'docs/event-producer-consumer.md', upstream: ['cordis'] },
   { file: 'docs/subsystems/extensions.md', upstream: ['cordis'] },
-  { file: 'packages/api/remotes/src/remote-events.js', upstream: ['cordis'] },
+  { file: 'packages/host/apiproxy/src/remote-events.js', upstream: ['cordis'] },
   { file: 'packages/extensions/cordis-client-runner/src/client/index.js', upstream: ['cordis'] },
   { file: 'packages/extensions/cordis-client-runner/src/client/runtime.js', upstream: ['cordis'] },
   { file: 'packages/extensions/cordis-host-runner/src/index.js', upstream: ['cordis'] },

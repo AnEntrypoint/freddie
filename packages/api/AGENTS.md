@@ -19,4 +19,4 @@
 - plugin-manager-controller: an entry is switchable only when nothing the request path or browser shell needs goes down with it; verdicts are re-derived per call from the live Loader/Fiber graph, and anything not provably leaf-like is refused. Its hand-listed protected modules have no injection edge (reached by route, manifest, or `ctx.get`).
 - settings-controller: answers are rebuilt from `describe({ redactSecrets: true })` after a write so a redacted view can never be written back over secrets; credential verbs never return a value.
 - workspace-files: every read resolves through `ctx.fs` and proves containment in a workspace root; with no session cwd and no sandbox fallback root the request is refused.
-- remotes `remote-events.js`: the single forwarded-event allowlist shared by both compiler faces; `./types.d.ts` derives its type projection from it.
+- host-apiproxy `remote-events.js` (moved from remotes): the single forwarded-event allowlist; `./types.d.ts` derives its type projection from it.

@@ -2,29 +2,9 @@
   "vendor": [],
   "freddie": [
     {
-      "consumer": "@freddie/freddie-api-remotes",
-      "peer": "@freddie/freddie-api-gateway",
-      "reason": "Service expectation: api-remotes injects the 'remote' service, which api-gateway registers (its client class calls super(ctx, 'remote')). The peer is needed; the cycle runs through host-apiproxy and terminal-controller."
-    },
-    {
-      "consumer": "@freddie/freddie-job-controller",
-      "peer": "@freddie/freddie-api-gateway",
-      "reason": "Service expectation: job-controller injects the 'remote' service that api-gateway registers. The peer is needed; it sits in the same cycle as api-remotes."
-    },
-    {
       "consumer": "@freddie/freddie-client-runtime",
       "peer": "@freddie/freddie-api-remotes",
-      "reason": "Peer cycle through terminal-controller, which peers client-runtime. The consumer injects the remote service that api-remotes provides."
-    },
-    {
-      "consumer": "@freddie/freddie-client-runtime",
-      "peer": "@freddie/freddie-client-connection",
-      "reason": "Peer cycle through host-apiproxy and api-remotes. client-connection provides the connection service client-runtime injects."
-    },
-    {
-      "consumer": "@freddie/freddie-client-runtime",
-      "peer": "@freddie/freddie-host-apiproxy",
-      "reason": "Peer cycle through api-remotes and terminal-controller. client-runtime imports host-apiproxy in five source files, so the peer is a runtime import in a mixed cycle."
+      "reason": "Peer cycle: api-remotes peers terminal-controller (its client index mounts the terminal-controller remote contribution), and terminal-controller peers client-runtime. The consumer injects the remote service api-remotes provides. The cut is to mount the terminal-controller remote from terminal-controller itself, which removes the terminal-controller peer from api-remotes."
     }
   ]
 }

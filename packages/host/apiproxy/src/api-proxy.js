@@ -45,12 +45,12 @@ import { DirectoryPickerError } from '@freddie/freddie-host-directory-picker'
 import {
   ApiRemoteSessionNotFound as SessionNotFound,
   ApiRemoteSubagentSessionOwnership as SubagentSessionOwnership,
-  API_REMOTE_FORWARDED_EVENTS,
   apiRemoteSubagentOwnershipError,
   createApiRemoteAgentResolver,
   hasApiRemoteSubagentOwner,
   inspectApiRemoteSession,
-} from '@freddie/freddie-api-remotes'
+} from './remote-agent-lookup.js'
+import { API_REMOTE_FORWARDED_EVENTS } from './remote-events.js'
 import { canOpenNativePath, openNativePath, openNativeTextFile } from './native-path-opener.js'
 import { Buffer } from '@freddie/freddie-runtime/buffer'
 

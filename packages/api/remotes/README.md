@@ -10,13 +10,13 @@ This package contains no transport or Host service discovery logic. Its Client f
 
 ## Forwarded Host events
 
-`src/remote-events.js` holds `API_REMOTE_FORWARDED_EVENTS`, the allowlist of Host cordis events this application forwards to consumers verbatim — no projection, no redaction, no renaming — and therefore the legal key set of `ctx.remote.$on`. Forwarding one more event is an entry in that array and nothing else: the consumer key face and the Host forwarding loop both derive from it.
+`packages/host/apiproxy/src/remote-events.js` holds `API_REMOTE_FORWARDED_EVENTS`, the allowlist of Host cordis events the Host forwarding loop (`packages/host/apiproxy/src/api-proxy.js`) forwards to consumers verbatim — no projection, no redaction, no renaming. The allowlist moved there with the agent lookup, so host-apiproxy no longer depends on this package. Forwarding one more event is an entry in that array and nothing else.
 
 The listener signature is not restated here. Each allowlisted event's cordis `Events` shape is documented in its owner package's client-safe `./types` export (`freddie-agent-presets`, `freddie-commands`, `freddie-credentials`, `freddie-llm`, `freddie-settings`), and both faces of this package pull those declarations in, so "forwarded verbatim" holds by construction rather than by proof. There is no separate runtime check that rejects a scoped or non-declared event name — reviewing `API_REMOTE_FORWARDED_EVENTS` entries against each owner package's event vocabulary is the only guard.
 
 ## Build boundary
 
-`src/remote-events.js` holds `API_REMOTE_FORWARDED_EVENTS`, the single allowlist both the Host forwarding loop and the Client `ctx.remote.$on` key face read; there is no second, generated copy to keep in sync because both sides `import` the one file at runtime.
+There is one allowlist, in host-apiproxy; no generated copy exists to keep in sync.
 
 ## Model Experience
 
