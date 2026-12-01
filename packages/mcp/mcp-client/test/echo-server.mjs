@@ -1,8 +1,37 @@
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
-import { z } from 'zod'
+import { createInterface } from 'node:readline'
 
-const server = new McpServer({ name: 'echo-server', version: '1.0.0' })
-server.tool('echo', 'Echo the text back', { text: z.string().describe('what to echo') }, async ({ text }) => ({ content: [{ type: 'text', text: `echo:${text}` }] }))
-server.tool('fail', 'Always fails', {}, async () => ({ isError: true, content: [{ type: 'text', text: 'boom from the server' }] }))
-await server.connect(new StdioServerTransport())
+const DRAFT07 = 'http://json-schema.org/draft-07/schema#'
+
+const TOOLS = [
+  {
+    name: 'echo',
+    description: 'Echo the text back',
+    inputSchema: { type: 'object', properties: { text: { type: 'string', description: 'what to echo' } }, required: ['text'], $schema: DRAFT07 },
+  },
+  { name: 'fail', description: 'Always fails', inputSchema: { type: 'object', properties: {}, $schema: DRAFT07 } },
+]
+
+const send = message => process.stdout.write(`${JSON.stringify(message)}\n`)
+
+const handlers = {
+  initialize: request => ({ protocolVersion: request.params.protocolVersion, capabilities: { tools: {} }, serverInfo: { name: 'echo-server', version: '1.0.0' } }),
+  ping: () => ({}),
+  'tools/list': () => ({ tools: TOOLS }),
+  'tools/call': ({ params }) => {
+    if (params.name === 'echo') return { content: [{ type: 'text', text: `echo:${params.arguments.text}` }] }
+    if (params.name === 'fail') return { isError: true, content: [{ type: 'text', text: 'boom from the server' }] }
+    return { isError: true, content: [{ type: 'text', text: `unknown tool ${params.name}` }] }
+  },
+}
+
+createInterface({ input: process.stdin }).on('line', line => {
+  if (line.trim() === '') return
+  const message = JSON.parse(line)
+  if (message.id === undefined) return
+  const handler = handlers[message.method]
+  if (handler === undefined) {
+    send({ jsonrpc: '2.0', id: message.id, error: { code: -32601, message: `method not found: ${message.method}` } })
+    return
+  }
+  send({ jsonrpc: '2.0', id: message.id, result: handler(message) })
+})

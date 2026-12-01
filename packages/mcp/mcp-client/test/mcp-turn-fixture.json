@@ -49,7 +49,7 @@
   "turn/start",
   "agent/inbox/spliced",
   "step/start",
-  "user/message x4",
+  "user/message x3",
   "request/header",
   "request/context",
   "assistant/chunk x7",
