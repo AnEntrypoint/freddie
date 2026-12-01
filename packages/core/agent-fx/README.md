@@ -22,7 +22,7 @@ Agent engine over `fx:host/agent`. Loading this plugin registers `ctx.agentEngin
 - Every `tool_start` of a model message arrives before the first `execute`, and `executionId` is the `tool_start` id. A tool result may be `{ content, isError }` with a parts array; fx joins the parts with a blank line. Freddie's message format is accepted as `context`.
 - The model call **streams**: one `POST /chat/completions` per model message with `stream: true` and `stream_options.include_usage: true`; text, reasoning and tool-call deltas arrive as they are produced, and usage arrives on a `usage` event before the step ends.
 
-Where it differs from the provider path freddie uses today (`packages/llm/llm-deepseek`), the request body carries only `model`, `messages` and `tools`: `stream` and `stream_options` as above, no `max_tokens` unless `options.maxTokens` is set (freddie sends 256000 by default), no `thinking` or `reasoning_effort`, no `temperature` or `stop`, and reasoning blocks of earlier messages are not replayed. Events carry no usage and no per-call `request/header`. A provider cut onto this path therefore changes behaviour and does not pass `packages/llm/llm-deepseek/test/provider-parity.js` as it stands.
+The request body carries `model`, `messages`, `tools`, `stream` and `stream_options` as above, plus `max_tokens`, `reasoning_effort` and `thinking` from the request's config (the header the loop logs). It carries no `temperature` or `stop`, and reasoning blocks of earlier messages are not replayed. Events carry no usage and no per-call `request/header`: fx keeps the turn-start config for each of its model calls, so the header logged at the turn start is the one every call sends.
 
 ## Config
 

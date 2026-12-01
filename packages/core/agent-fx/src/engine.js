@@ -50,6 +50,8 @@ export class FxEngine {
       tools,
       nativeTools: false,
       model: request.model,
+      maxTokens: request.maxTokens,
+      reasoningEffort: request.reasoningEffort,
       hooks: { beforeStep: async ({ step: fxStep }) => { if (fxStep === 0) return undefined; session.append('step/end', { turn, step: step + fxStep - 1 }); const replace = await compact(); return replace === undefined ? undefined : { replace } } },
       ...this.providerFor === undefined ? {} : { customProvider: this.providerFor(request.provider) },
     })

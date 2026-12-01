@@ -56,6 +56,7 @@ else {
   if (turn.authorization !== 'Bearer fake') problems.push('the api key was not sent as a bearer token: ' + JSON.stringify(turn.authorization))
   if (turn.body.stream !== true || turn.body.stream_options?.include_usage !== true) problems.push('the request is not a usage-reporting stream')
   if (turn.body.messages[0]?.role !== 'system') problems.push('the first message is not the system prompt')
+  if (turn.body.reasoning_effort !== 'high' || turn.body.max_tokens !== 256000) problems.push('the request does not carry the header config (reasoning effort, max tokens)')
 }
 if (problems.length > 0) {
   console.log('FX_AGENT_HEADLESS_TURN_FAILED ' + JSON.stringify(problems))
