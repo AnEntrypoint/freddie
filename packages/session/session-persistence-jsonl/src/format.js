@@ -130,7 +130,7 @@ function parseHeaderRecord(record) {
   }
   let parsed
   try {
-    parsed = JSON.parse(record.subarray(0, -1).toString('utf8'))
+    parsed = JSON.parse(Buffer.from(record.subarray(0, -1)).toString('utf8'))
   } catch {
     throw new Error('corrupt session log: header line is not valid JSON')
   }
@@ -203,7 +203,7 @@ export class SessionLogScanner {
     this.eventLine += 1
     let decoded
     try {
-      decoded = decodeStorageRecord(JSON.parse(line.toString('utf8')))
+      decoded = decodeStorageRecord(JSON.parse(Buffer.from(line).toString('utf8')))
     } catch {
       this.issue ??= new Error(`corrupt session log: unparsable committed event at line ${this.eventLine}`)
       return
