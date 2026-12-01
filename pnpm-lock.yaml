@@ -972,6 +972,9 @@ importers:
       '@freddie/freddie-agent-default-model':
         specifier: '*'
         version: link:../../core/agent-default-model
+      '@freddie/freddie-agent-fx':
+        specifier: '*'
+        version: link:../../core/agent-fx
       '@freddie/freddie-agent-instructions':
         specifier: '*'
         version: link:../../context/agent-instructions
