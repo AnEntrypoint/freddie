@@ -370,6 +370,7 @@ export class ReactLoopAgent {
           signal,
           session: this.session,
           runToolCall: (block, callSignal) => this.loopCtx.agents.withInitiator(this, () => this.runEngineToolCall(turn, step, block, callSignal)),
+          compact: () => this.compactedConversation(turn, step, signal),
         })
       } catch (error) {
         const committedHere = this.session.events.slice(committed).some(event => ENGINE_COMMIT_TYPES.has(event.type) && event.data.turn === turn && event.data.step === step)
@@ -389,6 +390,13 @@ export class ReactLoopAgent {
         if (action?.kind !== 'retry') throw error
       }
     }
+  }
+
+  async compactedConversation(turn, step, signal) {
+    const before = this.session.deriveMessages()
+    await this.dispatch.waterfall('agent/pre-step', { messages: [], turn, step, signal }, () => Promise.resolve({ kind: 'enter', messages: [] }))
+    const after = this.session.deriveMessages()
+    return after.length === before.length ? undefined : after
   }
 
   async runEngineToolCall(turn, step, block, signal) {

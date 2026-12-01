@@ -1,5 +1,5 @@
 import z from '@freddie/schemastery'
-import { readdirSync, readSync } from '@freddie/freddie-runtime/fs'
+import { readdirSync } from '@freddie/freddie-runtime/fs'
 import { appendFile, open, mkdir, readFile, readdir, realpath, link, rm, stat, truncate } from '@freddie/freddie-runtime/fs-promises'
 import { dirname, join, resolve } from '@freddie/freddie-runtime/path'
 import { performance } from '@freddie/freddie-runtime/perf-hooks'
@@ -523,11 +523,9 @@ export class JsonlSessionPersistence extends SessionPersistence {
       signal?.throwIfAborted()
       const chunks = []
       const buf = Buffer.alloc(8192)
-      let position = 0
       for (;;) {
         signal?.throwIfAborted()
-        const bytesRead = readSync(handle.fd, buf, 0, buf.length, position)
-        position += bytesRead
+        const { bytesRead } = await handle.read(buf, 0, buf.length, null)
         signal?.throwIfAborted()
         if (bytesRead === 0) return undefined
         const slice = buf.subarray(0, bytesRead)

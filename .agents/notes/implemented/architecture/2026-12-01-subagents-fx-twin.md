@@ -5,5 +5,4 @@
   - The environment-supplied user message is absent under the hermetic child env (user/message x3, as in the other witnesses).
   - fx's recorder merges the SSE deltas of one message, so assistant/chunk runs are shorter. The twin compares assistant/chunk runs without their counts.
   - fx joins the parts of a tool result with blank lines, where the native loop concatenated them. The twin compares the report with newlines removed.
-  - The child's report is spliced after the step/start of the engine's internal step, where the native loop splices it before the step. The report still reaches the parent's final request. The fixture records the fx order.
-- Gaps left open: the ACP witness and the MCP witness. Under fx freddie the host process module has no stdin, so the ACP startup fails (process.stdin is undefined, but fx js exposes one). The MCP echo server needs Node and the MCP SDK, so it needs a dependency-free fx twin on the same stdio path.
+  - The child's report is spliced before the step/start of the next step, as in the native loop (it was after it before fx's beforeStep was awaited; the fixture records the current order).
