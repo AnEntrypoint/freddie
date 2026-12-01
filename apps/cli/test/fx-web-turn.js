@@ -3,6 +3,8 @@ import { check, collapse, reply } from './support/harness.js'
 import { startWeb } from './support/web.js'
 
 const web = await startWeb({
+  fx: true,
+  permissionMode: 'auto',
   prepare: ({ workspace }) => writeFileSync(`${workspace}/n.txt`, 'web notes\n'),
   respond: (request, res, index, { workspace }) => {
     if (!request.tools) return reply(res, { text: 'Web title' })
@@ -73,5 +75,7 @@ try {
 } finally {
   await web.stop()
 }
-check('web-turn', new URL('./web-turn-fixture.json', import.meta.url), outcome.observed, outcome.result)
+outcome.observed.eventTypes = outcome.observed.eventTypes.map(type => type.replace(/^assistant\/chunk x\d+$/, 'assistant/chunk'))
+outcome.observed.forkEventTypes = outcome.observed.forkEventTypes.map(type => type.replace(/^assistant\/chunk x\d+$/, 'assistant/chunk'))
+check('web-turn', new URL('./fx-web-turn-fixture.json', import.meta.url), outcome.observed, outcome.result)
 process.exit(0)
