@@ -127,9 +127,19 @@ class ClientTerminals extends Service {
 
 export const name = 'webTerminals'
 
-export const inject = ['remote', 'remote.terminal']
+import TYPERT_REMOTE from '../typert.remote-client.js'
 
-export function apply(ctx) {
+export const inject = ['remote']
+
+export async function apply(ctx) {
+  let unmount
+  try {
+    unmount = await ctx.remote.$mount(TYPERT_REMOTE)
+  } catch (error) {
+    console.error('terminal-controller client: the terminal remote contribution failed to mount', error)
+    return
+  }
+  ctx.effect(() => unmount, 'terminal-controller.client.remote')
   new ClientTerminals(ctx, ctx.remote.terminal)
 }
 

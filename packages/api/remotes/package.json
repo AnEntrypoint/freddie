@@ -74,7 +74,6 @@
     "@freddie/freddie-session-artifacts": "*",
     "@freddie/freddie-session-controller": "*",
     "@freddie/freddie-settings": "*",
-    "@freddie/freddie-terminal-controller": "*",
     "@freddie/freddie-api-workspace-files": "*",
     "@freddie/freddie-typert-registry": "*",
     "@freddie/cordis": "*"
@@ -100,7 +99,6 @@
     "@freddie/freddie-session-artifacts": "*",
     "@freddie/freddie-session-controller": "*",
     "@freddie/freddie-settings": "*",
-    "@freddie/freddie-terminal-controller": "*",
     "@freddie/freddie-api-workspace-files": "*",
     "@freddie/freddie-typert-registry": "*",
     "@freddie/cordis": "*"

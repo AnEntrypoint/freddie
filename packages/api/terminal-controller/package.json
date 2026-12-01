@@ -48,7 +48,8 @@
     "@freddie/freddie-sandbox": "*",
     "@freddie/freddie-subprocess": "*",
     "@freddie/freddie-terminal": "*",
-    "@freddie/freddie-typert-protocol": "*"
+    "@freddie/freddie-typert-protocol": "*",
+    "@freddie/freddie-api-remotes": "*"
   },
   "devDependencies": {
     "@freddie/cordis": "*",
@@ -56,6 +57,7 @@
     "@freddie/freddie-sandbox": "*",
     "@freddie/freddie-subprocess": "*",
     "@freddie/freddie-terminal": "*",
-    "@freddie/freddie-typert-protocol": "*"
+    "@freddie/freddie-typert-protocol": "*",
+    "@freddie/freddie-api-remotes": "*"
   }
 }

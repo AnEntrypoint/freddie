@@ -26,8 +26,7 @@
     "client": {
       "inject": [
         "@freddie/freddie-client-connection",
-        "@freddie/freddie-typert-registry",
-        "@freddie/freddie-api-remotes"
+        "@freddie/freddie-typert-registry"
       ],
       "platform": "web",
       "immediately": true,
@@ -41,7 +40,6 @@
   "license": "MIT",
   "peerDependencies": {
     "@freddie/cordis": "*",
-    "@freddie/freddie-api-remotes": "*",
     "@freddie/freddie-typert-protocol": "*",
     "@freddie/freddie-typert-registry": "*",
     "@freddie/freddie-agent": "*",
@@ -58,7 +56,6 @@
   },
   "devDependencies": {
     "@freddie/cordis": "*",
-    "@freddie/freddie-api-remotes": "*",
     "@freddie/freddie-timeout": "*",
     "@freddie/freddie-typert-protocol": "*",
     "@freddie/freddie-typert-registry": "*",

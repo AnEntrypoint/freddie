@@ -1,0 +1,7 @@
+# Terminal remote mounts from terminal-controller; client-runtime no longer declares api-remotes
+
+- The terminal-controller client entry mounts its own remote (TYPERT_REMOTE, from typert.remote-client.js) with ctx.remote.$mount and then builds ClientTerminals on ctx.remote.terminal. It injects only 'remote'. A failed mount logs an error and skips the terminal service, as the api-remotes loop did, so the shell stays usable.
+- api-remotes no longer mounts the terminal remote and no longer peers on terminal-controller, which removes the cycle api-remotes -> terminal-controller -> client-runtime -> api-remotes.
+- client-runtime drops its peer on api-remotes and its freddie.client.inject entry for it. It still injects 'remote' in code. The web bundle (packages/bundle/web-app) lists api-remotes, so the remote service is provided by the bundle, not by client-runtime's declaration.
+- Verifier: freddie 0 unordered peers (was 1), vendor 0. peer-pairs.json has no freddie entries left.
+- Browser check (gm playwriter, the project browser): the web UI at http://127.0.0.1:3917 loads with title "freddie", renders the sidebar, workspace list, session view and settings, and logs no console errors or page errors. The evidence is in the browser-check file. A successful mount logs nothing, so this shows no failure, not that the terminal remote mounted; a terminal-specific check would need a terminal call through the UI.

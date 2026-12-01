@@ -1,10 +1,4 @@
 {
   "vendor": [],
-  "freddie": [
-    {
-      "consumer": "@freddie/freddie-client-runtime",
-      "peer": "@freddie/freddie-api-remotes",
-      "reason": "Peer cycle: api-remotes peers terminal-controller (its client index mounts the terminal-controller remote contribution), and terminal-controller peers client-runtime. The consumer injects the remote service api-remotes provides. The cut is to mount the terminal-controller remote from terminal-controller itself, which removes the terminal-controller peer from api-remotes."
-    }
-  ]
+  "freddie": []
 }

@@ -651,9 +651,6 @@ importers:
       '@freddie/freddie-settings':
         specifier: '*'
         version: link:../../settings/settings
-      '@freddie/freddie-terminal-controller':
-        specifier: '*'
-        version: link:../terminal-controller
       '@freddie/freddie-typert-registry':
         specifier: '*'
         version: link:../../typert/registry
@@ -729,6 +726,9 @@ importers:
       '@freddie/cordis':
         specifier: '*'
         version: link:../../../framework/cordis
+      '@freddie/freddie-api-remotes':
+        specifier: '*'
+        version: link:../remotes
       '@freddie/freddie-client-runtime':
         specifier: '*'
         version: link:../../client/runtime
@@ -1769,9 +1769,6 @@ importers:
       '@freddie/freddie-agent':
         specifier: '*'
         version: link:../../core/agent
-      '@freddie/freddie-api-remotes':
-        specifier: '*'
-        version: link:../../api/remotes
       '@freddie/freddie-attachment':
         specifier: '*'
         version: link:../../attachment/attachment

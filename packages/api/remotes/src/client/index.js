@@ -25,7 +25,6 @@ export async function apply(ctx) {
   }
   for (const spec of [
     '@freddie/freddie-job-controller/remote',
-    '@freddie/freddie-terminal-controller/remote',
     '@freddie/freddie-api-workspace-files/remote',
   ]) {
     try {
