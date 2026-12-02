@@ -186,7 +186,7 @@ flowchart TD
   end
   subgraph group_guard["packages/guard"]
     pkg_repeat_tool_reminder["repeat-tool-reminder"]
-    pkg_tool_call_timeout_policy["tool-call-timeout-policy"]
+    pkg_tool_call_timeout_policy["timeout-guard"]
   end
   subgraph group_host["packages/host"]
     pkg_host_apiproxy["host-apiproxy"]

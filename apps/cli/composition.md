@@ -117,7 +117,7 @@ flowchart LR
   cfg --> plugin_freddie_base_workflow_worker_thread
   plugin_freddie_base_tool_workflow["tool-workflow<br/>@freddie/freddie-tool-workflow"]
   cfg --> plugin_freddie_base_tool_workflow
-  plugin_freddie_base_timeout_policy["timeout-policy<br/>@freddie/freddie-tool-call-timeout-policy"]
+  plugin_freddie_base_timeout_policy["timeout-policy<br/>@freddie/freddie-timeout-guard"]
   cfg --> plugin_freddie_base_timeout_policy
   plugin_freddie_base_spill_local["spill-local<br/>@freddie/freddie-spill-local"]
   cfg --> plugin_freddie_base_spill_local
@@ -211,7 +211,7 @@ flowchart LR
 | `tool-subagent-report` | `@freddie/freddie-tool-subagent-report` |
 | `workflow-worker-thread` | `@freddie/freddie-workflow-worker-thread` |
 | `tool-workflow` | `@freddie/freddie-tool-workflow` |
-| `timeout-policy` | `@freddie/freddie-tool-call-timeout-policy` |
+| `timeout-policy` | `@freddie/freddie-timeout-guard` |
 | `spill-local` | `@freddie/freddie-spill-local` |
 | `spill-policy` | `@freddie/freddie-spill-policy` |
 | `session-checkpoint-policy` | `@freddie/freddie-session-checkpoint-policy` |

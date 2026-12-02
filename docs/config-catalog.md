@@ -1981,7 +1981,7 @@ export interface Config {
   stderrMaxBytes?: number
   /**
    * Cooperative tool-call timeout budget (ms) on both tools, enforced by
-   * `@freddie/freddie-tool-call-timeout-policy` through `exec.signal`.
+   * `@freddie/freddie-timeout-guard` through `exec.signal`.
    */
   timeoutMs?: number
 }
@@ -2524,7 +2524,7 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 - `@freddie/freddie-subprocess-local` ([`packages/subprocess/subprocess-local/src/index.js`](../packages/subprocess/subprocess-local/src/index.js))
 - `@freddie/freddie-terminal` ([`packages/terminal/terminal/src/index.js`](../packages/terminal/terminal/src/index.js))
 - `@freddie/freddie-tool-ask-user` — requires `tools` · `userQuestions` ([`packages/interaction/tool-ask-user/src/index.js`](../packages/interaction/tool-ask-user/src/index.js))
-- `@freddie/freddie-tool-call-timeout-policy` — requires `tools` ([`packages/guard/timeout-policy/src/index.js`](../packages/guard/timeout-policy/src/index.js))
+- `@freddie/freddie-timeout-guard` — requires `tools` ([`packages/guard/timeout-guard/src/index.js`](../packages/guard/timeout-guard/src/index.js))
 - `@freddie/freddie-tool-cordis` — requires `tools` · `systemPrompt` · `dynamicCordisRunner` · `cordisInspect` ([`packages/extensions/tool-cordis/src/index.js`](../packages/extensions/tool-cordis/src/index.js))
 - `@freddie/freddie-tool-subagent-control` — requires `tools` · `subagents` ([`packages/subagent/tool-subagent-control/src/index.js`](../packages/subagent/tool-subagent-control/src/index.js))
 - `@freddie/freddie-user-questions` ([`packages/interaction/user-questions/src/index.js`](../packages/interaction/user-questions/src/index.js))

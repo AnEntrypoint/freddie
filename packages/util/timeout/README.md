@@ -54,7 +54,7 @@ Local file `read`/`write`/`edit` take no `timeoutMs`: file IO runs untimed becau
 
 ## Model Experience
 
-Indirectly, through consumers such as `freddie-tool-call-timeout-policy`, which may replace a provider result with a retained timeout error or suppress a late result.
+Indirectly, through consumers such as `freddie-timeout-guard`, which may replace a provider result with a retained timeout error or suppress a late result.
 
 #### KV Cache effect
 

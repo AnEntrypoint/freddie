@@ -1164,6 +1164,9 @@ importers:
       '@freddie/freddie-time-context':
         specifier: '*'
         version: link:../../context/time-context
+      '@freddie/freddie-timeout-guard':
+        specifier: '*'
+        version: link:../../guard/timeout-guard
       '@freddie/freddie-tmux-context':
         specifier: '*'
         version: link:../../context/tmux-context
@@ -1173,9 +1176,6 @@ importers:
       '@freddie/freddie-tool-bash':
         specifier: '*'
         version: link:../../shell/tool-bash
-      '@freddie/freddie-tool-call-timeout-policy':
-        specifier: '*'
-        version: link:../../guard/timeout-policy
       '@freddie/freddie-tool-fs':
         specifier: '*'
         version: link:../../fs/tool-fs
@@ -4644,7 +4644,7 @@ importers:
         specifier: '*'
         version: link:../../core/tools
 
-  packages/guard/timeout-policy:
+  packages/guard/timeout-guard:
     devDependencies:
       '@freddie/cordis':
         specifier: '*'
@@ -5795,9 +5795,9 @@ importers:
       '@freddie/freddie-timeout':
         specifier: '*'
         version: link:../../util/timeout
-      '@freddie/freddie-tool-call-timeout-policy':
+      '@freddie/freddie-timeout-guard':
         specifier: '*'
-        version: link:../../guard/timeout-policy
+        version: link:../../guard/timeout-guard
       '@freddie/freddie-tools':
         specifier: '*'
         version: link:../../core/tools
@@ -7171,9 +7171,9 @@ importers:
       '@freddie/freddie-system-prompt':
         specifier: '*'
         version: link:../../core/system-prompt
-      '@freddie/freddie-tool-call-timeout-policy':
+      '@freddie/freddie-timeout-guard':
         specifier: '*'
-        version: link:../../guard/timeout-policy
+        version: link:../../guard/timeout-guard
       '@freddie/freddie-tools':
         specifier: '*'
         version: link:../../core/tools

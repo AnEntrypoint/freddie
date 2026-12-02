@@ -51,7 +51,7 @@
     "@freddie/freddie-session-title": "*",
     "@freddie/freddie-system-prompt": "*",
     "@freddie/freddie-timeout": "*",
-    "@freddie/freddie-tool-call-timeout-policy": "*",
+    "@freddie/freddie-timeout-guard": "*",
     "@freddie/freddie-tools": "*",
     "@freddie/cordis": "*"
   }

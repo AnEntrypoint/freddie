@@ -41,7 +41,7 @@
   },
   {
     "name": "@freddie/freddie-timeout-guard",
-    "reason": "Open decision: packages/guard/timeout-policy/AGENTS.md proposes this name; the package is freddie-tool-call-timeout-policy until the owner decides."
+    "reason": "Open decision: packages/guard/timeout-guard/AGENTS.md proposes this name; the package is freddie-timeout-guard until the owner decides."
   },
   {
     "name": "@freddie/node-addon-landlock-run-",

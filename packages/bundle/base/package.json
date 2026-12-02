@@ -82,7 +82,7 @@
     "@freddie/freddie-terminal-bash": "*",
     "@freddie/freddie-system-prompt": "*",
     "@freddie/freddie-jobs-local": "*",
-    "@freddie/freddie-tool-call-timeout-policy": "*",
+    "@freddie/freddie-timeout-guard": "*",
     "@freddie/freddie-token-meter": "*",
     "@freddie/freddie-tool-bash": "*",
     "@freddie/freddie-tool-fs": "*",

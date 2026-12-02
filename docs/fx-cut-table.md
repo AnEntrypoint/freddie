@@ -34,7 +34,7 @@ Written 2026-11-21 against fx's [host-interface.md](/workspace/fx/fx/docs/host-i
 | cut | files | 5 | 2853 | fx/src/tools/filesystem | fx has native file tools | fs, fs-local, tool-fs, tool-fs-search, tool-str-replace-editor |
 | cut | host-transport | 1 | 588 | fx/src/acp | fx has a native ACP server | acp |
 | cut | interaction-permissions | 6 | 1936 | fx/src/core/permissions | fx has a native permission gate and approval flow | auto-review, commands, permission-presets, tool-ask-user, user-approval, user-questions |
-| cut | loop-composition | 10 | 6718 | fx/src/core/agent | fx has the native agent loop, session and tool dispatch | agent, agent-default-model, agent-loop, agent-tool-presentation, repeat-tool-reminder, scope, session, system-prompt, tool-call-timeout-policy, tools |
+| cut | loop-composition | 10 | 6718 | fx/src/core/agent | fx has the native agent loop, session and tool dispatch | agent, agent-default-model, agent-loop, agent-tool-presentation, repeat-tool-reminder, scope, session, system-prompt, timeout-guard, tools |
 | cut | mcp | 1 | 695 | fx/src/mcp | fx has a native MCP client | mcp-client |
 | cut | model | 5 | 5891 | fx/src/builtins/providers.zig | fx has native providers, including an anthropic-messages codec | llm, llm-deepseek, llm-pi-ai, llm-retry, token-meter |
 | cut | shell-jobs | 12 | 4099 | fx/src/core/shell_command | fx has native shell, jobs and terminal | bash-local, jobs, jobs-local, shell, shell-env, subprocess, subprocess-local, terminal, terminal-bash, tool-bash, tool-bash-persistent, tool-jobs |

@@ -1,4 +1,4 @@
-# @freddie/freddie-tool-call-timeout-policy
+# @freddie/freddie-timeout-guard
 
 ## Rationale
 

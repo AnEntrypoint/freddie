@@ -301,7 +301,7 @@
 - id: tool-workflow
   name: '@freddie/freddie-tool-workflow'
 - id: timeout-policy
-  name: '@freddie/freddie-tool-call-timeout-policy'
+  name: '@freddie/freddie-timeout-guard'
 - id: spill-local
   name: '@freddie/freddie-spill-local'
 - id: spill-policy
