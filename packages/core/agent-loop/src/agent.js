@@ -360,11 +360,12 @@ export class ReactLoopAgent {
   async stepWithEngine(engine, assembly, system) {
     const { turn, step, abort: { signal } } = this.phase
     while (true) {
-      const { request, preparedCall } = await this.buildRequest(turn, step, assembly.tools, system, this.session.deriveMessages(), signal)
+      const { request, header, preparedCall } = await this.buildRequest(turn, step, assembly.tools, system, this.session.deriveMessages(), signal)
       const committed = this.session.events.length
       try {
         return await engine.step({
           request,
+          header,
           turn,
           step,
           signal,
@@ -492,6 +493,6 @@ export class ReactLoopAgent {
       sessionId: this.session.id,
       signal,
     }))
-    return { request, ...preparedCall === undefined ? {} : { preparedCall } }
+    return { request, header, ...preparedCall === undefined ? {} : { preparedCall } }
   }
 }

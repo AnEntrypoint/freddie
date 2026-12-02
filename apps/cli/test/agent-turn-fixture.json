@@ -1,41 +1,42 @@
 {
-  "stdout": "READ-DONE\n",
-  "eventTypes": [
-    "session",
-    "permission/preset",
-    "sandbox/mode",
-    "approval/policy",
-    "agent/inbox/spliced",
-    "turn/start",
-    "agent/inbox/spliced",
-    "step/start",
-    "user/message",
-    "request/header",
-    "request/context",
-    "assistant/chunk",
-    "assistant/message",
-    "tool/call",
-    "tool/result",
-    "step/end",
-    "step/start",
-    "assistant/chunk",
-    "assistant/message",
-    "step/end",
-    "turn/end"
-  ],
-  "toolCall": {
-    "name": "read",
-    "turn": 1,
-    "step": 1
-  },
-  "toolResultIsError": false,
-  "followUpToolMessage": true,
-  "followUpOrder": [
-    "system",
-    "user",
-    "user",
-    "user",
-    "assistant",
-    "tool"
-  ]
+ "stdout": "READ-DONE\n",
+ "eventTypes": [
+  "session",
+  "permission/preset",
+  "sandbox/mode",
+  "approval/policy",
+  "agent/inbox/spliced",
+  "turn/start",
+  "agent/inbox/spliced",
+  "step/start",
+  "user/message",
+  "request/header",
+  "request/context",
+  "assistant/chunk",
+  "assistant/message",
+  "tool/call",
+  "tool/result",
+  "step/end",
+  "request/header",
+  "step/start",
+  "assistant/chunk",
+  "assistant/message",
+  "step/end",
+  "turn/end"
+ ],
+ "toolCall": {
+  "name": "read",
+  "turn": 1,
+  "step": 1
+ },
+ "toolResultIsError": false,
+ "followUpToolMessage": true,
+ "followUpOrder": [
+  "system",
+  "user",
+  "user",
+  "user",
+  "assistant",
+  "tool"
+ ]
 }

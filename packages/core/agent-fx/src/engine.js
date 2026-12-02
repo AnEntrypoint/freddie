@@ -27,7 +27,7 @@ export class FxEngine {
     this.providerFor = providerFor
   }
 
-  async step({ request, turn, step, session, signal, runToolCall, compact }) {
+  async step({ request, header, turn, step, session, signal, runToolCall, compact }) {
     const source = { provider: request.provider, model: request.model }
     let recorder = new MessageRecorder(session, turn, step, source)
     const stop = new AbortController()
@@ -52,7 +52,7 @@ export class FxEngine {
       model: request.model,
       maxTokens: request.maxTokens,
       reasoningEffort: request.reasoningEffort,
-      hooks: { beforeStep: async ({ step: fxStep }) => { if (fxStep === 0) return undefined; session.append('step/end', { turn, step: step + fxStep - 1 }); const replace = await compact(); return replace === undefined ? undefined : { replace } } },
+      hooks: { beforeStep: async ({ step: fxStep }) => { if (fxStep === 0) return undefined; session.append('step/end', { turn, step: step + fxStep - 1 }); const replace = await compact(); session.append('request/header', { header, reason: 'step' }); return replace === undefined ? undefined : { replace } } },
       ...this.providerFor === undefined ? {} : { customProvider: this.providerFor(request.provider) },
     })
     const { context, input } = splitPrompt(request.messages)
