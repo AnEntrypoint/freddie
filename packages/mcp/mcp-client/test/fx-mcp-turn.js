@@ -2,9 +2,10 @@ import { fileURLToPath } from 'node:url'
 import { check, collapse, reply, runCli } from '../../../../apps/cli/test/support/harness.js'
 
 const SERVER = fileURLToPath(new URL('./echo-server.mjs', import.meta.url))
-const CLIENT = fileURLToPath(new URL('../src/index.js', import.meta.url))
-const overlay = `- insert:\n    - id: mcp-echo\n      name: '${CLIENT}'\n      config:\n        serverName: echo\n        transport: stdio\n        command: ${process.execPath}\n        args: ['${SERVER}']\n`
+const overlay = `- insert:\n    - id: mcp-echo\n      name: '@freddie/freddie-mcp-client'\n      config:\n        serverName: echo\n        transport: stdio\n        command: ${process.env.FX_BIN}\n        args: ['js', '${SERVER}']\n`
 const result = await runCli({
+  fx: true,
+  permissionMode: 'auto',
   args: () => ['--profile', 'headless', 'use the echo server'],
   overlays: [overlay],
   respond: (request, res) => {
@@ -23,4 +24,4 @@ const observed = {
   eventTypes: collapse(events, event => event.type.startsWith('session/title')).map(({ type, count }) => (count > 1 ? `${type} x${count}` : type)),
 }
 result.cleanup()
-check('mcp-turn', new URL('./mcp-turn-fixture.json', import.meta.url), observed, result)
+check('mcp-turn', new URL('./fx-mcp-turn-fixture.json', import.meta.url), observed, result)

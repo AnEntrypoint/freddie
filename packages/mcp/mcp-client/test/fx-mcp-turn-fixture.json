@@ -1,0 +1,68 @@
+{
+  "stdout": "MCP-DONE\n",
+  "offeredTools": [
+    {
+      "name": "mcp__echo__echo",
+      "description": "Echo the text back",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "what to echo"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    },
+    {
+      "name": "mcp__echo__fail",
+      "description": "Always fails",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "$schema": "http://json-schema.org/draft-07/schema#"
+      }
+    }
+  ],
+  "results": [
+    {
+      "callId": "call_mcp__echo__echo_0",
+      "isError": false,
+      "text": "echo:hello"
+    },
+    {
+      "callId": "call_mcp__echo__fail_1",
+      "isError": true,
+      "text": "Error: boom from the server"
+    }
+  ],
+  "eventTypes": [
+    "session",
+    "permission/preset",
+    "sandbox/mode",
+    "approval/policy",
+    "agent/inbox/spliced",
+    "turn/start",
+    "agent/inbox/spliced",
+    "step/start",
+    "user/message x3",
+    "request/header",
+    "request/context",
+    "assistant/chunk x5",
+    "assistant/message",
+    "tool/call",
+    "tool/result",
+    "tool/call",
+    "tool/result",
+    "step/end",
+    "step/start",
+    "assistant/chunk x3",
+    "assistant/message",
+    "step/end",
+    "turn/end"
+  ]
+}

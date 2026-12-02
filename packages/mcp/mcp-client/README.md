@@ -116,4 +116,4 @@ Append-only; newly visible content follows the reusable request prefix and does 
 
 ## Parity witness
 
-`test/mcp-turn.js` loads this plugin by absolute path into the headless profile against `test/echo-server.mjs` (a stdio MCP server with an `echo` tool and a `fail` tool that returns `isError`). A scripted model calls both; the test records the tool schemas the model was offered, each result and its `isError`, and the session-log event sequence (`test/mcp-turn-fixture.json`; `--write` re-records it). It runs under Node or edge.js and fails when the server-qualified naming changes.
+`test/fx-mcp-turn.js` loads this plugin by package name into the headless profile under `fx freddie` against `test/echo-server.mjs` (a stdio MCP server with an `echo` tool and a `fail` tool that returns `isError`). A scripted model calls both; the test records the tool schemas the model was offered, each result and its `isError`, and the session-log event sequence (`test/fx-mcp-turn-fixture.json`). It fails when the server-qualified naming changes.
