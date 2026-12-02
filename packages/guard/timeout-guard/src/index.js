@@ -2,7 +2,7 @@ import { deadline, timeoutOf } from '@freddie/freddie-timeout'
 
 const TOOL_TIMEOUT = 'TOOL_TIMEOUT'
 
-export const name = 'timeout-policy'
+export const name = 'timeout-guard'
 
 export const inject = ['tools']
 

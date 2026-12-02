@@ -186,7 +186,7 @@ flowchart TD
   end
   subgraph group_guard["packages/guard"]
     pkg_repeat_tool_reminder["repeat-tool-reminder"]
-    pkg_tool_call_timeout_policy["timeout-guard"]
+    pkg_tool_call_timeout_guard["timeout-guard"]
   end
   subgraph group_host["packages/host"]
     pkg_host_apiproxy["host-apiproxy"]
@@ -623,9 +623,9 @@ flowchart TD
   pkg_cordis_host_runner --> pkg_typert_protocol
   pkg_repeat_tool_reminder --> pkg_agent
   pkg_repeat_tool_reminder --> pkg_tools
-  pkg_tool_call_timeout_policy --> pkg_llm
-  pkg_tool_call_timeout_policy --> pkg_timeout
-  pkg_tool_call_timeout_policy --> pkg_tools
+  pkg_tool_call_timeout_guard --> pkg_llm
+  pkg_tool_call_timeout_guard --> pkg_timeout
+  pkg_tool_call_timeout_guard --> pkg_tools
   pkg_tool_ask_user --> pkg_agent
   pkg_tool_ask_user --> pkg_tools
   pkg_tool_ask_user --> pkg_user_questions

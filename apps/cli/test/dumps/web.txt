@@ -332,7 +332,7 @@
   name: '@freddie/freddie-tool-workflow'
   disabled: true
 # == @freddie/freddie-base
-- id: timeout-policy
+- id: timeout-guard
   name: '@freddie/freddie-timeout-guard'
 - id: spill-local
   name: '@freddie/freddie-spill-local'
