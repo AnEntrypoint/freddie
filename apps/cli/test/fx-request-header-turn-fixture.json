@@ -1,0 +1,7 @@
+{
+ "stdout": "HEADER-DONE\n",
+ "modelRequests": 4,
+ "headerEvents": 4,
+ "everyRequestMatchesLoggedHeader": true,
+ "everyHeaderIsSent": true
+}
