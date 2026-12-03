@@ -140,7 +140,5 @@ export async function apply(ctx) {
     return
   }
   ctx.effect(() => unmount, 'terminal-controller.client.remote')
-  new ClientTerminals(ctx, ctx.remote.terminal)
+  new ClientTerminals(ctx, ctx.get('remote.terminal'))
 }
-
-export default ClientTerminals

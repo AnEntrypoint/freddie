@@ -59,5 +59,20 @@
     "@freddie/freddie-terminal": "*",
     "@freddie/freddie-typert-protocol": "*",
     "@freddie/freddie-api-remotes": "*"
+  },
+  "freddie": {
+    "client": {
+      "inject": [
+        "@freddie/freddie-client-connection",
+        "@freddie/freddie-typert-registry"
+      ],
+      "platform": "web",
+      "immediately": true,
+      "external": [
+        "@freddie/freddie-session/surface",
+        "@freddie/freddie-host-apiproxy/api",
+        "@freddie/freddie-llm/message"
+      ]
+    }
   }
 }
