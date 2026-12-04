@@ -51,7 +51,7 @@
   name: '@freddie/freddie-agent-default-model'
   config:
     provider: deepseek-official
-    model: deepseek-v4-flash
+    model: !!js process.env.DEEPSEEK_MODEL || 'deepseek-v4-flash'
 - id: jobs
   name: '@freddie/freddie-jobs-local'
 - id: llm-retry
@@ -374,6 +374,11 @@
   name: '@freddie/freddie-fs-sandbox'
 - id: llm-deepseek
   name: '@freddie/freddie-llm-deepseek'
+  config:
+    models: !!js >-
+      process.env.DEEPSEEK_MODEL ? [{ id: process.env.DEEPSEEK_MODEL, name:
+      process.env.DEEPSEEK_MODEL_NAME || process.env.DEEPSEEK_MODEL,
+      contextWindow: 1000000 }] : undefined
 - id: llm-pi-ai
   name: '@freddie/freddie-llm-pi-ai'
   config:
@@ -386,10 +391,10 @@
       - name: deepseek-official
         baseUrl: !!js process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com'
         protocol: openai-chat-completions
-        models:
-          - deepseek-v4-flash
-          - deepseek-v4-pro
-          - deepseek-v4-flash-vision-exp
+        models: !!js >-
+          process.env.DEEPSEEK_MODEL ? [process.env.DEEPSEEK_MODEL] :
+          ['deepseek-v4-flash', 'deepseek-v4-pro',
+          'deepseek-v4-flash-vision-exp']
         credentialRef: DEEPSEEK_API_KEY
 # == @freddie/freddie-acp-app
 - id: acp-startup
