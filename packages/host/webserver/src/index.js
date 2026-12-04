@@ -22,6 +22,14 @@ function stripHmrPrefix(pathname) {
   return rest.slice(slash) || '/'
 }
 
+function destroySocket(socket) {
+  try {
+    socket.destroy()
+  } catch (error) {
+    if (!socket.destroyed) throw error
+  }
+}
+
 class WebServer extends Service {
   static Config = z.object({
     host: z.union([z.const('127.0.0.1'), z.const('0.0.0.0')]).required(),
@@ -139,11 +147,11 @@ class WebServer extends Service {
       try {
         Promise.resolve(route.handler(req, socket, head)).catch((error) => {
           this.ctx.logger.warn(error instanceof Error ? error : new Error(String(error)))
-          socket.destroy()
+          destroySocket(socket)
         })
       } catch (error) {
         this.ctx.logger.warn(error instanceof Error ? error : new Error(String(error)))
-        socket.destroy()
+        destroySocket(socket)
       }
     })
 

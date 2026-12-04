@@ -342,7 +342,11 @@ export function apply(ctx, config) {
 
   const drop = (socket) => {
     connections.delete(socket)
-    socket.terminate()
+    try {
+      socket.terminate()
+    } catch (error) {
+      ctx.logger.debug(error)
+    }
   }
   const write = (socket, line) => {
     if (socket.readyState !== WebSocket.OPEN) {
