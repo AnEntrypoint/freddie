@@ -2,6 +2,7 @@
 import { spawn } from '@freddie/freddie-runtime/child-process'
 import { createRequire } from '@freddie/freddie-runtime/module'
 import { networkInterfaces } from '@freddie/freddie-runtime/os'
+import { realpathSync } from '@freddie/freddie-runtime/fs'
 import { fileURLToPath } from '@freddie/freddie-runtime/url'
 import z from '@freddie/schemastery'
 import { addHarnessSourceSection } from '@freddie/freddie-app-boot'
@@ -12,7 +13,7 @@ import { process } from '@freddie/freddie-runtime/process'
 
 export const name = 'web-app'
 
-const SOURCE_ROOT = fileURLToPath(new URL('../../../..', import.meta.url))
+const SOURCE_ROOT = realpathSync(fileURLToPath(new URL('../../../..', import.meta.url)))
 
 const WEB_RUNTIME_SERVICE = 'webRuntime'
 
