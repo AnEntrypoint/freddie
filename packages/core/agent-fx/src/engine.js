@@ -23,7 +23,9 @@ function classifyFailure(error) {
 export function splitPrompt(messages) {
   const last = messages.at(-1)
   if (last === undefined || !isPlainUser(last)) throw new Error('fx engine: the conversation does not end in a user message, so there is nothing to prompt with')
-  return { context: messages.slice(0, -1), input: textOf(last) }
+  let start = messages.length - 1
+  while (start > 0 && isPlainUser(messages[start - 1])) start -= 1
+  return { context: messages.slice(0, start), input: messages.slice(start).map(textOf).join('\n\n') }
 }
 
 export class FxEngine {
@@ -40,7 +42,6 @@ export class FxEngine {
     signal.addEventListener('abort', forward, { once: true })
     let concluded = false
     const tools = toFxTools(request.tools ?? [], async (name, input, context) => {
-      recorder.toolCall(context?.executionId, name, input)
       recorder.flush(FINISH_KINDS.toolCalls)
       const call = recorder.claim(context?.executionId, name)
       const outcome = await runToolCall(call, signal)
