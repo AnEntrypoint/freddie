@@ -1,0 +1,26 @@
+{
+  "source": "Node control session (recorded), chunk types per assistant message, deltas collapsed",
+  "messages": [
+    [
+      "block-start",
+      "delta",
+      "block-end",
+      "usage",
+      "finish"
+    ],
+    [
+      "block-start",
+      "delta",
+      "block-end",
+      "usage",
+      "finish"
+    ],
+    [
+      "block-start",
+      "delta",
+      "block-end",
+      "usage",
+      "finish"
+    ]
+  ]
+}

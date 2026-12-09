@@ -14,6 +14,7 @@ export class MessageRecorder {
   unclaimed = []
   announced = new Set()
   open
+  pendingUsage
   chunkSeqs = []
   assembler = new BlockAssembler()
 
@@ -68,14 +69,20 @@ export class MessageRecorder {
     return this.unclaimed.splice(index, 1)[0]
   }
 
+  usage(value) {
+    this.pendingUsage = value
+  }
+
   flush(finishKind) {
     if (this.blocks.length === 0) return undefined
     this.closeOpen()
+    if (this.pendingUsage !== undefined) this.emit({ type: 'usage', usage: this.pendingUsage })
     this.emit({ type: 'finish', reason: { kind: finishKind } })
     const message = createAssistantMessage({ content: this.assembler.blocks(), source: this.source })
     this.session.append('assistant/message', { turn: this.turn, step: this.step, message }, { surfaceOp: 'append', sourceEventSeqs: this.chunkSeqs })
     this.blocks = []
     this.open = undefined
+    this.pendingUsage = undefined
     this.chunkSeqs = []
     this.assembler = new BlockAssembler()
     return message

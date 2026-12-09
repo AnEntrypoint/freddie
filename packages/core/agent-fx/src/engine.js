@@ -3,6 +3,16 @@ import { headerEquals } from '@freddie/freddie-session'
 import { MessageRecorder, FINISH_KINDS } from './recorder.js'
 import { toFxTools } from './tools.js'
 
+function usageOf(usage) {
+  return {
+    inputTokens: usage.inputTokens,
+    outputTokens: usage.outputTokens,
+    ...usage.cacheReadTokens === undefined ? {} : { cacheReadTokens: usage.cacheReadTokens },
+    ...usage.cacheWriteTokens === undefined ? {} : { cacheWriteTokens: usage.cacheWriteTokens },
+    ...usage.reasoningTokens === undefined ? {} : { reasoningTokens: usage.reasoningTokens },
+  }
+}
+
 export function shouldLogHeader(logged, header) {
   return logged === undefined || !headerEquals(logged, header)
 }
@@ -92,6 +102,7 @@ export class FxEngine {
     switch (event.type) {
       case 'text_delta': return recorder.text('text', event.text)
       case 'reasoning_delta': return recorder.text('reasoning', event.text)
+      case 'usage': return recorder.usage(usageOf(event.usage))
       case 'tool_start': return recorder.toolCall(event.id, event.name, event.input)
       default: return undefined
     }
