@@ -1,0 +1,41 @@
+{
+  "source": "Node control session (fdaf4087 tree) recorded assistant/chunk stream, packed tool-call-chunks rows expanded",
+  "turn": 1,
+  "steps": [
+    {
+      "step": 1,
+      "blocks": [
+        {
+          "kind": "tool-call",
+          "id": "chatcmpl-tool-b8a9591d39795699",
+          "name": "read",
+          "pieces": 19,
+          "arguments": "{\"file_path\": \"/workspace/tmp/freddie-item1/cap-node-ws/notes.txt\"}"
+        }
+      ]
+    },
+    {
+      "step": 2,
+      "blocks": [
+        {
+          "kind": "tool-call",
+          "id": "chatcmpl-tool-8872f3312969bc58",
+          "name": "write",
+          "pieces": 29,
+          "arguments": "{\"file_path\": \"/workspace/tmp/freddie-item1/cap-node-ws/result.txt\", \"content\": \"ALPHA\\nBETA\\nGAMMA\"}"
+        }
+      ]
+    },
+    {
+      "step": 3,
+      "blocks": [
+        {
+          "kind": "text",
+          "deltas": [
+            "DONE"
+          ]
+        }
+      ]
+    }
+  ]
+}
