@@ -1,6 +1,11 @@
 import { LlmError } from '@freddie/freddie-llm'
+import { headerEquals } from '@freddie/freddie-session'
 import { MessageRecorder, FINISH_KINDS } from './recorder.js'
 import { toFxTools } from './tools.js'
+
+export function shouldLogHeader(logged, header) {
+  return logged === undefined || !headerEquals(logged, header)
+}
 
 const textOf = message => message.content.filter(block => block.type === 'text').map(block => block.text).join('\n\n')
 const isPlainUser = message => message.role === 'user' && message.content.every(block => block.type !== 'tool-result')
@@ -52,7 +57,7 @@ export class FxEngine {
       model: request.model,
       maxTokens: request.maxTokens,
       reasoningEffort: request.reasoningEffort,
-      hooks: { beforeStep: async ({ step: fxStep }) => { if (fxStep === 0) return undefined; session.append('step/end', { turn, step: step + fxStep - 1 }); const replace = await compact(); session.append('request/header', { header, reason: 'step' }); return replace === undefined ? undefined : { replace } } },
+      hooks: { beforeStep: async ({ step: fxStep }) => { if (fxStep === 0) return undefined; session.append('step/end', { turn, step: step + fxStep - 1 }); const replace = await compact(); if (shouldLogHeader(session.requestHeader(), header)) session.append('request/header', { header, reason: 'change' }); return replace === undefined ? undefined : { replace } } },
       ...this.providerFor === undefined ? {} : { customProvider: this.providerFor(request.provider) },
     })
     const { context, input } = splitPrompt(request.messages)
