@@ -22,6 +22,21 @@ Establish whether the chunk, projection and request/header differences are strea
 2. Run the Node control twice and fx twice to see the run-to-run spread of each count. If the spread covers the difference, the counts are model variance, not a defect.
 3. Identify the extra request/header on fx: confirm it is a second model request in the session log, not a duplicated frame.
 
+## First divergence (2026-12-09)
+
+Comparing the events.mux type sequences of the Node control (126 frames) and fx 18eebfd6a (77 frames), the first differing frame is index 41. Frames 0 to 40 match in type and order. At that point the first model reply is streaming:
+
+- Node: assistant/chunk frames continue (about 16 more before the first projection), so the reply is delivered as many text deltas.
+- fx: one assistant/chunk, then projection frames, then a single assistant/message, then tool/call.
+
+The captured frame payloads are cut at 400 characters, so the delta text cannot be compared from them. The provider stream and the agent loop append one assistant/chunk per stream chunk (packages/core/agent-loop/src/agent.js). packChunkRuns in packages/core/session/src/chunk-rows.js merges runs of deltas but has no importers outside tests, so it is not on the events.mux path. The gap is therefore upstream of the wire: either fx's provider stream yields fewer deltas for the same reply, or the reply differs. Neither is established yet.
+
+## Environment blockers found while re-witnessing
+
+- Freddie's Node path and fx both fail the DeepSeek request (TRANSPORT / fetch failed) in the current sandbox: getaddrinfo returns EAI_AGAIN for localhost and the model host, and direct egress is refused. Only curl through HTTPS_PROXY reaches the endpoint.
+- With HTTPS_PROXY set, fx 18eebfd6a fails at startup with "'node:dns' is not provided by fx:host yet". The import chain is packages/util/http-proxy/src/install.js, which imports undici at load, and undici's CommonJS dns interceptor requires node:dns. This is a known fx gap, but freddie loads undici eagerly even when no proxy is in use.
+- With DISPLAY or WAYLAND_DISPLAY set and zenity on PATH, packages/host/directory-picker-auto selects the native picker, which a headless browser cannot drive; the Choose workspace control then does nothing. The capture needs DISPLAY unset to use the browse picker.
+
 ## Alternatives considered
 
 - Accept the turn-visible result and close the breakthrough on the rendered turn alone. Rejected: the breakthrough names frame parity, and the chunk gap is unexplained.
