@@ -24,7 +24,8 @@ switch (invocation.mode) {
     const { installProxyFromEnvironment } = await import('@freddie/freddie-http-proxy')
     const { loadLayeredEnv } = await import('@freddie/freddie-app-boot')
     const environment = loadLayeredEnv('freddie')
-    await installProxyFromEnvironment(environment, message => void process.stderr.write(`freddie: ${message}\n`))
+    const { hasModule } = await import('./capability.js')
+    if (!(await hasModule('fx:host'))) await installProxyFromEnvironment(environment, message => void process.stderr.write(`freddie: ${message}\n`))
     await runProfile({
       environment,
       profile: invocation.profile,

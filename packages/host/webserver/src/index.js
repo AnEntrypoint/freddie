@@ -114,7 +114,7 @@ class WebServer extends Service {
       handle(req, res).catch((err) => {
         this.ctx.logger.warn(err instanceof Error ? err : new Error(String(err)))
         if (res.headersSent) {
-          res.destroy()
+          res.destroy?.()
           return
         }
         res.writeHead(400)
