@@ -371,7 +371,11 @@ export class ReactLoopAgent {
           session: this.session,
           runToolCall: (block, callSignal) => this.loopCtx.agents.withInitiator(this, () => this.runEngineToolCall(turn, step, block, callSignal)),
           compact: () => this.compactedConversation(turn, step, signal),
-          headerFor: fxStep => this.buildRequest(turn, step + fxStep, assembly.tools, system, this.session.deriveMessages(), signal),
+          headerFor: async fxStep => {
+            const next = await this.loopCtx.systemPrompt.assemble(assembleContextFor(this, signal))
+            signal.throwIfAborted()
+            return this.buildRequest(turn, step + fxStep, next.tools, renderPrompt(next), this.session.deriveMessages(), signal)
+          },
         })
       } catch (error) {
         const committedHere = this.session.events.slice(committed).some(event => ENGINE_COMMIT_TYPES.has(event.type) && event.data.turn === turn && event.data.step === step)
