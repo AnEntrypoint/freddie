@@ -2,7 +2,7 @@ import '@freddie/freddie-runtime/install-fx'
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { shouldLogHeader } from '../src/engine.js'
+import { headerEquals } from '@freddie/freddie-session'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const recorded = JSON.parse(readFileSync(join(here, 'fixtures', 'recorded-request-headers.json'), 'utf8'))
@@ -11,7 +11,7 @@ function writesOf(headers) {
   let logged
   const writes = []
   for (const header of headers) {
-    if (shouldLogHeader(logged, header)) {
+    if (logged === undefined || !headerEquals(logged, header)) {
       writes.push(logged === undefined ? 'initial' : 'change')
       logged = header
     }

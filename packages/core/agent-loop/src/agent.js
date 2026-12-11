@@ -360,18 +360,18 @@ export class ReactLoopAgent {
   async stepWithEngine(engine, assembly, system) {
     const { turn, step, abort: { signal } } = this.phase
     while (true) {
-      const { request, header, preparedCall } = await this.buildRequest(turn, step, assembly.tools, system, this.session.deriveMessages(), signal)
+      const { request, preparedCall } = await this.buildRequest(turn, step, assembly.tools, system, this.session.deriveMessages(), signal)
       const committed = this.session.events.length
       try {
         return await engine.step({
           request,
-          header,
           turn,
           step,
           signal,
           session: this.session,
           runToolCall: (block, callSignal) => this.loopCtx.agents.withInitiator(this, () => this.runEngineToolCall(turn, step, block, callSignal)),
           compact: () => this.compactedConversation(turn, step, signal),
+          headerFor: fxStep => this.buildRequest(turn, step + fxStep, assembly.tools, system, this.session.deriveMessages(), signal),
         })
       } catch (error) {
         const committedHere = this.session.events.slice(committed).some(event => ENGINE_COMMIT_TYPES.has(event.type) && event.data.turn === turn && event.data.step === step)

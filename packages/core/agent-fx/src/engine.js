@@ -1,5 +1,4 @@
 import { LlmError } from '@freddie/freddie-llm'
-import { headerEquals } from '@freddie/freddie-session'
 import { MessageRecorder, FINISH_KINDS } from './recorder.js'
 import { toFxTools } from './tools.js'
 
@@ -11,10 +10,6 @@ function usageOf(usage) {
     ...usage.cacheWriteTokens === undefined ? {} : { cacheWriteTokens: usage.cacheWriteTokens },
     ...usage.reasoningTokens === undefined ? {} : { reasoningTokens: usage.reasoningTokens },
   }
-}
-
-export function shouldLogHeader(logged, header) {
-  return logged === undefined || !headerEquals(logged, header)
 }
 
 const textOf = message => message.content.filter(block => block.type === 'text').map(block => block.text).join('\n\n')
@@ -44,7 +39,7 @@ export class FxEngine {
     this.providerFor = providerFor
   }
 
-  async step({ request, header, turn, step, session, signal, runToolCall, compact }) {
+  async step({ request, turn, step, session, signal, runToolCall, compact, headerFor }) {
     const source = { provider: request.provider, model: request.model }
     let recorder = new MessageRecorder(session, turn, step, source)
     const stop = new AbortController()
@@ -68,7 +63,7 @@ export class FxEngine {
       model: request.model,
       maxTokens: request.maxTokens,
       reasoningEffort: request.reasoningEffort,
-      hooks: { beforeStep: async ({ step: fxStep }) => { if (fxStep === 0) return undefined; session.append('step/end', { turn, step: step + fxStep - 1 }); const replace = await compact(); if (shouldLogHeader(session.requestHeader(), header)) session.append('request/header', { header, reason: 'change' }); return replace === undefined ? undefined : { replace } } },
+      hooks: { beforeStep: async ({ step: fxStep }) => { if (fxStep === 0) return undefined; session.append('step/end', { turn, step: step + fxStep - 1 }); const replace = await compact(); await headerFor(fxStep); return replace === undefined ? undefined : { replace } } },
       ...this.providerFor === undefined ? {} : { customProvider: this.providerFor(request.provider) },
     })
     const { context, input } = splitPrompt(request.messages)
