@@ -25,5 +25,6 @@
   "node:dns/promises": {"seam":"dns-promises","to":"runtime","entry":"dns","scope":"shipped","gaps":[]},
   "node:process": {"seam":"process","to":"runtime","entry":"process_info","scope":"shipped","gaps":["G8"]},
   "node:assert/strict": {"to":null,"entry":null,"scope":"tooling","gaps":[]},
+  "node:readline": {"to":null,"entry":null,"scope":"tooling","gaps":[]},
   "node:readline/promises": {"to":null,"entry":null,"scope":"tooling","gaps":[]}
 }
