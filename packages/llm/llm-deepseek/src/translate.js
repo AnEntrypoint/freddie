@@ -82,7 +82,7 @@ export async function* translate(payloads) {
     for (const choice of chunk.choices ?? []) {
       const delta = choice.delta
 
-      const reasoning = delta?.reasoning_content
+      const reasoning = delta?.reasoning_content ?? delta?.reasoning
       if (typeof reasoning === 'string' && reasoning.length > 0) {
         if (!reasoningBlock) {
           reasoningBlock = open('reasoning')
