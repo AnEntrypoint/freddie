@@ -1,15 +1,6 @@
 # fx cut table (stage 0, freddie half)
 
-Written 2026-11-21 against fx's [host-interface.md](/workspace/fx/fx/docs/host-interface.md) (fx checkout /workspace/fx/fx) and this checkout. It answers the plan in `/workspace/hyperagent/docs/fx-freddie-txiki-plan.md`: freddie runs inside fx on the embedded txiki.js, what fx already does natively is cut, and what remains is cut down.
-
-## How the table is built
-
-- Packages: the 244 workspace packages (`framework/*`, `packages/*/*`, `native/landlock-run` and its three sub-packages, `apps/*`). Every package is in exactly one row; the generator asserts that the rows partition the set and that every fx path cited exists under /workspace/fx/fx.
-- **cut**: fx does the job natively. The row cites the fx source path as evidence. The freddie package is deleted in stage 5 once a parity witness shows the fx behaviour matches. Existence of the path is the evidence here; behaviour is compared at the cut.
-- **move**: no verified fx counterpart (Cordis, the web UI and its backend, orchestration fx lacks, freddie's own contracts). It keeps running in txiki unchanged apart from the runtime seam.
-- **drop**: no shipped profile loads it, or it is Windows-only. A drop row is a deletion candidate; the ones already deleted are listed below.
-- "Shipped profile" means the four in-box profiles (web, headless, acp, sdk), the agent presets under `apps/cli/config/agent-presets`, and the bundles under `packages/bundle`. A package counts as loaded if a profile, preset or bundle names it, or a loaded package depends on it at run time.
-- Lines are source lines (js, mjs, cjs, ts, css, html, json, zig, c, h, rs) per package, excluding `node_modules`, `dist`, `build` and every `vendor` directory, and excluding `package.json`.
+Ledger: the txiki engine was removed; edge.js is the engine. Txiki-specific sections and lines were deleted with the removal; this line is the record.
 
 ## Totals
 
@@ -82,82 +73,13 @@ Written 2026-11-21 against fx's [host-interface.md](/workspace/fx/fx/docs/host-i
 - Windows host code, second pass (commits 37fc9fd3, 8c96e7e3, bf49a3ae): `open-in-app` is macOS and Linux only; `fs-local`, `session-persistence-jsonl`, `directory-picker-native` and `subprocess-local` lost their Windows files and branches, which removes `koffi` from the dependency set; the `win32` branches in `apiproxy`, the browse and auto directory pickers, the terminal controller's shell list, `attachment-local`, `credentials-local`, `storage-json`, `tmux-context`, `fs-sandbox`, `launch-environment` and `workflow-worker-thread` are gone. What remains is deliberate: the browser-side keyboard profile `web:windows` (a Windows browser can use a macOS or Linux host), WSL (`powershell.exe` to open a path), a Windows client's path separators in `attachment-local`, and two release scripts.s
 - YAGNI pass (2026-11-22): the optional invariant subsystem, which no shipped profile, bundle, test or example mounted (`@freddie/freddie-invariants` and the 218 `src/invariant.js` companions); 18 files nothing imported (empty type stubs, the orphaned onboarding modal); the superseded vendored copies `cordis@4.0.1`, `cordis-plugin-loader@1.0.2` and `cosmokit@1.8.2`; the cosmokit and webjsx names nothing imports; the schemas the typert host and remote-client manifests repeated. Source lines per family before and after are in PENDING_VALIDATION.md.
 
-## The alias table
-
-`packages/util/runtime/src/aliases.json` is the one table the owner's module-name rule asks for. Every `node:` specifier freddie imports keeps its Node name in the embedded txiki, and the bare form (`fs` for `node:fs`) is the same row. Each row maps to `fx:host` (with the host-interface namespace), to a txiki module, or, for the two modules only release tooling imports (`node:assert/strict`, `node:readline/promises`), to nothing. Named gaps from host-interface.md section 7 are on the row. `packages/util/runtime/test/aliases.js` scans every import in the repository (1,525 files) and fails if a specifier has no row, if a shipped file imports a tooling-only module, if a runtime shim has no row, or if a seam subpath would need a name other than the Node module name. Result: 27 rows, 25 seams, 1524 files scanned, no import needs a new name. It also fails on any node: or bare built-in import in shipped code (apps, and package and framework src), naming the seam subpath to use; release and build tooling under scripts/ and native/ is exempt because it runs under Node by definition.
-
 ## The host adapter
 
 `packages/host/host-adapter` (`@freddie/freddie-host-adapter`) is the generic adapter the plan asks for. `src/services.js` is the one table from host capability id to Cordis service name, host namespace, exposed members and callability; `createHostAdapter(host)` provides one service per capability the host reports present, as a Proxy that reads the host live and throws `FxUnsupported` for anything the capability does not cover. A capability the host lacks is not registered, so a plugin that injects it does not run. It is tested in plain Node against a stub host with the shape of `host-interface.d.ts` (eleven cases, five red checks); when fx publishes `fx:host` the same adapter takes the real module.
 
-## Node APIs used by packages/util/runtime
-
-The runtime object has 25 members (`fs, fsPromises, path, crypto, stream, buffer, url, util, utilTypes, module, childProcess, os, workerThreads, asyncHooks, vm, http, https, zlib, inspector, stringDecoder, perfHooks, timersPromises, net, dnsPromises, process`); `packages/util/runtime-node/src/node.js` imports the 25 matching `node:` modules for the Node install, and `src/fx.js` reads the same 25 from `fx:host`. The shims below export 120 names. The last column is the `fx:host` entry from host-interface.md section 4.1, or the named gap (G1 to G14 in that file).
-
-| runtime subpath | exported names | fx:host entry or named gap |
-|---|---|---|
-| async-hooks | AsyncLocalStorage | engine support (named gap G12) |
-| buffer | Buffer, constants | pure JavaScript over Uint8Array; no host entry (gap G6 in the embedded cordis copy) |
-| child-process | exec, execFile, execFileSync, spawn, spawnSync | proc.spawn (run-to-completion run_command exists; streaming spawn planned, G7) |
-| crypto | createHash, randomBytes, randomUUID | crypto.* (randomBytes and hash exist; hmac, subtle and timingSafeEqual planned) |
-| dns-promises | default | dns.* (planned); lookup is built on tjs.lookup today |
-| fs-promises | access, chmod, constants, cp, link, lstat, mkdir, mkdtemp, open, opendir, readFile, readdir, readlink, realpath, rename, rm, stat, symlink, truncate, unlink, writeFile | fs.* (async binding planned); opendir is fs.readdir plus a JavaScript iterator (planned) |
-| fs | accessSync, closeSync, constants, createReadStream, existsSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readSync, readdirSync, readlinkSync, realpathSync, rmSync, statSync, symlinkSync, unlinkSync, unwatchFile, watchFile, writeFileSync, writeSync | fs.* (22 sync host verbs exist; async binding and gate planned); watchFile and unwatchFile go to watch (planned, G5); createReadStream is fs.open plus a JavaScript stream (planned) |
-| http | createServer, validateHeaderValue, default | createServer: serve (planned, G3); validateHeaderValue is pure JavaScript |
-| https | default | client: fetch (planned) |
-| inspector | Session | none (named gap G14): drop or stub |
-| module | createRequire, stripTypeScriptTypes | loader (planned); createRequire is pure JavaScript in the runtime |
-| net | isIP | net.connect and net.listen (planned, G9); isIP is pure JavaScript |
-| os | availableParallelism, constants, homedir, networkInterfaces, platform, release, tmpdir | os.* (partial through process_info) |
-| path | basename, delimiter, dirname, extname, isAbsolute, join, normalize, parse, posix, relative, resolve, sep, toNamespacedPath, win32 | pure JavaScript in the runtime; no host entry |
-| perf-hooks | performance | pure JavaScript; performance.now needs timers.now (planned) |
-| process |  | process_info host verb and proc.exit (exit planned, G8) |
-| stream | PassThrough, Readable, Writable, pipeline | pure JavaScript; no host entry (gap G6 in the embedded cordis copy) |
-| string-decoder | StringDecoder | pure JavaScript in the runtime; no host entry |
-| timers-promises | scheduler, setTimeout | pure JavaScript in the runtime over timers (exists) |
-| url | fileURLToPath, pathToFileURL | pure JavaScript in the runtime; no host entry |
-| util-types | isPromise | pure JavaScript in the runtime; no host entry |
-| util | TextDecoder, inspect, isDeepStrictEqual, parseArgs, parseEnv, promisify | pure JavaScript in the runtime; no host entry |
-| vm | Script, createContext, runInContext, runInNewContext | host.eval (named gap G13) |
-| worker-threads | MessageChannel, Worker, parentPort, workerData | host.worker (named gap G11) |
-| zlib | brotliCompress, constants, createGunzip, createInflate, createZstdDecompress, gunzip, gzip, zstdCompress, zstdDecompress, zstdDecompressSync, default | zlib.* (planned, G10); gzip, gunzip, createGunzip and createInflate are pure JavaScript in the runtime |
-
-Call-site counts for the names that are absent or stubbed on txiki are in [PENDING_VALIDATION.md](PENDING_VALIDATION.md) (ranked open items). The txiki adapter in `src/txiki.js` implements most of this surface in JavaScript today; the rewrite on `fx:host` (stage 4) replaces the adapter's `tjs.*` calls, not the shims.
-
 ## node: imports outside the runtime
 
 Shipped code has none. Every `node:` or bare built-in import in apps and in package and framework `src` directories goes through a runtime seam subpath (`@freddie/freddie-runtime/fs` and the rest), and `packages/util/runtime/test/aliases.js` fails on a new one, naming the seam to use. What remains is release and build tooling that runs under Node by definition: 96 imports in 29 files (47 in 14 files under `scripts/`, 38 in 12 files under `native/landlock-run`, 11 in 3 files under package `scripts/` directories). By module: path 27, fs 22, child_process 14, url 10, util 8, os 5, crypto 4, module 2, timers/promises 2, assert/strict 1, readline/promises 1. The two modules outside the runtime's 25 (`assert/strict`, `readline/promises`) are marked tooling in the alias table.
-
-## Stage 4 groundwork: the agent side under txiki
-
-Method. gm's embedded txiki (`gm-core`, the host the parity runs use; there is no standalone `tjs` binary on this machine) was given a mirror of the workspace sources in which every `@freddie/*` and `@cordis/*` specifier is rewritten to an absolute mirror path (including `exports` patterns), the txiki runtime installed, and every runtime-closure package entry imported in turn. Third-party and `node:` specifiers were left alone, so what fails is what a loader or a rewrite has to supply.
-
-Result. 203 of 240 package entries import and evaluate. The 37 that fail are listed by first cause; a package may have further causes behind the first.
-
-| cause | packages that fail on it |
-|---|---|
-| node import in package source: node:crypto | 3: client-css-manifest, client-file-upload, client-modules |
-| node import in package source: node:child_process | 2: node-addon-landlock-run, sandbox |
-| node import in package source: node:fs | 1: client-hmr |
-| node import in package source: node:module | 1: client-vendor-modules |
-| third-party: js-yaml | 7: agent-presets, app-boot, client-connection, config-editor, cordis-plugin-include, host-apiproxy, web-app |
-| third-party: chokidar | 4: cordis-plugin-hmr, credentials-local, settings-file, skill-filesystem |
-| third-party: zod | 2: session-controller, typert-registry |
-| third-party: @modelcontextprotocol/sdk | 2: experimental-browser-use-chrome-devtools-mcp, mcp-client |
-| third-party: @opentelemetry/sdk-logs | 2: host-product-telemetry-otel, session-telemetry-otel |
-| third-party: eventsource-parser | 2: llm-deepseek, sdk-jsonrpc-server |
-| third-party: @agentclientprotocol/sdk | 1: acp |
-| third-party: sharp | 1: attachment-local |
-| third-party: clsx | 1: client-ui-primitives |
-| third-party: webjsx | 1: client-web |
-| third-party: diff | 1: tool-fs |
-| third-party: @earendil-works/pi-ai | 1: llm-pi-ai |
-| third-party: node-pty | 1: subprocess-local |
-| third-party: turndown | 1: tool-web |
-| txiki gap: process.stdout | 2: cmdline, headless |
-| txiki gap: zlib.constants.ZSTD_c_checksumFlag | 1: session-persistence-jsonl |
-
-Finding about the loader. In gm's host `import.meta` has no keys (no `url`, `filename`, `dirname`, `resolve`), and `tjs.setImportMap` does not affect dynamic `import()`. Without the mirror's `import.meta.url`, 76 of the 240 entries fail on one line, `createRequire(import.meta.url)('../package.json')`, and only 129 import. Use in freddie sources (excluding the runtime and vendored client modules): `import.meta.url` 24 files / 31 uses, `import.meta.dirname` 4 / 4, `import.meta.filename` 1 / 1, `import.meta.resolve` 3 / 3.
 
 ## Third-party packages the agent side needs
 

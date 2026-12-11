@@ -4,7 +4,7 @@ Status: implemented
 
 ## Problem
 
-[The runtime adapter](2026-11-18-runtime-adapter-for-agent-side-node-apis.md) made `@freddie/freddie-runtime` the one seam to Node built-ins, with one Node implementation (`src/node.js`) and one embedded one (`src/txiki.js`). The product's goal is to run through `fx freddie <profile>` with no Node on the path, and fx now provides every Node module the runtime imports as an `fx:host` module. The runtime package still imported all 25 `node:` modules, so it could not be loaded by fx, and the parity of fx's modules with Node's was unmeasured.
+[The runtime adapter](2026-11-18-runtime-adapter-for-agent-side-node-apis.md) made `@freddie/freddie-runtime` the one seam to Node built-ins, with one Node implementation (`src/node.js`) and one embedded one. The product's goal is to run through `fx freddie <profile>` with no Node on the path, and fx now provides every Node module the runtime imports as an `fx:host` module. The runtime package still imported all 25 `node:` modules, so it could not be loaded by fx, and the parity of fx's modules with Node's was unmeasured.
 
 ## Decision
 

@@ -4,7 +4,7 @@ Status: implemented
 
 ## Problem
 
-fx is moving to edge.js, which is Node 24 compatible, as its only engine ([edge-js spec](/workspace/hyperagent/specs/edge-js.md), stage 4). The gap list written against fx's txiki build (process signals, `fs.watch`, JSON modules, `Intl`, global `process` and `require`, native addons, `worker_threads`, a pty) described a runtime that is going away, and two seams written for it (`pty`, `image`) would never be used.
+fx is moving to edge.js, which is Node 24 compatible, as its only engine ([edge-js spec](/workspace/hyperagent/specs/edge-js.md), stage 4). The gap list written against fx's earlier build (process signals, `fs.watch`, JSON modules, `Intl`, global `process` and `require`, native addons, `worker_threads`, a pty) described a runtime that is going away, and two seams written for it (`pty`, `image`) would never be used.
 
 ## Decision
 
@@ -25,4 +25,4 @@ The `pty` and `image` seams were reverted: edge loads the addons, so freddie kee
 
 ## Gave up
 
-The fx-side findings (shebang, `process.on`, `fs.watch` and the rest) were written against txiki and are not re-verified; fx's edge build supersedes them.
+The fx-side findings (shebang, `process.on`, `fs.watch` and the rest) were written against fx's earlier build and are not re-verified; fx's edge build supersedes them.

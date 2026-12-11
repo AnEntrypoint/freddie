@@ -3064,9 +3064,8 @@ sharedCases.push(
 
 const look = (...args) => s['dns-promises'].default.lookup(...args)
 const hostResolvesIPv6Loopback = async () => {
-  if (globalThis.tjs === undefined) return true
-  const found = await globalThis.tjs.lookup('localhost', { all: true, family: 6 }).catch(() => [])
-  return found.some((entry) => entry.ip === '::1')
+  const found = await look('localhost', { all: true, family: 6 }).catch(() => [])
+  return found.some((entry) => entry.address === '::1')
 }
 sharedCases.push(
   { name: 'dns.promises.lookup of an IPv4 literal returns its address and family', run: () => look('127.0.0.1'), expected: { address: '127.0.0.1', family: 4 } },

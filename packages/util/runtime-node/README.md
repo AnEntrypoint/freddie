@@ -4,7 +4,7 @@ The Node host backend of the runtime seam. `src/node.js` builds the 25-member ru
 
 ## Transitional
 
-`@freddie/freddie-runtime` reads `fx:host` only. This package exists because `fx freddie <profile>` (specs/fx-freddie-txiki.md, Stage 6) does not exist yet, so the CLI still runs under Node. Delete it when that command lands: remove the package, switch its five consumers to whatever fx installs, and drop their dependency lines and the lockfile links.
+`@freddie/freddie-runtime` reads `fx:host` only. This package exists because `fx freddie <profile>` (the fx-freddie spec, Stage 6) does not exist yet, so the CLI still runs under Node. Delete it when that command lands: remove the package, switch its five consumers to whatever fx installs, and drop their dependency lines and the lockfile links.
 
 ## Guard
 

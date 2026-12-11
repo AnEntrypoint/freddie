@@ -4,7 +4,7 @@ Status: implemented
 
 ## Problem
 
-The agent side of freddie (the agent loop, tools, session log, sandbox, model adapters and the Cordis composition they need) reached Node built-ins and process globals directly. Roughly 180 packages under packages/ and framework/ imported node:fs, node:path, node:child_process and similar modules, read process.env and its neighbours, and created Buffers. The owner direction is to run that agent side as JavaScript inside an embedded txiki.js in fx. Txiki does not provide those Node modules, so agent code cannot move while it imports them.
+The agent side of freddie (the agent loop, tools, session log, sandbox, model adapters and the Cordis composition they need) reached Node built-ins and process globals directly. Roughly 180 packages under packages/ and framework/ imported node:fs, node:path, node:child_process and similar modules, read process.env and its neighbours, and created Buffers. The owner direction is to run that agent side as JavaScript inside an embedded edge.js in fx. an embedded engine without those Node modules would leave agent code unable to move while it imports them.
 
 ## Decision
 
@@ -14,7 +14,7 @@ The composition root installs one runtime before any other module loads. Node ho
 
 packages/util/runtime-node/src/node.js holds the Node implementation: the real module namespaces and the global process. The runtime package itself reads fx:host only (src/fx.js). Each subpath therefore returns the same function objects Node gives, so behaviour does not change.
 
-Another runtime, such as an embedded txiki.js, provides an object of the same shape as nodeRuntime and calls installRuntime from its own composition root. The shape is the set of names agent code imports, so that implementation has a precise contract.
+Another runtime, such as an embedded edge.js, provides an object of the same shape as nodeRuntime and calls installRuntime from its own composition root. The shape is the set of names agent code imports, so that implementation has a precise contract.
 
 ## Alternatives considered
 
