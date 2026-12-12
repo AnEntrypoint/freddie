@@ -1,11 +1,9 @@
 import { process } from '@freddie/freddie-runtime/process'
 import { spawn } from '@freddie/freddie-runtime/child-process'
-import { basename } from '@freddie/freddie-runtime/path'
-
-const FX_BINARY = 'fx'
+import { hasModule } from './capability.js'
 
 export async function reexecWithExposeInternals() {
-  if (basename(process.execPath) === FX_BINARY) return
+  if (await hasModule('fx:host')) return
   const execArgv = process.execArgv ?? []
   if (execArgv.includes('--expose-internals')) return
   const child = spawn(
