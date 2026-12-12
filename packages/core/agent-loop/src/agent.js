@@ -349,10 +349,10 @@ export class ReactLoopAgent {
 
       const toolCalls = message.content.filter(block => block.type === 'tool-call')
       if (toolCalls.length === 0) return { kind: 'completed' }
-      const { concluded } = await executeToolCalls(
+      const { concluded } = await this.loopCtx.agents.withInitiator(this, () => executeToolCalls(
         this.loopCtx, turn, step, toolCalls, signal,
         context => this.inbox.splice('next-step', this.inbox.nextStep.length, 0, [context]),
-      )
+      ))
       return concluded ? { kind: 'completed' } : null
     }
   }
@@ -370,12 +370,12 @@ export class ReactLoopAgent {
           signal,
           session: this.session,
           runToolCall: (block, callSignal) => this.loopCtx.agents.withInitiator(this, () => this.runEngineToolCall(turn, step, block, callSignal)),
-          compact: () => this.compactedConversation(turn, step, signal),
-          headerFor: async fxStep => {
+          compact: () => this.loopCtx.agents.withInitiator(this, () => this.compactedConversation(turn, step, signal)),
+          headerFor: fxStep => this.loopCtx.agents.withInitiator(this, async () => {
             const next = await this.loopCtx.systemPrompt.assemble(assembleContextFor(this, signal))
             signal.throwIfAborted()
             return this.buildRequest(turn, step + fxStep, next.tools, renderPrompt(next), this.session.deriveMessages(), signal)
-          },
+          }),
         })
       } catch (error) {
         const committedHere = this.session.events.slice(committed).some(event => ENGINE_COMMIT_TYPES.has(event.type) && event.data.turn === turn && event.data.step === step)
