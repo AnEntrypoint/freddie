@@ -98,6 +98,7 @@ export class FxEngine {
       case 'text_delta': return recorder.text('text', event.text)
       case 'reasoning_delta': return recorder.text('reasoning', event.text)
       case 'usage': return recorder.usage(usageOf(event.usage))
+      case 'tool_input_delta': return recorder.toolInputDelta(event.id, event.name, event.delta)
       case 'tool_start': return recorder.toolCall(event.id, event.name, event.input)
       default: return undefined
     }

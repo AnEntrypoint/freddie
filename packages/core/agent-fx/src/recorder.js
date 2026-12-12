@@ -13,6 +13,7 @@ export class MessageRecorder {
   blocks = []
   unclaimed = []
   announced = new Set()
+  started = new Set()
   open
   pendingUsage
   chunkSeqs = []
@@ -52,8 +53,26 @@ export class MessageRecorder {
     this.emit({ type: DELTA_TYPES[kind], index, text })
   }
 
+  toolInputDelta(id, name, delta) {
+    const current = this.open === undefined ? undefined : this.blocks[this.open]
+    const index = current?.type === 'tool-call' && current.id === id
+      ? this.open
+      : this.openBlock({ type: 'tool-call', id, name, arguments: '' })
+    this.blocks[index].arguments += delta
+    this.announced.add(id)
+    this.emit({ type: 'tool-call-delta', index, id, name, argumentsDelta: delta })
+  }
+
   toolCall(id, name, input) {
-    if (this.announced.has(id)) return
+    if (this.started.has(id)) return
+    this.started.add(id)
+    const streamed = this.blocks.findIndex(block => block.type === 'tool-call' && block.id === id)
+    if (streamed >= 0) {
+      const block = this.blocks[streamed]
+      if (this.open === streamed) this.closeOpen()
+      this.unclaimed.push(block)
+      return
+    }
     this.announced.add(id)
     const block = { type: 'tool-call', id, name, arguments: JSON.stringify(input ?? {}) }
     const index = this.openBlock(block)
