@@ -5,7 +5,7 @@ import { toGmMessages, toGmTools } from './messages.js'
 const usageOf = (raw) => {
   const cacheRead = raw.cacheReadTokens
   return {
-    inputTokens: raw.inputTokens - (cacheRead ?? 0),
+    inputTokens: raw.inputTokens,
     outputTokens: raw.outputTokens,
     ...cacheRead === undefined ? {} : { cacheReadTokens: cacheRead },
     ...raw.cacheWriteTokens === undefined ? {} : { cacheWriteTokens: raw.cacheWriteTokens },
@@ -48,6 +48,7 @@ export class GmEngine {
         onDelta: (delta) => {
           if (delta.type === 'reasoning_delta') recorder.text('reasoning', delta.delta)
           else if (delta.type === 'text_delta') recorder.text('text', delta.delta)
+          else if (delta.type === 'tool_args_delta') recorder.toolInputDelta(delta.id ?? `index_${delta.index}`, delta.name, delta.delta)
         },
       })
       recorder.usage(usageOf(reply.usage))
@@ -55,8 +56,11 @@ export class GmEngine {
         recorder.flush(finishKindOf(reply.stopReason))
         return reply.stopReason === 'max_output_tokens' ? { kind: 'max-tokens' } : { kind: 'completed' }
       }
-      messages.push({ role: 'assistant', text: reply.text, toolCalls: reply.toolCalls })
-      for (const call of reply.toolCalls) recorder.toolCall(call.id, call.name, call.input)
+      messages.push({ role: 'assistant', text: reply.text, reasoning: reply.reasoning, toolCalls: reply.toolCalls })
+      for (const call of reply.toolCalls) {
+        recorder.adopt(call.id)
+        recorder.toolCall(call.id, call.name, call.input)
+      }
       recorder.flush(FINISH_KINDS.toolCalls)
       let concluded = false
       for (const call of reply.toolCalls) {

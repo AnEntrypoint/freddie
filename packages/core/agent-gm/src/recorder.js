@@ -81,6 +81,12 @@ export class MessageRecorder {
     this.unclaimed.push(block)
   }
 
+  adopt(callId) {
+    if (this.blocks.some(block => block.type === 'tool-call' && block.id === callId)) return
+    const streamed = this.blocks.find(block => block.type === 'tool-call' && String(block.id).startsWith('index_'))
+    if (streamed !== undefined) streamed.id = callId
+  }
+
   claim(executionId, name) {
     const at = this.unclaimed.findIndex(block => block.id === executionId)
     const index = at >= 0 ? at : this.unclaimed.findIndex(block => block.name === name)
