@@ -34,7 +34,7 @@ for (const [seam, key] of seams) if (!nodeImports.has(key)) fail('runtime-node d
 for (const key of nodeImports) if (table[key]?.seam === undefined) fail('runtime-node imports ' + key + ' with no alias row')
 for (const name of readdirSync(SRC).filter((file) => file.endsWith('.js'))) {
   for (const match of readFileSync(join(SRC, name), 'utf8').matchAll(SPECIFIER)) {
-    if (keyOf(match[2]) !== undefined) fail('src/' + name + ' imports ' + match[2] + ': the shipped runtime reads fx:host only')
+    if (keyOf(match[2]) !== undefined) fail('src/' + name + ' imports ' + match[2] + ': the runtime package reads its seams only')
   }
 }
 

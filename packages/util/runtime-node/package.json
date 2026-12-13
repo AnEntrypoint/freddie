@@ -1,6 +1,6 @@
 {
   "name": "@freddie/freddie-runtime-node",
-  "description": "The Node host backend of the runtime seam: installs Node's built-in modules as the runtime for Node-run hosts (the CLI and the worker threads); the runtime package itself reads fx:host only",
+  "description": "The Node host backend of the runtime seam: installs Node's built-in modules as the runtime for Node-run hosts (the CLI and the worker threads)",
   "version": "0.1.1-rc.2",
   "publishConfig": {
     "access": "public"

@@ -3,9 +3,9 @@ import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
-const OUTPUT = join(ROOT, 'fx.importmap.json')
+const OUTPUT = join(ROOT, 'importmap.json')
 const write = process.argv.includes('--write')
-const { fx, packages } = JSON.parse(readFileSync(join(ROOT, 'plugins.manifest.json'), 'utf8'))
+const { importmap: cfg, packages } = JSON.parse(readFileSync(join(ROOT, 'plugins.manifest.json'), 'utf8'))
 
 const byName = new Map()
 for (const [dir, entry] of Object.entries(packages)) {
@@ -78,9 +78,9 @@ function visit(file) {
       visit(relative(ROOT, withExtension(resolve(dirname(absolute), spec))))
       continue
     }
-    if (spec === 'fx:host' || spec.startsWith('node:') || !/^@?[\w.-]+(\/[\w.-]+)*$/.test(spec)) continue
+    if (spec.startsWith('node:') || !/^@?[\w.-]+(\/[\w.-]+)*$/.test(spec)) continue
     bare.add(spec)
-    const target = fx.overrides[spec] ?? workspaceTarget(packageNameOf(spec), spec.slice(packageNameOf(spec).length))
+    const target = cfg.overrides[spec] ?? workspaceTarget(packageNameOf(spec), spec.slice(packageNameOf(spec).length))
     if (target !== undefined) {
       visit(target)
       continue
@@ -92,8 +92,8 @@ function visit(file) {
   }
 }
 
-for (const seed of fx.tests) visit(seed)
-for (const dir of fx.bundles ?? []) {
+for (const seed of cfg.tests) visit(seed)
+for (const dir of cfg.bundles ?? []) {
   const { dependencies = {} } = JSON.parse(readFileSync(join(ROOT, dir, 'package.json'), 'utf8'))
   const own = JSON.parse(readFileSync(join(ROOT, dir, 'package.json'), 'utf8')).name
   for (const name of [own, ...Object.keys(dependencies)]) {
@@ -106,7 +106,7 @@ for (const dir of fx.bundles ?? []) {
   }
 }
 
-const imports = { ...fx.overrides }
+const imports = { ...cfg.overrides }
 for (const [spec, path] of externals) if (!(spec in imports)) imports[spec] = path
 for (const spec of [...bare].sort()) {
   if (spec in imports) continue
@@ -117,5 +117,5 @@ for (const spec of [...bare].sort()) {
 const text = `${JSON.stringify({ imports }, null, 2)}\n`
 const current = existsSync(OUTPUT) ? readFileSync(OUTPUT, 'utf8') : ''
 if (write) writeFileSync(OUTPUT, text)
-console.log(`fx.importmap.json: ${Object.keys(imports).length} entries from ${seen.size} files, ${current === text ? 'unchanged' : write ? 'rewritten' : 'drifted'}`)
+console.log(`importmap.json: ${Object.keys(imports).length} entries from ${seen.size} files, ${current === text ? 'unchanged' : write ? 'rewritten' : 'drifted'}`)
 if (!write && current !== text) process.exit(1)

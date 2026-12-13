@@ -47,7 +47,7 @@ Configured agents start automatically. A model call requires both `provider` and
 
 ### Agent engine seam
 
-When a service named `agentEngine` exists, `step` builds and logs the request as usual and hands the step to `agentEngine.step({ request, turn, step, signal, session, runToolCall })` instead of streaming from `ctx.llm`. `runToolCall(block, signal)` runs one tool call through the loop's own pipeline and returns `{ content, isError, concluded }`. No plugin provides it by default, so the native loop is the default; [`@freddie/freddie-agent-fx`](../agent-fx/README.md) provides it over `fx:host/agent`.
+When a service named `agentEngine` exists, `step` builds and logs the request as usual and hands the step to `agentEngine.step({ request, turn, step, signal, session, runToolCall })` instead of streaming from `ctx.llm`. `runToolCall(block, signal)` runs one tool call through the loop's own pipeline and returns `{ content, isError, concluded }`. No plugin provides it by default, so the native loop is the default; [`@freddie/freddie-agent-gm`](../agent-gm/README.md) provides it over gm-lib's engine.
 
 ### Internal concrete driver
 

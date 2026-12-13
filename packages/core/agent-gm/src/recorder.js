@@ -90,7 +90,7 @@ export class MessageRecorder {
   claim(executionId, name) {
     const at = this.unclaimed.findIndex(block => block.id === executionId)
     const index = at >= 0 ? at : this.unclaimed.findIndex(block => block.name === name)
-    if (index < 0) throw new Error(`fx executed tool "${name}" (${executionId}) without a tool_start for it`)
+    if (index < 0) throw new Error(`engine executed tool "${name}" (${executionId}) without a tool_start for it`)
     return this.unclaimed.splice(index, 1)[0]
   }
 

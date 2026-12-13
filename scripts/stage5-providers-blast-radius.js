@@ -5,9 +5,9 @@ import { fileURLToPath } from 'node:url'
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const FAMILY = {
   '@freddie/freddie-llm': 'core message and provider types: stays',
-  '@freddie/freddie-llm-deepseek': 'the live model provider on the runtime-node path: stays until fx:host/agent serves the model calls',
-  '@freddie/freddie-llm-pi-ai': 'user-configured multi-provider adapter (settings namespace llm-pi-ai): stays until fx providers replace it',
-  '@freddie/freddie-llm-retry': 'retry wrapper around the provider calls: stays until fx retries are verified',
+  '@freddie/freddie-llm-deepseek': 'the live model provider on the runtime-node path: stays until the gm-lib engine serves the model calls',
+  '@freddie/freddie-llm-pi-ai': 'user-configured multi-provider adapter (settings namespace llm-pi-ai): stays until gm-lib providers replace it',
+  '@freddie/freddie-llm-retry': 'retry wrapper around the provider calls: stays until gm-lib retries are verified',
   '@freddie/freddie-token-meter': 'context meter the browser reads for every session: stays on the host',
 }
 const SKIP = new Set(['node_modules', '.git', 'runs', '.playwriter', '.gm', 'vendor', 'vendor-modules', '.artifacts', '.agents'])

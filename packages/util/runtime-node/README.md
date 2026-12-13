@@ -2,9 +2,9 @@
 
 The Node host backend of the runtime seam. `src/node.js` builds the 25-member runtime object from Node's built-in modules; `src/install-node.js` installs it through `installRuntime` from `@freddie/freddie-runtime`. Node hosts import `@freddie/freddie-runtime-node/install-node` as their first import: `apps/cli/src/bin.js`, `framework/cordis-cli/bin.js` and the worker entries of code-runtime-worker-thread, inspector and workflow-worker-thread.
 
-## Transitional
+## Role
 
-`@freddie/freddie-runtime` reads `fx:host` only. This package exists because `fx freddie <profile>` (the fx-freddie spec, Stage 6) does not exist yet, so the CLI still runs under Node. Delete it when that command lands: remove the package, switch its five consumers to whatever fx installs, and drop their dependency lines and the lockfile links.
+`@freddie/freddie-runtime` has no host of its own. This package builds the runtime object from Node's built-in modules, and Node hosts install it as their first import, so the CLI runs on Node.
 
 ## Guard
 

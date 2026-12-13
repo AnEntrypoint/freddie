@@ -4,33 +4,6 @@ undefined
 
 Ledger: the txiki engine was removed; edge.js is the engine. Txiki-specific sections and lines were deleted with the removal; this line is the record.
 
-## Rank 4 and rank 6 adapter: the adapter against the live fx:host, rows from fx's verb table (2026-11-25)
-
-fx answered the held-rank list (specs/queue/fx.md, numbered items 1 to 11). Delivered in fx's tree and used here: the verb table (fx 61c4d3b8, docs/verb-table.md), the tool table in docs/host-interface.md section 2, the tool listing (efa5fcce), the compaction of run_code (528d8d96) and the PreToolUse and PostToolUse once per inner verb (c0b04460). Not delivered: fx:host's row set (13 of 25 provided), SQLite, pty, watch, the server side of networking, the HTTP and WebSocket server, the Anthropic endpoint, fx js, the loader and reload, the journal (item 8), the background task (item 9), and the uncommitted file-mutation change (item 6).
-
-What changed (Phase A, lanmower, pre-alpha breaking):
-- The adapter read a host shape fx does not have: capabilities as an object of present flags, and namespaces such as fs and proc at the top level. Checked against the live `fx run-code` host: `capabilities` is a list of 15 names (tools, verbs and 13 Node module names); `tools` is an object of 47 functions; `verbs` is an object of 22 functions; `modules` maps each of the 13 module names to its implementation. The adapter now reads that shape. Breaking: the table's rows change (capability, source, key and reason replace the old ids and flags; `callable`, `flags`, the old `$list` branch and the `net.tls` and `net.ws` flags are removed).
-- The table has 25 rows: 13 register on the live host and 12 are gaps, each with a reason. The 22 host verbs map to the capability each serves (`VERB_BACKS`). `process` is a row (fx's status table lists it, and the module is live).
-- `AgentSwarm` is the one published tool the live catalog leaves out (model_visible false in fx's tools.zig). It is named in `UNREPORTED_TOOLS`, not silently dropped.
-- Scratch: the probe and the mutants ran in /workspace/tmp/freddie; the fx binary is fx's zig-out build (2026-11-25 12:27).
-
-Witnesses (this tree):
-- `node test/adapter.js`: 11 of 11 cases pass.
-- `node test/fx-table.js`: 48 tool names from fx's docs, 22 host verbs, 1 tool the host leaves out; exit 0.
-- `fx run-code --file packages/host/host-adapter/scripts/fx-live-check.mjs`: 11 of 11 checks ok on the live host (version, capability list, tools, verbs, modules, and the plan matches the stub); 13 register, 12 gaps, 0 absent, 8 unknown; exit 0.
-
-Red checks (each run once, the file restored, byte-identical to its backup):
-- live check, stub drops Bash: exit 1, FAIL tools.
-- adapter, gap rows registered: exit 1, the gap-rows case fails.
-- table, tools.shell loses Bash: exit 1, the tool-rows case fails.
-
-Not done: rank 4's runtime rewrite (packages/util/runtime on fx:host) waits on fx items 1, 2 and 4. Rank 5 waits on items 2, 3 and 4 and on the browser go. Rank 6's Stage 5 cuts are not started: the sessions cut waits on item 8, the subagent cut on item 9, and the permission and sandbox cut on item 6. The providers, agent loop and tools cuts are not yet checked against fx's delivered list.
-
-
-## Held ranks: what they wait on (2026-11-25)
-
-The full list is in docs/held-ranks.md (copied from the freddie queue file). Nothing is started. Ranks 4 to 6 wait on fx; the list there names fx's stages and files. Ranks 10 and 11 each wait on one owner decision. Witness for this entry: docs/held-ranks.md is the queue text, and the commit that adds it has no code change.
-
 ## Rank 9 under the maximal-scope rule: names nobody else names lose the export keyword (2026-11-25)
 
 Standing rules: /workspace/hyperagent/docs/peer-rules.md. Rank 9 was left as it was under the smaller scope (no line count changes). The owner's rule is maximal scope, so it is done here, with one breaking change recorded below.
@@ -90,7 +63,7 @@ Browser witness, ticket freddie-browser with GATE_QUICK=1 (result /workspace/tmp
 
 Witnesses and reds for 62a0f174. packages/util/values/test/plain-records.js (window step plain-records) checks 18 cases: literals, null-prototype objects, arrays, class instances, a forged-constructor prototype, a lookalike constructor, a non-native function named Object, an array with a null prototype, array subclasses. Reds plain-record-native-constructor and plain-record-array each fail it. packages/core/tools/test/json-schema.js (step tools-json-schema) gives the same verdicts as before on 7 schemas (it passes on the tree before the change and after), red tools-schema-plain-record fails it. The cordis host runner guard has no test of its own; it shares the same functions, and its profile boot is covered by the baseline.
 
-Left, with the reason: the remaining ranked items wait on others (edgejs go, fx, owner, browser); the 274 export-only names change no line count; worker-json.js keeps its own copy of the prototype checks on purpose (it runs inside the sandbox worker and may import only intrinsics).
+Left, with the reason: the remaining ranked items wait on others (edgejs go, owner, browser); the 274 export-only names change no line count; worker-json.js keeps its own copy of the prototype checks on purpose (it runs inside the sandbox worker and may import only intrinsics).
 
 ## This pass, started now (rank 1)
 
@@ -353,103 +326,6 @@ Ten `.ts` tokens remain in package READMEs. `git log --all -- <path>` reports ea
 - Ten `.ts` tokens in package READMEs name dsh-predecessor or removed-test files that never existed in this repository; each sentence needs an editorial decision about its historical claim.
 - Ignored `node_modules` directories remain on disk under 26 removed package directories; they are untracked and were left.
 
-## fx split Phase A: dedup merges (2026-11-18)
-
-Local commits as lanmower. Each row names the files and the Phase B witness it needs. The witnesses run in Phase B, after the fx side is pushed.
-
-| Commit | Change | Files | Phase B witness |
-|---|---|---|---|
-| 94471ada | runner-failure classifier moved into sandbox-policy | packages/sandbox/sandbox-policy/src/index.js, src/runner-failure.js, package.json; packages/shell/bash-sandbox and pwsh-sandbox src/index.js, package.json, AGENTS.md; helpers.js removed from both | import both sandboxes and read classifyRunnerFailure from @freddie/freddie-sandbox-policy; pnpm run publint |
-| de79ae6c | typert json parameter: one typert-parameter.js per package | packages/api/remote-stream, session-controller and terminal-controller: src/typert-parameter.js, typert.host.js, typert.remote-client.js, package.json | boot the web profile and read the remoteStream, session list and terminal list endpoints; pnpm run publint |
-| f4f3664b | passthrough stub shared by sessions and terminals schemas | packages/host/apiproxy/src/api/passthrough.js, sessions.schema.js, terminals.schema.js | import the apiproxy api index and parse one session list and one terminal list request; pnpm run publint |
-| 1e216623 | lastStep shared by turn-error and turn-max-tokens | packages/client/ui-conversation/src/client/conversation-nodes/common.js, turn-error.js, turn-max-tokens.js | boot the web profile and render a turn that ends in error and one that hits max tokens in the browser, with no console errors |
-
-Also see docs/fx-split.md for the inventory and the proposed merges that were not made.
-
-## fx split Phase A: runtime adapter (2026-11-18)
-
-Local commits as lanmower, none pushed in Phase A. Each commit routes agent-side Node built-ins through @freddie/freddie-runtime. The Phase B witness is in the last column; Phase B runs it on the final tree, after pnpm install updates the lockfile for the new dependency.
-
-| Commit | Change | Files | Phase B witness |
-|---|---|---|---|
-| f908497 |  feat(runtime): add the runtime adapter for agent-side Node built-ins | 32 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| bf91122 |  refactor(apps/cli): route agent-side Node built-ins through the runtime adapter | 2 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| 2c8bc8f |  refactor(framework): route agent-side Node built-ins through the runtime adapter | 14 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| a023d88 |  refactor(acp): route agent-side Node built-ins through the runtime adapter | 3 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| 1b8ec00 |  refactor(api): route agent-side Node built-ins through the runtime adapter | 13 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| 91502a8 |  refactor(attachment): route agent-side Node built-ins through the runtime adapter | 6 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| b626978 |  refactor(boot): route agent-side Node built-ins through the runtime adapter | 7 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| 5705eff |  refactor(bundle): route agent-side Node built-ins through the runtime adapter | 4 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| e0a2b0c |  refactor(code-runtime): route agent-side Node built-ins through the runtime adapter | 5 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| 37fca63 |  refactor(compaction): route agent-side Node built-ins through the runtime adapter | 4 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| 9a33d8f |  refactor(context): route agent-side Node built-ins through the runtime adapter | 15 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| f98d8c8 |  refactor(core): route agent-side Node built-ins through the runtime adapter | 7 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| 2278d74 |  refactor(credentials): route agent-side Node built-ins through the runtime adapter | 2 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| 4fa989f |  refactor(examples): route agent-side Node built-ins through the runtime adapter | 3 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| 3a1cfda |  refactor(experimental): route agent-side Node built-ins through the runtime adapter | 8 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| 350f700 |  refactor(extensions): route agent-side Node built-ins through the runtime adapter | 8 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| 30a6123 |  refactor(feedback): route agent-side Node built-ins through the runtime adapter | 2 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| fe3e509 |  refactor(fs): route agent-side Node built-ins through the runtime adapter | 15 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| b2787ea |  refactor(goal): route agent-side Node built-ins through the runtime adapter | 6 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| f1ad697 |  refactor(host): route agent-side Node built-ins through the runtime adapter | 26 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| 5c6d189 |  refactor(identity): route agent-side Node built-ins through the runtime adapter | 2 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| 72b6cb8 |  refactor(interaction): route agent-side Node built-ins through the runtime adapter | 4 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| d165d4e |  refactor(llm): route agent-side Node built-ins through the runtime adapter | 11 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| 21baa2e |  refactor(mcp): route agent-side Node built-ins through the runtime adapter | 2 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| 9d5938b |  refactor(preset): route agent-side Node built-ins through the runtime adapter | 7 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| 7bad6c9 |  refactor(runtime-diagnostics): route agent-side Node built-ins through the runtime adapter | 5 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| eda9521 |  refactor(sandbox): route agent-side Node built-ins through the runtime adapter | 17 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| cf95625 |  refactor(sdk): route agent-side Node built-ins through the runtime adapter | 5 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| 48bb532 |  refactor(session): route agent-side Node built-ins through the runtime adapter | 15 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| 652fdbe |  refactor(session-query): route agent-side Node built-ins through the runtime adapter | 3 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| 451c8dc |  refactor(settings): route agent-side Node built-ins through the runtime adapter | 4 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| 81cfcce |  refactor(shell): route agent-side Node built-ins through the runtime adapter | 13 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| b4c0eba |  refactor(skill): route agent-side Node built-ins through the runtime adapter | 6 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| c272b1a |  refactor(spill): route agent-side Node built-ins through the runtime adapter | 5 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| 7b42722 |  refactor(storage): route agent-side Node built-ins through the runtime adapter | 4 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| 13a5456 |  refactor(subagent): route agent-side Node built-ins through the runtime adapter | 13 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| a94799f |  refactor(subprocess): route agent-side Node built-ins through the runtime adapter | 8 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| edda7d8 |  refactor(terminal): route agent-side Node built-ins through the runtime adapter | 3 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| 62986a0 |  refactor(typert): route agent-side Node built-ins through the runtime adapter | 2 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| 6ebf0d4 |  refactor(util): route agent-side Node built-ins through the runtime adapter | 10 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| 048a8e3 |  refactor(web): route agent-side Node built-ins through the runtime adapter | 6 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| 99baf7d |  refactor(workflow): route agent-side Node built-ins through the runtime adapter | 5 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-| 05f1653 |  refactor(workspace): route agent-side Node built-ins through the runtime adapter | 4 | publint; baseline dumps identical; web boot; import smoke of the changed package |
-
-Inventory and per-file uses: docs/fx-split.md, section Node-only uses in agent-side code.
-
-## fx split Phase B: runtime adapter on the final tree (2026-11-18)
-
-Run with runs/analysis/baseline.mjs and runs/analysis/phaseB.sh on the tree after the adapter, the 41 group commits, the entry fix c971f13d and the lockfile commit. DEEPSEEK_API_KEY is not set on this host, so the headless profile stops at its credential gate, as its no-key witness expects.
-
-| Check | Result | Evidence |
-|---|---|---|
-| install | PASS | Already up to date / Done in 326ms using pnpm v11.7.0 |
-| publint | PASS | All good! / $ node scripts/publint-all.js |
-| third-party-notices | PASS | gen-third-party-notices: THIRD_PARTY_NOTICES.md is up to date. / $ node scripts/gen-third-party-notices.js --check |
-| rescope-vendor-check | PASS | rescope-vendor: post-state verified — no residue, every exact edit landed, idempotent. / $ node scripts/rescope-vendor.js --check |
-| release-verify-freddie | PASS | @freddie/freddie-client-runtime -> @freddie/freddie-host-apiproxy / release verify: family freddie, 235 member(s), 0.1.1-rc.2, publish order resolved, |
-| release-verify-vendor | PASS | @freddie/cordis-plugin-loader -> @freddie/cordis / release verify: family vendor, 10 member(s), 9 versions, publish order resolved, 2 peer declaration |
-| cli-help | PASS | / 0.1.1-rc.2 |
-| dump-web | PASS | bytes 20138 md5 ec3165180a7193232905f7b115d1786b |
-| dump-headless | PASS | bytes 13257 md5 6067aa2192eaff47da8de1ae597d9882 |
-| dump-acp | PASS | bytes 12918 md5 4668262cf13066c3639e2a376b48de81 |
-| dump-sdk | PASS | bytes 13077 md5 fe0324ee81713a18fc899c0c1818a508 |
-| headless-no-key | PASS | freddie: MISSING_CREDENTIAL: llm-deepseek: no API key for provider route "deepseek-official"; store DEEPSEEK_API_KEY through the credentials service ( |
-| acp-initialize | PASS | {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1,"agentInfo":{"name":"freddie-acp","version":"0.0.1"},"agentCapabilities":{"promptCapabilities":{ |
-| sdk-initialize | PASS | {"jsonrpc":"2.0","id":1,"result":{"serverInfo":{"name":"freddie-sdk-runtime","version":"0.0.1"}}} |
-| demo-acp | PASS | {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1,"agentInfo":{"name":"freddie-acp","version":"0.0.1"},"agentCapabilities":{"promptCapabilities":{ |
-| demo-cordis-acp | PASS | {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1,"agentInfo":{"name":"freddie-acp","version":"0.0.1"},"agentCapabilities":{"promptCapabilities":{ |
-| demo-code-mode | PASS | {"jsonrpc":"2.0","id":1,"result":{"protocolVersion":1,"agentInfo":{"name":"freddie-acp","version":"0.0.1"},"agentCapabilities":{"promptCapabilities":{ |
-| web-boot | PASS | GET / 200 htmlBytes 48902 assets200 261 bad [] |
-| demo-cordis-web | PASS | GET / 200 htmlBytes 48902 assets200 261 bad [] |
-| import-smoke | PASS | 249 packages, ok 247, failing 2: freddie-client-ui-primitives,freddie-client-web |
-
-import-smoke is informational: 247 of 249 packages import. The two failures are the browser-only client entries @freddie/freddie-client-ui-primitives (HTMLElement is not defined in Node) and @freddie/freddie-client-web (Cannot find package webjsx); neither file changed in this stage.
-
-Live headless boot: node apps/cli/src/bin.js --profile headless "Reply with the word ready." exits 1 with MISSING_CREDENTIAL, as expected without a key.
-
-
 ## Phase A: object path witness (stage-1 case 'stream.Writable objectMode passes objects and numbers to _write'), 2026-11-19
 
 Gap from the previous report: the case was red under no mutation. A new mutation breaks the object path in Writable's objectMode entry (the chunk is turned into a Buffer of its string form before it reaches _write), and the case turns red. Restored with cmp (identical to the committed source) and git status (clean).
@@ -465,8 +341,6 @@ The earlier note (the case is a regression witness only) is superseded: it is no
 Cause: runs/analysis/createreadstream-options-node.mjs set out.autoCloseFalse = ev4, the live array, and then called tmp.destroy() and waited 50 ms before printing. The destroy emits close into that same array, so the printed result showed data, end, close. Node was not closing on its own: the variant probe (runs/analysis/createreadstream-autoclose-variants-node.mjs) copies the array before destroy and shows data and end with no close, with and without the new listeners, at 150, 200 and 1000 ms.
 
 Fix: out.autoCloseFalse = [...ev4] before the destroy. The buggy output is kept as runs/analysis/createreadstream-options-node.buggy-snapshot.out. The fixed probe runs once in the Phase B window below; the result is recorded there.
-
-Correction in the docs: fx-split 7u and 7v, and the flags Phase B note, now say autoClose: false gives data and end with no close and the fd still open (the variant probe is the source).
 
 ## Dedup and dead code (Phase A): parity summary reads nested arrays
 

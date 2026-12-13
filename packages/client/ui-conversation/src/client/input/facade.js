@@ -239,27 +239,27 @@ export class SessionInputShell {
   }
 
   run(effects) {
-    for (const fx of effects) this.execute(fx)
+    for (const effect of effects) this.execute(effect)
     this.publish()
   }
 
-  execute(fx) {
-    switch (fx.type) {
+  execute(effect) {
+    switch (effect.type) {
       case 'notice': {
         this.noticeSeq += 1
-        this.notices.set({ level: fx.level, text: fx.text, seq: this.noticeSeq })
+        this.notices.set({ level: effect.level, text: effect.text, seq: this.noticeSeq })
         return
       }
       case 'adjudicate': {
-        this.adjudicate(fx.attempt, fx.draft)
+        this.adjudicate(effect.attempt, effect.draft)
         return
       }
       case 'begin-submit': {
-        this.beginSubmit(fx.attempt, fx.claim, fx.args)
+        this.beginSubmit(effect.attempt, effect.claim, effect.args)
         return
       }
       case 'default-sink': {
-        this.sinkSerialized(fx.attempt, fx.draft, fx.mode)
+        this.sinkSerialized(effect.attempt, effect.draft, effect.mode)
         return
       }
       default:

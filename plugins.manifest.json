@@ -1,10 +1,9 @@
 {
-  "fx": {
+  "importmap": {
     "tests": [
       "framework/cordis/test/emit-contained.mjs",
       "packages/client/ui-settings-plugins/test/card-form.mjs",
       "packages/core/tools/test/json-schema.mjs",
-      "packages/host/host-adapter/test/adapter.mjs",
       "packages/typert/loader/test/manifest.mjs",
       "packages/api/remote-stream/src/typert.host.js",
       "apps/cli/src/bin.js"
@@ -1620,14 +1619,6 @@
         ".": "src/index.js"
       },
       "srcWildcard": true,
-      "files": [
-        "src/*.js"
-      ]
-    },
-    "packages/host/host-adapter": {
-      "entries": {
-        ".": "src/index.js"
-      },
       "files": [
         "src/*.js"
       ]

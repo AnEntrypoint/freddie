@@ -62,9 +62,9 @@ importers:
       '@freddie/freddie-acp-app':
         specifier: '*'
         version: link:../../packages/bundle/acp-app
-      '@freddie/freddie-agent-fx':
+      '@freddie/freddie-agent-gm':
         specifier: '*'
-        version: link:../../packages/core/agent-fx
+        version: link:../../packages/core/agent-gm
       '@freddie/freddie-agent-instructions':
         specifier: '*'
         version: link:../../packages/context/agent-instructions
@@ -984,9 +984,9 @@ importers:
       '@freddie/freddie-agent-default-model':
         specifier: '*'
         version: link:../../core/agent-default-model
-      '@freddie/freddie-agent-fx':
+      '@freddie/freddie-agent-gm':
         specifier: '*'
-        version: link:../../core/agent-fx
+        version: link:../../core/agent-gm
       '@freddie/freddie-agent-instructions':
         specifier: '*'
         version: link:../../context/agent-instructions
@@ -3664,11 +3664,14 @@ importers:
         specifier: '*'
         version: link:../../settings/settings
 
-  packages/core/agent-fx:
+  packages/core/agent-gm:
     dependencies:
       '@freddie/schemastery':
         specifier: link:../../../framework/schemastery
         version: link:../../../framework/schemastery
+      gm-lib:
+        specifier: github:AnEntrypoint/gm-lib
+        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/be6cf8ddd64670d3f905bba043568d898e0603c1
     devDependencies:
       '@freddie/cordis':
         specifier: '*'
@@ -4855,15 +4858,6 @@ importers:
       '@freddie/freddie-host-webserver':
         specifier: '*'
         version: link:../webserver
-
-  packages/host/host-adapter:
-    devDependencies:
-      '@freddie/cordis':
-        specifier: '*'
-        version: link:../../../framework/cordis
-      '@freddie/freddie-runtime':
-        specifier: '*'
-        version: link:../../util/runtime
 
   packages/host/open-in-app:
     dependencies:
@@ -8297,6 +8291,12 @@ packages:
     resolution: {integrity: sha512-sTSfBjoXBp89JvIKIefqw7U2CCebsc74kiY6awiGogKtoSGbgjYE/G/+l9sF3MWFPNc9IcoOC4ODfKHfxFmp0g==}
     engines: {node: '>= 0.4'}
 
+  gm-lib@https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/be6cf8ddd64670d3f905bba043568d898e0603c1:
+    resolution: {gitHosted: true, integrity: sha512-vlKQVGJFvsOZze4uKEY/VQVySJeOjAuDNSi6TEkJZJO1Q7fPpuQp1hwcl96Sd13Gmq/TbCYsEHrmS+WMPITmUg==, tarball: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/be6cf8ddd64670d3f905bba043568d898e0603c1}
+    version: 0.1.0
+    engines: {node: '>=22'}
+    hasBin: true
+
   google-auth-library@10.9.1:
     resolution: {integrity: sha512-i1ydyHrqcIxXkWh/uBmVkzCvIuq5yiK2ATndIe5XxKholrG/MTYP9xGYka4sQhrbIAgGjL2B6NOE7rFaiF3fXw==}
     engines: {node: '>=18'}
@@ -10065,6 +10065,8 @@ snapshots:
     dependencies:
       dunder-proto: 1.0.1
       es-object-atoms: 1.1.2
+
+  gm-lib@https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/be6cf8ddd64670d3f905bba043568d898e0603c1: {}
 
   google-auth-library@10.9.1:
     dependencies:

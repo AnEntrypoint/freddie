@@ -3,13 +3,12 @@ import { spawn } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { BIN } from './harness.js'
 import { assertGone, killGroup, reap, track } from './procs.js'
 
 const PLAIN_LOG = "- id: session-persistence-jsonl\n  config:\n    root: !!js freddieHomePath('sessions')\n    compression: none\n"
 
-export async function startWeb({ prepare, respond, fx = false, permissionMode }) {
+export async function startWeb({ prepare, respond }) {
   const work = mkdtempSync(join(tmpdir(), 'web-witness-'))
   const workspace = join(work, 'workspace')
   mkdirSync(workspace)
@@ -28,11 +27,7 @@ export async function startWeb({ prepare, respond, fx = false, permissionMode })
     })
   })
   await new Promise(resolve => model.listen(0, '127.0.0.1', resolve))
-  const repoRoot = fileURLToPath(new URL('../../../../', import.meta.url))
-  const fxArgs = permissionMode === undefined ? [] : ['--permission-mode', permissionMode]
-  const command = fx
-    ? [requireFxBin(), ['freddie', '--js-root', repoRoot, ...fxArgs, '--patch', overlay, '--profile', 'web', '--no-open', '--port', '0']]
-    : [process.execPath, [BIN, '--patch', overlay, '--profile', 'web', '--no-open', '--port', '0']]
+  const command = [process.execPath, [BIN, '--patch', overlay, '--profile', 'web', '--no-open', '--port', '0']]
   const child = spawn(command[0], command[1], {
     cwd: workspace,
     env: {
@@ -88,10 +83,4 @@ export async function startWeb({ prepare, respond, fx = false, permissionMode })
     throw new Error('the session never went idle')
   }
   return { base, call, stop, idle, requests, context, output: () => output, assertGone: () => assertGone(child, work), pid: child.pid, kill: () => killGroup(child.pid) }
-}
-
-function requireFxBin() {
-  const fx = process.env.FX_BIN
-  if (!fx) throw new Error('FX_BIN must name the fx binary')
-  return fx
 }

@@ -27,7 +27,7 @@ function userMessage(content, source = { kind: 'user' }) {
   return createUserMessage({ content, source })
 }
 
-function assistantMessage(content, model = 'fx-1') {
+function assistantMessage(content, model = 'fixture-1') {
   return createAssistantMessage({
     content,
     source: { provider: 'fixture', model },
@@ -303,7 +303,7 @@ function buildAlphaLog() {
     if (withReasoning) blocks.push({ type: 'reasoning', text: `Reasoning ${turn}: this is a collapsible block of reasoning content.` })
     blocks.push({ type: 'text', text: turn === 59 ? MARKDOWN_FIXTURE : `Answer ${turn}: this is fixture-generated history reply text.` })
     if (withTool) {
-      const callId = `fx-call-${turn}`
+      const callId = `fixture-call-${turn}`
       blocks.push({ type: 'tool-call', id: callId, name: 'echo', arguments: `{"text":"turn ${turn}"}` })
       push({ type: 'assistant/message', surfaceOp: 'append', data: { turn, step: 0, message: assistantMessage(blocks) } })
       push({ type: 'tool/call', data: { turn, step: 0, callId, name: 'echo', arguments: `{"text":"turn ${turn}"}` } })
@@ -319,7 +319,7 @@ function buildAlphaLog() {
     push({ type: 'turn/end', data: { turn, reason: { kind: 'completed' } } })
   }
   const toolTurn = (turn, name, args, resultText) => {
-    const callId = `fx-call-${turn}`
+    const callId = `fixture-call-${turn}`
     push({ type: 'turn/start', data: { turn } })
     push({ type: 'user/message', surfaceOp: 'append', data: userMessage(text(`Question ${turn}: ${name} sample.`)) })
     push({ type: 'step/start', data: { turn, step: 0 } })
@@ -349,8 +349,8 @@ function buildAlphaLog() {
     images: 73,
     todo: 74,
   })
-  toolTurn(SAMPLE_TURN.twoLineTerminalFallbackRow, 'fx-bash', '{"command":"ls -la\\necho done","cwd":"/tmp/fixture"}', 'total 2\ndrwxr-xr-x fixture\n-rw-r--r-- demo.txt')
-  toolTurn(SAMPLE_TURN.fallbackWrite, 'fx-write', '{"path":"notes/demo.txt","content":"hello fixture\\n"}', 'wrote notes/demo.txt')
+  toolTurn(SAMPLE_TURN.twoLineTerminalFallbackRow, 'fixture-bash', '{"command":"ls -la\\necho done","cwd":"/tmp/fixture"}', 'total 2\ndrwxr-xr-x fixture\n-rw-r--r-- demo.txt')
+  toolTurn(SAMPLE_TURN.fallbackWrite, 'fixture-write', '{"path":"notes/demo.txt","content":"hello fixture\\n"}', 'wrote notes/demo.txt')
   toolTurn(SAMPLE_TURN.singleHunkEdit, 'edit', '{"file_path":"notes/demo.txt","old_string":"hello","new_string":"hello fixture"}', 'Edited')
   toolTurn(SAMPLE_TURN.newFileWrite, 'write', '{"file_path":"notes/new-demo.txt","content":"hello fixture\\n"}', 'Written')
   toolTurn(
@@ -361,7 +361,7 @@ function buildAlphaLog() {
   )
   {
     const turn = SAMPLE_TURN.codeModeSubDispatches
-    const callId = `fx-call-${turn}`
+    const callId = `fixture-call-${turn}`
     const program = 'const listing = await tools.bash({ command: "ls notes", description: "List notes" })\n'
       + 'const demo = await tools.read({ file_path: "notes/demo.txt" })\n'
       + 'await tools.read({ file_path: "notes/missing.txt" }).catch(() => "tolerated")\n'
@@ -445,7 +445,7 @@ function buildAlphaLog() {
         step: 0,
         message: assistantMessage(
           [...text('Structured model image: '), { type: 'image', attachment: FIXTURE_IMAGE_REF }],
-          'fx-vision',
+          'fixture-vision',
         ),
       },
     })
@@ -473,10 +473,10 @@ function presentCall(name, argsRaw) {
     return undefined
   }
   switch (name) {
-    case 'fx-bash':
+    case 'fixture-bash':
     case 'bash':
       return { card: 'terminal', title: str(args.command), cwd: str(args.cwd, '/tmp/fixture'), description: 'fixture terminal sample' }
-    case 'fx-write':
+    case 'fixture-write':
       return {
         card: 'diff', title: `Write ${str(args.path)}`,
         diffs: [{ path: str(args.path), oldText: null, newText: str(args.content) }],
@@ -1120,15 +1120,15 @@ class FxInbox {
 
 function createFixtureWorld(options) {
   const sessions = options.empty ? [] : [
-    { sessionId: sid('fx-alpha'), updatedAt: Date.now(), running: true, blank: false, cwd: '/tmp/fixture' },
-    { sessionId: sid('fx-beta'), updatedAt: Date.now() - 60_000, running: false, blank: false, parentSessionId: sid('fx-alpha'), cwd: '/tmp/fixture' },
-    { sessionId: sid('fx-gamma'), updatedAt: Date.now() - 120_000, running: false, blank: false, cwd: '/tmp/fixture' },
+    { sessionId: sid('fixture-alpha'), updatedAt: Date.now(), running: true, blank: false, cwd: '/tmp/fixture' },
+    { sessionId: sid('fixture-beta'), updatedAt: Date.now() - 60_000, running: false, blank: false, parentSessionId: sid('fixture-alpha'), cwd: '/tmp/fixture' },
+    { sessionId: sid('fixture-gamma'), updatedAt: Date.now() - 120_000, running: false, blank: false, cwd: '/tmp/fixture' },
     ...options.lineage === 'running' || options.lineage === 'pending'
-      ? [{ sessionId: sid('fx-lineage-running'), updatedAt: Date.now(), running: true, blank: false, cwd: '/tmp/fixture', origin: 'subagent', parentSessionId: sid('fx-alpha') }]
+      ? [{ sessionId: sid('fixture-lineage-running'), updatedAt: Date.now(), running: true, blank: false, cwd: '/tmp/fixture', origin: 'subagent', parentSessionId: sid('fixture-alpha') }]
       : [],
-    ...Array.from({ length: Math.max(0, (options.sessionCount ?? 0) - 3) }, (_, index) => ({ sessionId: sid(`fx-bulk-${index}`), updatedAt: Date.now() - (index + 3) * 60_000, running: false, blank: false, cwd: '/tmp/fixture' })),
+    ...Array.from({ length: Math.max(0, (options.sessionCount ?? 0) - 3) }, (_, index) => ({ sessionId: sid(`fixture-bulk-${index}`), updatedAt: Date.now() - (index + 3) * 60_000, running: false, blank: false, cwd: '/tmp/fixture' })),
   ]
-  const logs = new Map([[sid('fx-alpha'), buildAlphaLog()]])
+  const logs = new Map([[sid('fixture-alpha'), buildAlphaLog()]])
   const modelSelections = new Map(sessions.map(session => [
     session.sessionId,
     { provider: 'deepseek-official', model: 'deepseek-v4-flash' },
@@ -1147,7 +1147,7 @@ function createFixtureWorld(options) {
     ['my-agent', { trust: 'user', content: "- id: tool-read\n  name: '@freddie/freddie-tool-read'\n" }],
   ])
   let fixtureDefaultPreset = 'standard'
-  const nextTurn = new Map([[sid('fx-alpha'), 75]])
+  const nextTurn = new Map([[sid('fixture-alpha'), 75]])
   let nextSession = 1
   let nextRpc = 1
   let attachedSessions = options.empty ? 0 : 1
@@ -1156,14 +1156,14 @@ function createFixtureWorld(options) {
   const FIXTURE_HOME = '/home/fixture'
   const FIXTURE_PROJECT_DIRECTORY = `${FIXTURE_HOME}/Documents/project`
   const workspaces = options.empty ? [] : [{
-    workspaceId: wid('fx-ws-fixture'),
+    workspaceId: wid('fixture-ws-fixture'),
     path: '/tmp/fixture',
     title: 'fixture',
     sessionIds: sessions.map(session => session.sessionId),
     createdAt: fixtureEpoch,
     updatedAt: fixtureEpoch,
   }, {
-    workspaceId: wid('fx-ws-home'),
+    workspaceId: wid('fixture-ws-home'),
     path: FIXTURE_PROJECT_DIRECTORY,
     title: 'project',
     sessionIds: [],
@@ -1199,9 +1199,9 @@ function createFixtureWorld(options) {
     }
     return crumbs
   }
-  const mint = () => RpcId(`fx-rpc-${nextRpc++}`)
+  const mint = () => RpcId(`fixture-rpc-${nextRpc++}`)
   const pendingApprovalRpcId = mint()
-  const pendingApprovalId = 'fx-approval-1'
+  const pendingApprovalId = 'fixture-approval-1'
   let approvalPending = true
   const pendingQuestionRpcId = mint()
   let questionPending = true
@@ -1361,7 +1361,7 @@ function createFixtureWorld(options) {
               ? 'Image attachments cannot accompany /plan off.'
               : undefined
         if (rejection !== undefined) {
-          const commandId = `fx-cmd-${logOf(id).length}`
+          const commandId = `fixture-cmd-${logOf(id).length}`
           append(id, { type: 'command/run', data: { commandId, name, args, source: { kind: 'user' } } })
           const result = { kind: 'error', text: rejection }
           append(id, { type: 'command/done', data: { commandId, ...result } })
@@ -1370,7 +1370,7 @@ function createFixtureWorld(options) {
       }
       if (name === 'permission') {
         const preset = args.trim()
-        const commandId = `fx-cmd-${logOf(id).length}`
+        const commandId = `fixture-cmd-${logOf(id).length}`
         append(id, { type: 'command/run', data: { commandId, name, args, source: { kind: 'user' } } })
         const spec = PERMISSION_PRESETS[preset]
         let result
@@ -1389,7 +1389,7 @@ function createFixtureWorld(options) {
         return { ok: true, value: { commandId, result } }
       }
       if (name === 'goal') {
-        const commandId = `fx-cmd-${logOf(id).length}`
+        const commandId = `fixture-cmd-${logOf(id).length}`
         append(id, { type: 'command/run', data: { commandId, name, args, source: { kind: 'user' } } })
         const objective = args.trim()
         const current = backscanGoal(logOf(id))
@@ -1401,7 +1401,7 @@ function createFixtureWorld(options) {
         } else {
           const created = appendGoalChange(id, {
             kind: 'goal/change', version: 1, operation: 'create',
-            goal: { id: `fx-goal-${logOf(id).length}`, revision: 1, objective, phase: 'active', maxGoalRounds: 256 },
+            goal: { id: `fixture-goal-${logOf(id).length}`, revision: 1, objective, phase: 'active', maxGoalRounds: 256 },
             roundsStarted: 0, createdAt: Date.now(), updatedAt: Date.now(),
           })
           text = `Goal created: ${created.goal.objective}`
@@ -1422,7 +1422,7 @@ function createFixtureWorld(options) {
       }
       const text = name === undefined ? undefined : outcomes[name]
       if (name === undefined || text === undefined) return { ok: true, value: undefined }
-      const commandId = `fx-cmd-${logOf(id).length}`
+      const commandId = `fixture-cmd-${logOf(id).length}`
       append(id, { type: 'command/run', data: { commandId, name, args, source: { kind: 'user' } } })
       if (name === 'plan' && !running) {
         const plan = foldPlan(logOf(id))
@@ -1465,7 +1465,7 @@ function createFixtureWorld(options) {
         .filter(item => String(item.sessionId).toLocaleLowerCase().includes(needle)
           || item.cwd?.toLocaleLowerCase().includes(needle) === true)
         .map((item) => {
-          const label = item.sessionId === sid('fx-beta') ? 'Fixture child session' : String(item.sessionId)
+          const label = item.sessionId === sid('fixture-beta') ? 'Fixture child session' : String(item.sessionId)
           const encoded = btoa(JSON.stringify(item.sessionId))
             .replaceAll('+', '-')
             .replaceAll('/', '_')
@@ -1494,7 +1494,7 @@ function createFixtureWorld(options) {
       const projection = appendGoalChange(id, {
         kind: 'goal/change', version: 1, operation: 'create',
         goal: {
-          id: `fx-goal-${logOf(id).length}`,
+          id: `fixture-goal-${logOf(id).length}`,
           revision: 1,
           objective: request.objective,
           phase: 'active',
@@ -1921,7 +1921,7 @@ function createFixtureWorld(options) {
           }
         }
         const created = {
-          sessionId: requestedId ?? sid(`fx-${nextSession++}`), updatedAt: Date.now(), running: false, blank: true, cwd,
+          sessionId: requestedId ?? sid(`fixture-${nextSession++}`), updatedAt: Date.now(), running: false, blank: true, cwd,
         }
         sessions.push(created)
         modelSelections.set(created.sessionId, { provider: 'deepseek-official', model: 'deepseek-v4-flash' })
@@ -1993,7 +1993,7 @@ function createFixtureWorld(options) {
         let cut = boundary.seq + 1
         while (cut < log.length && log[cut]?.type !== 'turn/start') cut++
         const child = {
-          sessionId: sid(`fx-${nextSession++}`), updatedAt: Date.now(), running: false, blank: false,
+          sessionId: sid(`fixture-${nextSession++}`), updatedAt: Date.now(), running: false, blank: false,
           parentSessionId: sessionId,
           ...source.cwd === undefined ? {} : { cwd: source.cwd },
         }
@@ -2149,8 +2149,8 @@ function createFixtureWorld(options) {
     },
     subagents: {
       list: request => ok(request, {
-        entries: options.lineage === 'running' && request.payload.parentSessionId === sid('fx-alpha')
-          ? [{ kind: 'child', id: sid('fx-lineage-running'), mode: 'continuable', label: 'Fixture running subagent', activity: 'running', hasChildren: false }]
+        entries: options.lineage === 'running' && request.payload.parentSessionId === sid('fixture-alpha')
+          ? [{ kind: 'child', id: sid('fixture-lineage-running'), mode: 'continuable', label: 'Fixture running subagent', activity: 'running', hasChildren: false }]
           : [],
         parentAvailable: true,
       }),
@@ -2213,7 +2213,7 @@ function createFixtureWorld(options) {
         if (existing !== undefined) return ok(request, { workspace: { ...existing }, created: false })
         const now = new Date().toISOString()
         const created = {
-          workspaceId: wid(`fx-ws-${nextWorkspace++}`),
+          workspaceId: wid(`fixture-ws-${nextWorkspace++}`),
           path,
           title: path.split('/').filter(Boolean).at(-1) ?? path,
           sessionIds: [],
@@ -2482,7 +2482,7 @@ function createFixtureWorld(options) {
           conn.push({
             rpcId: pendingApprovalRpcId,
             payload: {
-              type: 'approval/requested', sessionId: sid('fx-alpha'),
+              type: 'approval/requested', sessionId: sid('fixture-alpha'),
               approvalId: pendingApprovalId,
               toolName: 'dangerous_tool', reason: 'fixture persistent approval (answer: disappears after approve/deny)',
             },
@@ -2492,7 +2492,7 @@ function createFixtureWorld(options) {
           conn.push({
             rpcId: pendingQuestionRpcId,
             payload: {
-              type: 'question/requested', sessionId: sid('fx-alpha'), questions: fixtureQuestions,
+              type: 'question/requested', sessionId: sid('fixture-alpha'), questions: fixtureQuestions,
             },
           })
         }
@@ -2510,7 +2510,7 @@ function createFixtureWorld(options) {
         streamBreakers.add(breakNow)
         const GAMMA_FLIP_INTERVAL_MS = 5000
         const timer = setInterval(() => {
-          const gamma = summaryOf(sid('fx-gamma'))
+          const gamma = summaryOf(sid('fixture-gamma'))
           if (gamma !== undefined) setRunning(gamma.sessionId, !gamma.running)
         }, GAMMA_FLIP_INTERVAL_MS)
         try {
@@ -2592,7 +2592,7 @@ function createFixtureWorld(options) {
           return Promise.resolve({ accepted: false, reason: 'bad-response' })
         }
         approvalPending = false
-        emitMux({ type: 'approval/resolved', sessionId: sid('fx-alpha'), approvalId: pendingApprovalId, outcome: value.outcome })
+        emitMux({ type: 'approval/resolved', sessionId: sid('fixture-alpha'), approvalId: pendingApprovalId, outcome: value.outcome })
         return Promise.resolve({ accepted: true })
       }
       if (!questionPending || message.rpcId !== pendingQuestionRpcId) {
@@ -2600,7 +2600,7 @@ function createFixtureWorld(options) {
       }
       questionPending = false
       emitMux({
-        type: 'question/resolved', sessionId: sid('fx-alpha'),
+        type: 'question/resolved', sessionId: sid('fixture-alpha'),
         questionRpcId: pendingQuestionRpcId,
         outcome: message.result.ok ? 'answered' : 'cancelled',
       })

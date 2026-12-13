@@ -2,7 +2,7 @@ import '@freddie/freddie-runtime-node/install-node'
 import assert from 'node:assert/strict'
 import { FINISH_KINDS, MessageRecorder } from '../src/recorder.js'
 
-const source = { provider: 'fx', model: 'streamed' }
+const source = { provider: 'gm-lib', model: 'streamed' }
 const pieces = Array.from({ length: 50 }, (_, i) => (i === 0 ? '{"file_path": "a.txt"' : i === 49 ? '}' : `, "k${i}": ${i}`))
 const args = pieces.join('')
 
