@@ -7,8 +7,8 @@ import { fileURLToPath } from 'node:url'
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../../..')
 const SRC = join(ROOT, 'packages/util/runtime/src')
 const table = JSON.parse(readFileSync(join(SRC, 'aliases.json'), 'utf8'))
-const NOT_SEAMS = new Set(['runtime', 'fx', 'index', 'install-fx', 'install-browser'])
-const SEAM_ENTRIES = new Set(['install-fx', 'install-browser'])
+const NOT_SEAMS = new Set(['runtime', 'index', 'install-node', 'install-browser'])
+const SEAM_ENTRIES = new Set(['install-node', 'install-browser'])
 const SHIPPED = /^(apps\/[^/]+|packages\/[^/]+\/[^/]+|framework\/[^/]+)\/src\//
 const SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s+|\brequire\s*\(\s*)(['"])([^'"]+)\1/g
 const failures = []
@@ -28,9 +28,6 @@ for (const [key, row] of Object.entries(table)) {
 const shims = readdirSync(SRC).filter((name) => name.endsWith('.js')).map((name) => name.slice(0, -3)).filter((name) => !NOT_SEAMS.has(name))
 for (const shim of shims) if (!seams.has(shim)) fail('shim src/' + shim + '.js has no alias row')
 for (const seam of seams.keys()) if (!shims.includes(seam)) fail('alias seam ' + seam + ' has no shim')
-const fxSource = readFileSync(join(SRC, 'fx.js'), 'utf8')
-if (!/from 'fx:host'/.test(fxSource)) fail('src/fx.js must read fx:host')
-if (/node:/.test(fxSource)) fail('src/fx.js imports a node: specifier')
 const nodeSource = readFileSync(join(ROOT, 'packages/util/runtime-node/src/node.js'), 'utf8')
 const nodeImports = new Set([...nodeSource.matchAll(/from '(node:[\w/]+)'/g)].map((match) => match[1]))
 for (const [seam, key] of seams) if (!nodeImports.has(key)) fail('runtime-node does not import ' + key + ' for seam ' + seam)

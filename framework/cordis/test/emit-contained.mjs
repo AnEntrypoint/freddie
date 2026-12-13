@@ -1,4 +1,4 @@
-import '@freddie/freddie-runtime/install-fx'
+import '@freddie/freddie-runtime-node/install-node'
 import { Context } from '../src/index.js'
 
 const ctx = new Context()

@@ -1,4 +1,4 @@
-import '@freddie/freddie-runtime/install-fx'
+import '@freddie/freddie-runtime-node/install-node'
 import { Context } from '@freddie/cordis'
 import { FxHostContractError, FxUnsupported, createHostAdapter, hostView, planHost, services } from '../src/index.js'
 import { CAPABILITY_NAMES, TOOL_NAMES, stubHost } from './stub-host.js'

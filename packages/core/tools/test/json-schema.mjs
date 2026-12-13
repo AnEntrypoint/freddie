@@ -1,4 +1,4 @@
-import '@freddie/freddie-runtime/install-fx'
+import '@freddie/freddie-runtime-node/install-node'
 import { assertSupportedJsonSchema } from '../src/index.js'
 
 const check = (condition, message) => { if (!condition) throw new Error('json schema check failed: ' + message) }

@@ -1,4 +1,4 @@
-import '@freddie/freddie-runtime/install-fx'
+import '@freddie/freddie-runtime-node/install-node'
 
 const { SubagentCardController } = await import('../../ui-settings-subagent/src/client/subagent-card-controller.js')
 const { WebSearchCardController } = await import('../../ui-settings-web-search/src/client/web-search-card-controller.js')

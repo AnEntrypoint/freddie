@@ -1,4 +1,4 @@
-import '@freddie/freddie-runtime/install-fx'
+import '@freddie/freddie-runtime-node/install-node'
 import { execFileSync } from 'node:child_process'
 import { validateTypertManifest } from '../src/index.js'
 

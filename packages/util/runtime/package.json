@@ -19,9 +19,6 @@
     "./*": {
       "default": "./src/*.js"
     },
-    "./install-fx": {
-      "default": "./src/install-fx.js"
-    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -53,9 +50,7 @@
     "src/net.js",
     "src/dns-promises.js",
     "src/process.js",
-    "src/aliases.json",
-    "src/fx.js",
-    "src/install-fx.js"
+    "src/aliases.json"
   ],
   "license": "MIT"
 }
