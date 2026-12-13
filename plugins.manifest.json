@@ -7,9 +7,6 @@
       "packages/host/host-adapter/test/adapter.mjs",
       "packages/typert/loader/test/manifest.mjs",
       "packages/api/remote-stream/src/typert.host.js",
-      "packages/session/session-persistence/test/fx-conformance.mjs",
-      "packages/session/session-persistence/test/fx-conformance-child.mjs",
-      "packages/core/agent-fx/test/engine.mjs",
       "apps/cli/src/bin.js"
     ],
     "overrides": {
@@ -1212,15 +1209,6 @@
       "srcWildcard": true,
       "files": [
         "src/index.js"
-      ]
-    },
-    "packages/core/agent-fx": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/*.js"
       ]
     },
     "packages/core/agent-loop": {
@@ -2536,8 +2524,7 @@
     "packages/util/runtime": {
       "entries": {
         ".": "src/index.js",
-        "./*": "src/*.js",
-        "./install-fx": "src/install-fx.js"
+        "./*": "src/*.js"
       },
       "files": [
         "src/index.js",
@@ -2568,9 +2555,7 @@
         "src/net.js",
         "src/dns-promises.js",
         "src/process.js",
-        "src/aliases.json",
-        "src/fx.js",
-        "src/install-fx.js"
+        "src/aliases.json"
       ]
     },
     "packages/util/runtime-node": {
@@ -2693,6 +2678,15 @@
         "src/entity.js",
         "src/paths.js",
         "src/spec.js"
+      ]
+    },
+    "packages/core/agent-gm": {
+      "entries": {
+        ".": "src/index.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/*.js"
       ]
     }
   }
