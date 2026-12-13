@@ -1,4 +1,4 @@
-import '@freddie/freddie-runtime/install-fx'
+import '@freddie/freddie-runtime-node/install-node'
 import assert from 'node:assert/strict'
 import { FINISH_KINDS, MessageRecorder } from '../src/recorder.js'
 

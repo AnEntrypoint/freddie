@@ -411,8 +411,8 @@
       config:
         providers: {}
 
-    - id: agent-fx
-      name: '@freddie/freddie-agent-fx'
+    - id: agent-gm
+      name: '@freddie/freddie-agent-gm'
       disabled: !!js process.execPath.split('/').pop() !== 'fx'
       config:
         providers:

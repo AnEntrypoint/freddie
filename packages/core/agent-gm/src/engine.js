@@ -1,0 +1,71 @@
+import { callModel } from 'gm-lib'
+import { MessageRecorder, FINISH_KINDS } from './recorder.js'
+import { toGmMessages, toGmTools } from './messages.js'
+
+const usageOf = (raw) => {
+  const cacheRead = raw.cacheReadTokens
+  return {
+    inputTokens: raw.inputTokens - (cacheRead ?? 0),
+    outputTokens: raw.outputTokens,
+    ...cacheRead === undefined ? {} : { cacheReadTokens: cacheRead },
+    ...raw.cacheWriteTokens === undefined ? {} : { cacheWriteTokens: raw.cacheWriteTokens },
+    ...raw.reasoningTokens === undefined ? {} : { reasoningTokens: raw.reasoningTokens },
+  }
+}
+
+const finishKindOf = (stopReason) => (stopReason === 'max_output_tokens' ? FINISH_KINDS.maxTokens : FINISH_KINDS.stop)
+
+export class GmEngine {
+  constructor({ routeFor, transport }) {
+    this.routeFor = routeFor
+    this.transport = transport
+  }
+
+  async step({ request, turn, step, session, signal, runToolCall, compact, headerFor }) {
+    const source = { provider: request.provider, model: request.model }
+    const { provider, apiKey } = await this.routeFor(request.provider, request.model)
+    const tools = toGmTools(request.tools ?? [])
+    const messages = toGmMessages(request.messages)
+    let recorder = new MessageRecorder(session, turn, step, source)
+    for (let modelStep = 0; ; modelStep++) {
+      if (modelStep > 0) {
+        session.append('step/end', { turn, step: step + modelStep - 1 })
+        const replace = await compact()
+        await headerFor(modelStep)
+        session.append('step/start', { turn, step: step + modelStep })
+        recorder = new MessageRecorder(session, turn, step + modelStep, source)
+        if (replace !== undefined) messages.splice(0, messages.length, ...toGmMessages(replace))
+      }
+      const reply = await callModel({
+        provider,
+        apiKey,
+        system: request.system,
+        messages,
+        tools,
+        effort: request.reasoningEffort,
+        fetch: this.transport,
+        signal,
+        onDelta: (delta) => {
+          if (delta.type === 'reasoning_delta') recorder.text('reasoning', delta.delta)
+          else if (delta.type === 'text_delta') recorder.text('text', delta.delta)
+        },
+      })
+      recorder.usage(usageOf(reply.usage))
+      if (reply.toolCalls.length === 0) {
+        recorder.flush(finishKindOf(reply.stopReason))
+        return reply.stopReason === 'max_output_tokens' ? { kind: 'max-tokens' } : { kind: 'completed' }
+      }
+      messages.push({ role: 'assistant', text: reply.text, toolCalls: reply.toolCalls })
+      for (const call of reply.toolCalls) recorder.toolCall(call.id, call.name, call.input)
+      recorder.flush(FINISH_KINDS.toolCalls)
+      let concluded = false
+      for (const call of reply.toolCalls) {
+        const claimed = recorder.claim(call.id, call.name)
+        const outcome = await runToolCall(claimed, signal)
+        messages.push({ role: 'tool', id: call.id, content: typeof outcome.content === 'string' ? outcome.content : (outcome.content ?? []).map(block => block.text ?? '').join('') })
+        if (outcome.concluded) concluded = true
+      }
+      if (concluded) return { kind: 'completed' }
+    }
+  }
+}

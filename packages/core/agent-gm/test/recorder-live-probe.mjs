@@ -1,4 +1,4 @@
-import '@freddie/freddie-runtime/install-fx'
+import '@freddie/freddie-runtime-node/install-node'
 import { MessageRecorder } from '../src/recorder.js'
 function liveDeltas(RecorderClass) {
   const events = []

@@ -1,4 +1,4 @@
-import '@freddie/freddie-runtime/install-fx'
+import '@freddie/freddie-runtime-node/install-node'
 import { replay, compare, pieceCounts } from './recorder-replay.mjs'
 import { MessageRecorder } from '../src/recorder.js'
 const chunks = replay(MessageRecorder)
