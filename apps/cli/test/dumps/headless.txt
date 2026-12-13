@@ -394,9 +394,8 @@
   name: '@freddie/freddie-llm-pi-ai'
   config:
     providers: {}
-- id: agent-fx
-  name: '@freddie/freddie-agent-fx'
-  disabled: !!js process.execPath.split('/').pop() !== 'fx'
+- id: agent-gm
+  name: '@freddie/freddie-agent-gm'
   config:
     providers:
       - name: deepseek-official
