@@ -413,7 +413,6 @@
 
     - id: agent-gm
       name: '@freddie/freddie-agent-gm'
-      disabled: !!js process.execPath.split('/').pop() !== 'fx'
       config:
         providers:
           - name: deepseek-official
