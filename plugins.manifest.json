@@ -2134,6 +2134,26 @@
         "scripts/ensure-spawn-helper.mjs"
       ]
     },
+    "packages/superagent/superagent": {
+      "entries": {
+        ".": "src/index.js",
+        "./client": "src/client.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/*.js"
+      ]
+    },
+    "packages/superagent/tool-superagent": {
+      "entries": {
+        ".": "src/index.js",
+        "./client": "src/client.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/*.js"
+      ]
+    },
     "packages/terminal/terminal": {
       "entries": {
         ".": "src/index.js"

@@ -1057,7 +1057,7 @@ export function createApiProxy(ctx, defaults) {
     }
   }
 
-  async function ensureSession(sessionId, cwd, checkPersistedIdentity, presetId) {
+  async function ensureSession(sessionId, cwd, checkPersistedIdentity, presetId, lineage) {
     let creation = sessionCreations.get(sessionId)
     if (creation === undefined) {
       creation = (async () => {
@@ -1097,10 +1097,11 @@ export function createApiProxy(ctx, defaults) {
         const composition = await composeAgent(presetId)
         return (await ctx.agents.create({
           sessionId,
-          agentOptions: agentOptions(),
+          agentOptions: lineage?.agentOptions ?? agentOptions(),
           meta: {
             cwd,
             ...composition.agentPreset === undefined ? {} : { agentPreset: composition.agentPreset },
+            ...lineage?.parentSession === undefined ? {} : { parentSession: lineage.parentSession },
           },
           setup: composition.setup,
         })).agent
@@ -3144,6 +3145,16 @@ export function createApiProxy(ctx, defaults) {
           },
         )
       },
+    },
+
+    async openSession({ sessionId, dir, agentPreset, parentSession, agentOptions: selected }) {
+      const { workspace } = await ensureWorkspace(dir)
+      const agent = await ensureSession(sessionId, workspace.path, true, agentPreset, {
+        ...parentSession === undefined ? {} : { parentSession },
+        ...selected === undefined ? {} : { agentOptions: selected },
+      })
+      await workspace.attachSession(sessionId)
+      return agent
     },
 
     respond(message) {

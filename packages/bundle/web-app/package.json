@@ -108,6 +108,7 @@
     "@freddie/freddie-session-stats": "*",
     "@freddie/freddie-storage": "*",
     "@freddie/freddie-subprocess": "*",
+    "@freddie/freddie-superagent": "*",
     "@freddie/freddie-workspace": "*",
     "@freddie/schemastery": "*",
     "commander": "^15.0.0",

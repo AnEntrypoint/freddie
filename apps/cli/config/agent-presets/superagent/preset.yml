@@ -1,0 +1,3 @@
+name: Superagent
+description: Root chat that dispatches peer sessions, one per project folder, and reads their replies.
+order: 4

@@ -44,6 +44,7 @@ class ApiProxyService extends Service {
   events
   downloads
   respond
+  openSession
 
   constructor(ctx, config) {
     super(ctx, 'apiProxy')
@@ -80,6 +81,7 @@ class ApiProxyService extends Service {
     this.events = api.events
     this.downloads = api.downloads
     this.respond = api.respond.bind(api)
+    this.openSession = api.openSession
   }
 }
 

@@ -65,6 +65,9 @@
     - id: api-gateway
       name: '@freddie/freddie-host-apiproxy'
 
+    - id: superagent
+      name: '@freddie/freddie-superagent'
+
     - id: remote-stream
       name: '@freddie/freddie-remote-stream'
 

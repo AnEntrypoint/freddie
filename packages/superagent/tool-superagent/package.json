@@ -1,0 +1,42 @@
+{
+  "name": "@freddie/freddie-tool-superagent",
+  "description": "Model-facing superagent tools (start, instruct, status, stop, journal, cycle, list_projects) over ctx.superagent, built from gm-lib's tool table, with gm-lib's orchestrate rules as prompt section",
+  "version": "0.1.1-rc.2",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lanmower/freddie.git",
+    "directory": "packages/superagent/tool-superagent"
+  },
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": {
+      "default": "./src/index.js"
+    },
+    "./client": {
+      "default": "./src/client.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src/*.js"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "gm-lib": "github:AnEntrypoint/gm-lib#8d3205599d2ced8d0cc78bf379cad4d927fb613e"
+  },
+  "peerDependencies": {
+    "@freddie/cordis": "*",
+    "@freddie/freddie-superagent": "*",
+    "@freddie/freddie-system-prompt": "*",
+    "@freddie/freddie-tools": "*"
+  },
+  "devDependencies": {
+    "@freddie/cordis": "*",
+    "@freddie/freddie-superagent": "*",
+    "@freddie/freddie-system-prompt": "*",
+    "@freddie/freddie-tools": "*"
+  }
+}
