@@ -35,3 +35,7 @@ The hosted GitHub Pages desktop has no server, so a Freddie host that needs Node
 ## Verification
 
 A real Chromium page (thebird's built site served with COOP and COEP) booted the roster and ran one agent turn on `meta/muse-ember-1.1:free`; `write` created `/workspace/hello.txt` through thebird's shell worker file system and the agent answered. The same bundle runs under Node against a stub OpenAI server in thebird's `test/freddie-host.test.mjs`.
+
+## Follow-up: serving the web UI from the page
+
+No Freddie source changed for this. The client already honours `globalThis.__FREDDIE_TRANSPORT__` and `AbstractApiClient` already speaks SSE over any `doFetch`, so the page host exposes `toFetchHandler(apiProxy).fetch` and the embedding desktop tunnels the client's `fetch` over `postMessage`. The host adds 13 roster entries for `apiProxy`: Freddie's `session-projection`, `subagent`, `session-query` (base engine), `terminal`, `user-questions`, `directory-picker-browse`, `workspace` and `host-apiproxy`, plus page-owned in-memory `storageDomain`, `sessionPersistence` and `attachments` providers, an `llm` adapter that only lists the configured model so `routeServed` accepts the agent-gm provider, and a `thebird_desktop` tool. The typert controllers stay Node-side, so those UI panels answer 404 in the page; sessions last for the page's life. Witnessed in Chromium by sending a prompt from the Freddie UI in a web-xfce window and reading the written file from thebird's `/workspace`.
