@@ -1,0 +1,47 @@
+{
+  "name": "@freddie/freddie-superagent",
+  "description": "Superagent seam (ctx.superagent): root chats whose peers are real Freddie sessions, one per project folder, prompted through the session log",
+  "version": "0.1.1-rc.2",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lanmower/freddie.git",
+    "directory": "packages/superagent/superagent"
+  },
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": {
+      "default": "./src/index.js"
+    },
+    "./client": {
+      "default": "./src/client.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src/*.js"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "gm-lib": "github:AnEntrypoint/gm-lib#8d3205599d2ced8d0cc78bf379cad4d927fb613e",
+    "@freddie/freddie-runtime": "*"
+  },
+  "peerDependencies": {
+    "@freddie/cordis": "*",
+    "@freddie/freddie-agent": "*",
+    "@freddie/freddie-llm": "*",
+    "@freddie/freddie-session": "*",
+    "@freddie/freddie-session-projection": "*",
+    "@freddie/freddie-subagent": "*"
+  },
+  "devDependencies": {
+    "@freddie/cordis": "*",
+    "@freddie/freddie-agent": "*",
+    "@freddie/freddie-llm": "*",
+    "@freddie/freddie-session": "*",
+    "@freddie/freddie-session-projection": "*",
+    "@freddie/freddie-subagent": "*"
+  }
+}

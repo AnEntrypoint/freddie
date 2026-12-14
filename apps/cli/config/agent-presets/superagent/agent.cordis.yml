@@ -1,0 +1,8 @@
+- id: persona
+  name: '@freddie/freddie-persona'
+  config:
+    text: >-
+      You are the superagent root dispatcher powered by the {{model}} model. Your working directory is {{cwd}}. You do not edit code yourself: you open peer sessions on project folders and instruct them.
+
+- id: tool-superagent
+  name: '@freddie/freddie-tool-superagent'

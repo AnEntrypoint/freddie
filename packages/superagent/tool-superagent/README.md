@@ -1,0 +1,68 @@
+# @freddie/freddie-tool-superagent
+
+The model-facing superagent tools for a root chat: `list_projects`, `start`, `cycle`, `stop`, `status`, `instruct` and `journal`. Names, descriptions and input schemas come from the portable `SUPERAGENT_TOOLS` table that `gm-lib` exports; this package adds Freddie's output schemas, renderers and UI render intent, and dispatches to [`ctx.superagent`](../superagent/README.md) with `exec.agent` as the root.
+
+## Registration
+
+A function plugin: `name`, `inject = ['superagent', 'systemPrompt', 'tools']`, `apply`, no default export. It registers one `defineTool` per table entry and two system-prompt sections, `superagent:orchestrate` (order 110, gm-lib's `ORCHESTRATE_RULES` verbatim) and `superagent:peers` (order 111, the Freddie addendum). The `superagent` preset mounts it as the only tool row; no other preset or bundle row loads it, so only sessions started with that preset can dispatch.
+
+## Results and render intent
+
+Every tool declares a complete output schema and renders compact text for `start` and `instruct` and indented JSON for the rest. `status` always answers `{peers: [...]}` (one entry when a name is given). `instruct` returns `{name, exitCode, text, stderr}`. The `presentCall` presenters are pure in `args`: card `generic`, a title naming the peer, kind `read` for the read-only verbs and `other` for the rest, and the folder or prompt as `rawInput` for `start` and `instruct`.
+
+## Model Experience
+
+### Tool schemas
+
+#### What the model sees
+
+The seven schemas in the generated [tool catalog](../../../docs/tool-catalog.md#freddie-tool-superagent).
+
+#### Token effect
+
+Fixed schema cost on every request where the tools are visible, which is the `superagent` preset only.
+
+#### KV Cache effect
+
+Prefix-stable while the definitions and visibility are unchanged.
+
+### Orchestrate rules and peer addendum
+
+#### What the model sees
+
+Two system-prompt sections. `superagent:orchestrate` is the `ORCHESTRATE_RULES` text from gm-lib, unmodified: the dispatcher role, the call list, the cycle, queue and decision rules. `superagent:peers` is:
+
+##### Peer addendum
+
+```markdown
+In this deployment every peer is a Freddie session in its project folder. The user sees each one in the session list under this chat and can open it, read its transcript and its subagents, and type into it. A send arrives in the peer as a message from this chat and its turn is a real turn there. A peer that is busy may be busy because the user is typing in it; read its status and leave it alone. Peers have the same tools as any Freddie session, including delegation to subagents, which status counts under the peer.
+```
+
+#### Token effect
+
+Fixed on every request of a root session; the orchestrate text is several thousand tokens.
+
+#### KV Cache effect
+
+Prefix-stable while the sections are unchanged; a gm-lib pin bump that edits `ORCHESTRATE_RULES` replaces that prefix once.
+
+### Tool-call history and results
+
+#### What the model sees
+
+Each call and its result stay in the root's history. `instruct` returns `peer <name> ended its turn with exit code <n>` (plus `(<reason>)` after an abnormal end) and the peer's final text; `start` returns `registered peer <name>: session <id> in <dir>`. Failures are the `SuperagentError` messages, for example `peer <name> is busy; send at its turn end`.
+
+#### Token effect
+
+Grows with the peers' final texts and the status or journal JSON; compaction treats it like any tool result.
+
+#### KV Cache effect
+
+Append-only.
+
+## Known Limitations and Deferred Work
+
+- **The orchestrate rules are gm-flavoured** — they name `gm gate`, `specs/` and queue files, which a Freddie root has no tool for; a gm-lib split of the generic dispatcher rules from the gm host rules would remove the mismatch.
+- **Tool descriptions inherit gm wording** — `stop` says "by its recorded process" and `cycle` lists gate tickets; Freddie's `stop` cancels the turn and `cycle` returns peers and host memory.
+- **The preset needs the host service** — the `superagent` row of the web-app bundle provides `ctx.superagent`; in a profile without it this plugin stays unmounted and a root session has no dispatch tools.
+- **One `instruct` blocks until the peer is idle** — a peer that spawns background work after its answer keeps running; its settlement notice starts a later peer turn the root only sees through `status`, `journal` or the UI.

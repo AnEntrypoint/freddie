@@ -206,6 +206,9 @@ importers:
       '@freddie/freddie-tool-subagent-control':
         specifier: '*'
         version: link:../../packages/subagent/tool-subagent-control
+      '@freddie/freddie-tool-superagent':
+        specifier: '*'
+        version: link:../../packages/superagent/tool-superagent
       '@freddie/freddie-tool-todo':
         specifier: '*'
         version: link:../../packages/todo/tool-todo
@@ -1293,6 +1296,9 @@ importers:
       '@freddie/freddie-client-ui-subagent':
         specifier: '*'
         version: link:../../client/ui-subagent
+      '@freddie/freddie-client-ui-superagent':
+        specifier: '*'
+        version: link:../../client/ui-superagent
       '@freddie/freddie-client-ui-theme':
         specifier: '*'
         version: link:../../client/ui-theme
@@ -1404,6 +1410,9 @@ importers:
       '@freddie/freddie-subprocess':
         specifier: '*'
         version: link:../../subprocess/subprocess
+      '@freddie/freddie-superagent':
+        specifier: '*'
+        version: link:../../superagent/superagent
       '@freddie/freddie-terminal-controller':
         specifier: '*'
         version: link:../../api/terminal-controller
@@ -2730,6 +2739,37 @@ importers:
       '@freddie/freddie-token-meter':
         specifier: '*'
         version: link:../../llm/token-meter
+
+  packages/client/ui-superagent:
+    dependencies:
+      '@freddie/schemastery':
+        specifier: link:../../../framework/schemastery
+        version: link:../../../framework/schemastery
+      '@freddie/webjsx':
+        specifier: '*'
+        version: link:../../../framework/webjsx
+      clsx:
+        specifier: ^2.1.1
+        version: 2.1.1
+    devDependencies:
+      '@freddie/cordis':
+        specifier: '*'
+        version: link:../../../framework/cordis
+      '@freddie/freddie-client-locale':
+        specifier: '*'
+        version: link:../locale
+      '@freddie/freddie-client-runtime':
+        specifier: '*'
+        version: link:../runtime
+      '@freddie/freddie-client-ui-primitives':
+        specifier: '*'
+        version: link:../ui-primitives
+      '@freddie/freddie-client-ui-sidebar':
+        specifier: '*'
+        version: link:../ui-sidebar
+      '@freddie/freddie-client-ui-slots':
+        specifier: '*'
+        version: link:../ui-slots
 
   packages/client/ui-theme:
     dependencies:
@@ -6325,6 +6365,53 @@ importers:
       '@freddie/freddie-subprocess':
         specifier: '*'
         version: link:../subprocess
+
+  packages/superagent/superagent:
+    dependencies:
+      '@freddie/freddie-runtime':
+        specifier: '*'
+        version: link:../../util/runtime
+      gm-lib:
+        specifier: github:AnEntrypoint/gm-lib#8d3205599d2ced8d0cc78bf379cad4d927fb613e
+        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/8d3205599d2ced8d0cc78bf379cad4d927fb613e
+    devDependencies:
+      '@freddie/cordis':
+        specifier: '*'
+        version: link:../../../framework/cordis
+      '@freddie/freddie-agent':
+        specifier: '*'
+        version: link:../../core/agent
+      '@freddie/freddie-llm':
+        specifier: '*'
+        version: link:../../llm/llm
+      '@freddie/freddie-session':
+        specifier: '*'
+        version: link:../../core/session
+      '@freddie/freddie-session-projection':
+        specifier: '*'
+        version: link:../../session/session-projection
+      '@freddie/freddie-subagent':
+        specifier: '*'
+        version: link:../../subagent/subagent
+
+  packages/superagent/tool-superagent:
+    dependencies:
+      gm-lib:
+        specifier: github:AnEntrypoint/gm-lib#8d3205599d2ced8d0cc78bf379cad4d927fb613e
+        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/8d3205599d2ced8d0cc78bf379cad4d927fb613e
+    devDependencies:
+      '@freddie/cordis':
+        specifier: '*'
+        version: link:../../../framework/cordis
+      '@freddie/freddie-superagent':
+        specifier: '*'
+        version: link:../superagent
+      '@freddie/freddie-system-prompt':
+        specifier: '*'
+        version: link:../../core/system-prompt
+      '@freddie/freddie-tools':
+        specifier: '*'
+        version: link:../../core/tools
 
   packages/terminal/terminal:
     devDependencies:

@@ -865,6 +865,21 @@
         "src/**/*.js"
       ]
     },
+    "packages/client/ui-superagent": {
+      "entries": {
+        ".": "src/index.js",
+        "./client": "src/client/index.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/index.js",
+        "src/client/index.js",
+        "src/client/SuperagentTree.js",
+        "src/client/SuperagentTree.css.js",
+        "src/client/locales.js",
+        "src/client/tree.js"
+      ]
+    },
     "packages/client/ui-theme": {
       "entries": {
         ".": "src/index.js",
@@ -2135,6 +2150,26 @@
       "files": [
         "src/*.js",
         "scripts/ensure-spawn-helper.mjs"
+      ]
+    },
+    "packages/superagent/superagent": {
+      "entries": {
+        ".": "src/index.js",
+        "./client": "src/client.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/*.js"
+      ]
+    },
+    "packages/superagent/tool-superagent": {
+      "entries": {
+        ".": "src/index.js",
+        "./client": "src/client.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/*.js"
       ]
     },
     "packages/terminal/terminal": {

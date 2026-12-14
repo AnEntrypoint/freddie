@@ -65,6 +65,9 @@
     - id: api-gateway
       name: '@freddie/freddie-host-apiproxy'
 
+    - id: superagent
+      name: '@freddie/freddie-superagent'
+
     - id: remote-stream
       name: '@freddie/freddie-remote-stream'
 
@@ -202,6 +205,9 @@
 
     - id: ui-workspace
       name: '@freddie/freddie-client-ui-workspace'
+
+    - id: ui-superagent
+      name: '@freddie/freddie-client-ui-superagent'
 
     - id: ui-input-trigger
       name: '@freddie/freddie-client-ui-input-trigger'

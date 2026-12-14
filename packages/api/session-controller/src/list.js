@@ -40,7 +40,7 @@ export class ApiSessionList {
       running,
       blank: metadata?.blank ?? session.seq === 0,
       errored: !running && metadata?.errored === true,
-      ...listFields(session.header, session.events),
+      ...listFields(session.header, session.events, metadata),
       ...(projections === undefined ? {} : { projections }),
     }
   }
@@ -121,7 +121,7 @@ export class ApiSessionList {
       running: false,
       blank: cached?.blank === false ? false : probed?.blank ?? false,
       errored: (cached?.errored ?? probed?.errored) === true,
-      ...listFields(header),
+      ...listFields(header, [], cached ?? probed),
       ...(projections === undefined ? {} : { projections }),
     }
   }
@@ -287,8 +287,8 @@ function updatedAt(header, metadata) {
   return Math.max(header.createdAt, metadata?.lastPromptAt ?? 0)
 }
 
-function listFields(header, events = []) {
-  const agentPreset = resolveSessionPreset({ header, events })
+function listFields(header, events = [], metadata = undefined) {
+  const agentPreset = metadata?.agentPreset ?? resolveSessionPreset({ header, events })
   return {
     ...(header.parentSession === undefined ? {} : { parentSessionId: header.parentSession }),
     ...(header.origin === undefined ? {} : { origin: header.origin }),

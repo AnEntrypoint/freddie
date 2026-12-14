@@ -231,6 +231,17 @@
   max-width: 0;
 }
 
+.freddie-sidebarRoot__superagentArea {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.freddie-sidebarRoot__superagentArea:empty {
+  display: none;
+}
+
 .freddie-sidebarRoot__regionArea {
   flex: 1;
   min-height: 0;
