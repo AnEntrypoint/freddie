@@ -2,7 +2,7 @@ import z from '@freddie/schemastery'
 import { MAX_TIMER_DELAY_MS } from '@freddie/freddie-timeout'
 import { EMPTY_RESPONSE_CODE } from './error.js'
 
-const DEFAULT_MAX_RETRIES = 5
+const DEFAULT_MAX_RETRIES = 10
 const DEFAULT_INITIAL_DELAY_MS = 500
 const DEFAULT_MAX_DELAY_MS = 10_000
 const DEFAULT_JITTER_RATIO = 0.1

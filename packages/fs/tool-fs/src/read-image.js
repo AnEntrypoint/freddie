@@ -113,9 +113,9 @@ export function applyReadImageTool(ctx) {
     try {
       support = await resolveImageSupport(ctx, context.agent, context.signal)
     } catch (_modelInfoLookupFailure) {
-      return assembled
+      support = { resolved: false }
     }
-    return support.resolved && !support.accepts ? hideReadImage(assembled) : assembled
+    return support.accepts === true ? assembled : hideReadImage(assembled)
   })
   ctx.tools.register(defineTool({
     name: 'read_image',
