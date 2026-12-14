@@ -32,6 +32,7 @@ class DynamicCordisRunnerService extends TypertRemoteService {
 
   static Config = z.object({
     vmTimeoutMs: z.number().min(1).default(5000),
+    settleTimeoutMs: z.number().min(1).default(30000),
   })
 
   rootCtx
@@ -139,7 +140,7 @@ class DynamicCordisRunnerService extends TypertRemoteService {
     plan.plugin.nextPackageId = packageId
     plan.plugin.latestRun = attempt
     if (plan.definition.clientCode === undefined) {
-      const started = await this.activate(plan, undefined, false, attempt)
+      const started = await this.activate(plan, undefined, false, attempt, signal)
       if (started.ok) return this.runResponse(plan.plugin, started)
       this.failAttempt(plan.plugin, attempt, 'host-load', started)
       return { ...started, reason: 'host-half-failed' }
@@ -505,15 +506,15 @@ class DynamicCordisRunnerService extends TypertRemoteService {
     return { ok: true, plugin, definition, mode }
   }
 
-  activate(plan, requestId, allowActiveAttach, attempt) {
+  activate(plan, requestId, allowActiveAttach, attempt, signal) {
     const inFlight = this.starting.get(plan.plugin.pluginId)
     if (inFlight !== undefined) return inFlight
-    const starting = this.startFresh(plan, requestId, allowActiveAttach, attempt)
+    const starting = this.startFresh(plan, requestId, allowActiveAttach, attempt, signal)
     this.starting.set(plan.plugin.pluginId, starting)
     return starting.finally(() => { this.starting.delete(plan.plugin.pluginId) })
   }
 
-  async startFresh(plan, requestId, allowActiveAttach, attempt) {
+  async startFresh(plan, requestId, allowActiveAttach, attempt, signal) {
     const { plugin, definition, mode } = plan
     if (allowActiveAttach
       && plugin.run?.packageId === definition.packageId
@@ -538,7 +539,7 @@ class DynamicCordisRunnerService extends TypertRemoteService {
       ...requestId === undefined ? {} : { startedForRequest: requestId },
     }
     if (definition.hostCode !== undefined) {
-      const failure = await this.startHost(plugin, definition.hostCode, run)
+      const failure = await this.startHost(plugin, definition.hostCode, run, signal)
       if (failure !== undefined) return { ok: false, ...failure }
     }
     plugin.run = run
@@ -568,7 +569,7 @@ class DynamicCordisRunnerService extends TypertRemoteService {
     }
   }
 
-  async startHost(plugin, hostCode, run) {
+  async startHost(plugin, hostCode, run, signal) {
     const handle = (method, fn) => {
       const normalized = normalizeHandler(method, fn)
       run.handlers.set(normalized.method, normalized.handler)
@@ -590,6 +591,7 @@ class DynamicCordisRunnerService extends TypertRemoteService {
         this.requireGroup(),
         evaluated,
         (error) => { this.steerGuardFailure(plugin, run, 'Host', errorDetails(error)) },
+        { settleTimeoutMs: this.resolved.settleTimeoutMs, signal },
       )
       return undefined
     } catch (error) {

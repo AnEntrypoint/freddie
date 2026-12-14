@@ -1,20 +1,23 @@
 # @freddie/freddie-tool-cordis
 
-The self-referential Cordis toolset: five model-facing tools over the live runtime in the current FREDDIE process. The registry, the vm sandbox, and the browser broadcast belong to [`@freddie/freddie-cordis-host-runner`](../cordis-host-runner/README.md) (`ctx.dynamic`), which this toolset injects — a composition with these tools but no runner never activates them. Design home — sandbox semantics, dynamic-package lifecycle and composition, standing decisions: [the toolset Agent Note](../../../.agents/notes/implemented/feature/2026-07-08-self-referential-cordis-toolset.md).
+The self-referential Cordis toolset: seven model-facing tools over the live runtime in the current FREDDIE process. The registry, the vm sandbox, and the browser broadcast belong to [`@freddie/freddie-cordis-host-runner`](../cordis-host-runner/README.md) (`ctx.dynamicCordisRunner`, `ctx.cordisInspect`), which this toolset injects — a composition with these tools but no runner never activates them. Design home — sandbox semantics, dynamic-package lifecycle and composition, standing decisions: [the toolset Agent Note](../../../.agents/notes/implemented/feature/2026-07-08-self-referential-cordis-toolset.md).
 
 ## What it does
 
-Two paired verbs, plus the read-only report.
+A dynamic Plugin is a stable `pluginId` holding immutable Packages (`packageId`); each Package carries a Host half and/or a browser Client half written as plain JavaScript function bodies that return a Cordis plugin.
 
-- `cordis_inspect` — read-only report over the current process: services, all live plugin fibers, registered tools, this session's dynamic packages, the reflection-backed `api` / `events` references, and the compile-time `client` slot surface a browser half can contribute UI into. An exact `name` with `what: "api"`, `what: "events"`, or `what: "client"` narrows the report and adds the full contract.
-- `cordis_define` — records a package (`name`, `purpose`, and a host half `code` and/or a browser half `client`) after syntax-checking both halves. Nothing runs; the user sees a card for it in the conversation with a start control. The minted `dyn-<n>` id rides the result value AND the durable presentation metadata, which is how that card addresses the run verbs on replay.
-- `cordis_run` — evaluates the host half in the sandbox and delivers the browser half to every open web page. Running an already-running package re-delivers the live version instead of failing, which is how a reloaded page gets it back.
-- `cordis_stop` — disposes the host half to quiescence and withdraws the browser half; the definition survives and can run again.
-- `cordis_undefine` — stops the package if needed and forgets the definition; its card stays in the conversation as an unloaded record.
+- `cordis_inspect_list` / `cordis_inspect_query` — read-only discovery through registered inspect providers (Host: `Service`, `Event`, `Builtin`, `Tool`; Client providers appear once a page has synchronized its manifest). `Service.listService` and `Event.listEvents` answer first with a compact directory, then one exact contract.
+- `cordis_inspect_self` — this session's Plugins, then one Plugin's version pointers, then one Package's source and runtime diagnostics.
+- `cordis_define` — validates parameters and syntax (a parse failure names the offending line) and records an immutable Package under a new or existing Plugin. Nothing runs.
+- `cordis_run` — activates one Package. `mode:"run"` starts the first Package, restarts `currentPackageId`, or rolls back to it; `mode:"update"` switches to a different Package. A Host-only Package finishes inside the call: success reports what the Host half provides or, when its declared `inject` services are missing, that it is WAITING; a failure is a tool error naming the phase, the user-code stack frames, whether `currentPackageId` is still running, and the exact `cordis_run` call that rolls back. A Package with a Client half returns `awaiting-approval` or `starting` and settles asynchronously through steering messages.
+- `cordis_stop` — retracts the current Run (tools, prompt sections and listeners it registered are removed) and keeps every Package and version pointer.
+- `cordis_undefine` — stops the Plugin if needed and forgets all of its Packages.
+
+An update stops the old Run before starting the target, and a failed update does not restart the old Run: `currentPackageId` still names it, so rollback is `cordis_run mode:"run"` on that id. A Run's registrations land on the `cordis-dynamic` group fiber, so a tool or prompt section it registers reaches the model on the next reply of the same turn.
 
 Exact model-facing schemas: [the generated tool catalog](../../../docs/tool-catalog.md).
 
-Dynamic packages live only in the shared FREDDIE process memory. They remain active across later turns and may affect other sessions in that process, but disappear after `cordis_stop`/`cordis_undefine`, toolset unload, or FREDDIE restart. They create no Plugin file, install no package, change no `cordis.yml` or personal/project configuration, do not survive restart, and cannot be promoted automatically. To keep an experiment, ask the Agent to implement a normal local, project, or repository Plugin through the regular development workflow. Every verb is session-scoped: a package is visible and controllable only in the session that defined it.
+Dynamic Packages live only in the shared FREDDIE process memory. They remain active across later turns and may affect other sessions in that process, but disappear after `cordis_stop`/`cordis_undefine`, toolset unload, or FREDDIE restart. They create no Plugin file, install no package, change no `cordis.yml` or personal/project configuration, do not survive restart, and cannot be promoted automatically. To keep an experiment, write a normal local Plugin file and a `cordis.patch.yml` row through the regular development workflow ([Your first plugin](../../../docs/user/develop/basic/index.md)). Every verb is session-scoped: a Package is visible and controllable only in the session that defined it.
 
 ## Trust stance
 
@@ -22,30 +25,15 @@ The sandbox isolates globals but is not a security boundary. Node globals are ab
 
 ## Config
 
-None. The vm evaluation bound (`vmTimeoutMs`) and the browser acknowledgement window (`ackTimeoutMs`) belong to the runner service that owns the sandbox and the broadcast — see [`@freddie/freddie-cordis-host-runner`](../cordis-host-runner/README.md#config).
+None. The vm evaluation bound (`vmTimeoutMs`), the host-half settle bound (`settleTimeoutMs`) and the browser acknowledgement window (`ackTimeoutMs`) belong to the runner service that owns the sandbox and the broadcast — see [`@freddie/freddie-cordis-host-runner`](../cordis-host-runner/README.md#config).
 
-## The generated client slot catalog
+## Where the inspect data comes from
 
-`src/client-catalog.ts` describes the browser half's seats, generated by `scripts/gen-client-catalog.ts` (freshness-gated by `pnpm run verify-client-catalog` in `doc-sync`) from a lexical scan of every `SlotMap` declaration merge and every `slots.register` call site. It carries the one surface a browser half can act on — the slot keys, each register call's options, the props a component receives, who already occupies the seat, and which owner's mount makes the seat exist — as plain data: this package stays host-side and imports no client module, so the strings are the only thing that crosses. The generator fails loud rather than shipping an entry a model cannot act on: a slot with no registrant-facing prose, a non-literal `kind`/`scope`, owner props no export provides, a duplicate key, or a registration into an undeclared slot all break the gate. Owner props expand one level — the owner declaration with its own member documentation, and the names of the shapes its fields reference — and one slot's whole report is budget-capped, because narrowing to a single slot exists to spend less context, not more.
-
-A slot's teaching text is its declaration's JSDoc, so improving what the model reads means editing the contract at its declaring package — not this catalog.
-
-## Where the API report comes from
-
-`cordis_inspect what:"api"` / `what:"events"` renders `src/api-catalog.js`, the generated projection of the workspace's Cordis declarations: rendered method signatures, source JSDoc, harness events with their dispatch modes, and the type shapes those signatures reference, all produced by the same AST walk as `docs/subsystems`, so the data a model reads and the rendered docs cannot diverge. It is a compile-time fact about the REPOSITORY, so `pnpm run gen-cordis-api` regenerates it and `pnpm run verify-cordis-api` gates its freshness.
-
-`src/inspect.js` intersects that catalog with the LIVE service store: what is RUNNING comes from the store, what each service CAN DO comes from the catalog, and a live service the catalog does not cover is reported as reachable with no signatures rather than omitted. A package that needs the list in its own code copies it out of a report — the catalog is a compile-time fact about the repository, so a copied list and a freshly read one say the same thing for any one deployment.
-
-Two model-facing judgements live in this package rather than in the artifacts, because reflection data is faithful to the code while a report has to be useful:
-
-- **Only callable methods are shown.** Non-method members are state rather than a verb, and their rendered form carries initializers from the implementation body; symbol-keyed members are internal seams between plugins that a package façade deliberately cannot reach, so naming one would advertise a call that cannot be made.
-- **Only keys a host half can reach are named to a model.** The reflection model covers every `ctx.<key>` a package declares, including launcher-supplied boot values (`agent`, `headlessIo`, …) and browser-half services (`connection`). `src/curation.ts` classifies each one's `reach` — `injectable`, `not-a-service`, or `other-face` — and only `injectable` keys reach a report: naming a key a package cannot reach advertises a call that cannot be made. The classification is carried as data on each catalog entry rather than applied while rendering, so the exclusion is testable on its own, and `verify-cordis-catalog` pins the classified set to exactly the keys the documentation projection does not render — a newly declared key stops the gate instead of quietly inviting a model to `inject` something that will never arrive. A classified key that nonetheless has a live provider is still reported as running and injectable: the service store is the authority on what exists.
-
-The generated `INHERITED_CTX_API` closes the `api` report with the framework-inherited `ctx` surface (`ctx.on`, `ctx.effect`, `ctx.loader`, the timer helpers): those members are the Context itself rather than service keys, and the framework tier lives in `framework/`, outside every analyzed face, so the generator curates that one tier and renders it into both this catalog and `docs/cordis-api/inherited.md`. A live service the catalog does not describe is reported as running and still injectable rather than as absent. Broad `api` / `events` reports render summaries and signatures only; an exact `name` opts into the retained method/event JSDoc, and unknown or non-running service targets fail loud.
+`src/api-catalog.js` is hand-maintained data describing Services and Events (signatures, JSDoc-style descriptions, dispatch modes); `src/providers.js` serves it through the `Service` and `Event` providers, `Builtin` serves the sandbox symbols the runner declares, and `Tool` returns the schemas visible to the asking Agent. Update the catalog with the code it describes. A live service the catalog does not describe is not listed.
 
 ## Rendering
 
-Every tool renders a `generic` card (`read` / `execute` / `delete`); `cordis_define` carries the submitted halves as `rawInput` and titles the card with the label and purpose. Presenters are pure functions of the args, and results keep the default text rendering. A Web client registers its own keyed `cordis_define` row (`@freddie/freddie-client-ui-cordis`) and reads the label, purpose, and minted id from the call arguments and the result metadata; the generic card is what a surface without that registration falls back to.
+Every tool renders a `generic` card (`read` / `execute` / `delete`); `cordis_define` carries the submitted halves as `rawInput` and titles the card with the name and purpose. Presenters are pure functions of the args, and results keep the default text rendering. A Web client registers its own rows (`@freddie/freddie-client-ui-cordis`) and reads the Plugin and Package ids from the result metadata; the generic card is what a surface without that registration falls back to.
 
 ## Export shape
 
@@ -57,7 +45,7 @@ Namespace plugin: named exports `name` / `inject` / `apply`, no default export (
 
 #### What the model sees
 
-The conversation model sees the generated [`cordis_inspect`, `cordis_define`, `cordis_run`, `cordis_stop`, and `cordis_undefine` schemas](../../../docs/tool-catalog.md#freddie-tool-cordis) whenever this plugin is visible.
+The conversation model sees the generated [`cordis_inspect_list`, `cordis_inspect_query`, `cordis_inspect_self`, `cordis_define`, `cordis_run`, `cordis_stop`, and `cordis_undefine` schemas](../../../docs/tool-catalog.md#freddie-tool-cordis) whenever this plugin is visible.
 
 #### Token effect
 
@@ -71,11 +59,11 @@ Prefix-stable while this tool view is unchanged. Scoping or plugin lifecycle cha
 
 #### What the model sees
 
-Inspect joins selected sections exactly as `## <section>` then a newline and the data-dependent body, with one blank line between sections; `what: "temporary"` uses the `## Dynamic Packages` heading. Each row reports the id, label, purpose, which halves exist, run state and revision, provided and awaited services, registered host methods, and the last browser-half load report. The empty state explains that definitions live only in this process's memory. Broad API/event reports omit JSDoc; `name` with `what: "api"`, `what: "events"`, or `what: "client"` returns one exact target with its full contract. The `client` section lists one seat per line with its cardinality, scope, summary, and whether registering there replaces shipped UI, then the cross-cutting registrant rules; the per-seat register options, owner and framework props, and runnable example arrive only under an exact `name`. Define answers that the package is defined and NOT running yet with the id to run; run reports the revision, what the host half provides or waits for, and whether a page acknowledged the browser half; stop and undefine acknowledge in one line. Every refusal is a tool error carrying the runner's teaching text. The submitted program remains in assistant tool-call history.
+Inspect results are pretty-printed JSON. `cordis_inspect_self` rows carry the id, name, run state, `currentPackageId` / `nextPackageId` and the active run; one Package adds its source, per-half status, provided and awaited services, registered host methods and the last error. The `Service` and `Event` directories list every catalogued key with its signatures; an exact `service` / `event` returns the structured contract. Define answers that the Package is defined and NOT running yet with the ids to run. A successful run reports whether the Host half applied (and what it provides) or is waiting for services; a failed Host half is a tool error with the user-code frames, the pointer state and the rollback call. Stop and undefine acknowledge in one line. Every refusal is a tool error carrying the runner's teaching text. The submitted program remains in assistant tool-call history.
 
 #### Token effect
 
-Inspect output and submitted package code are data-dependent and resent until compaction; lifecycle acknowledgements are small. The `client` section is bounded by the shipped slot count (two lines each) and its per-seat detail is opt-in, so the default report grows with the slot surface rather than with its documentation.
+Inspect output and submitted package code are data-dependent and resent until compaction; lifecycle acknowledgements are small. The unfiltered `Service` directory and `Tool.listTools` are large (tens of thousands of characters), so ask for one exact key where possible.
 
 #### KV Cache effect
 
@@ -85,7 +73,7 @@ Append-only; newly visible content follows the reusable request prefix and does 
 
 #### What the model sees
 
-A running package may register tools, prompt contributions, or listeners that change later requests for the scopes it targets; `cordis_stop` and `cordis_undefine` remove those contributions after quiescence.
+A running package may register tools, prompt contributions, or listeners that change later requests for the scopes it targets, from the next model reply of the same turn; `cordis_stop` and `cordis_undefine` remove those contributions after quiescence.
 
 #### Token effect
 
@@ -99,4 +87,4 @@ Running or stopping a prompt or tool contribution changes later request prefixes
 
 - **The sandbox is containment for honest code, not a security boundary** — host-realm helpers on the sandbox global are reachable, so package code can reach Node; load this plugin as deliberately as you would grant a bash tool (see § Trust stance).
 - **The `ctx` façade exposes no `effect()`** — package code cannot register a bespoke disposer; `on`/`provide`/`tools.register` are the supported cleanup paths.
-- **The vm and acknowledgement bounds belong to the runner** — see its [Known Limitations](../cordis-host-runner/README.md#known-limitations-and-deferred-work); an async host-half body escapes `vmTimeoutMs`.
+- **The vm and acknowledgement bounds belong to the runner** — see its [Known Limitations](../cordis-host-runner/README.md#known-limitations-and-deferred-work); an async host-half body escapes `vmTimeoutMs` but not `settleTimeoutMs` while it is still starting.

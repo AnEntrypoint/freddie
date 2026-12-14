@@ -384,8 +384,16 @@ function assertRenderedContent(value) {
   )
 }
 
+const TOOL_NAME_PATTERN = /^[A-Za-z0-9_-]{1,64}$/
+
 export function sandboxDefineTool(options) {
   if (!isPlainRecord(options)) throw new Error('harness.defineTool options must be an object')
+  if (typeof options.name !== 'string' || !TOOL_NAME_PATTERN.test(options.name)) {
+    throw new Error(
+      `harness.defineTool name ${JSON.stringify(options.name)} is not a valid model tool name: use 1-64 letters, `
+      + 'digits, underscores or hyphens, because a provider rejects every request that lists any other name.',
+    )
+  }
   const normalized = normalizeParameterSchemaSpec(options.parameters)
   if (!isPlainRecord(options.output)) {
     throw new Error('harness.defineTool output must declare { schema, render, presentationMeta? }')
@@ -498,8 +506,9 @@ function sandboxContext(ctx, reportFailure) {
       )
     }
     return rejectGuard(reportFailure,
-      `sandbox ctx does not expose "${prop}". Available: ctx.tools.register / ctx.on / ctx.provide / `
-      + 'the timer helpers after injecting timer, and any service you declared in inject. '
+      `sandbox ctx does not expose "${prop}". Available: ctx.get(name) for any service (check for undefined), `
+      + 'harness.registerTool(ctx, tool), ctx.on / ctx.effect / ctx.provide, the timer helpers after injecting timer, '
+      + 'and any service you declared in inject. '
       + 'Framework internals (root, fiber, registry, extend, plugin, …) are withheld by design.',
     )
   }

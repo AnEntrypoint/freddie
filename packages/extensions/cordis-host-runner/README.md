@@ -34,8 +34,9 @@ The vm sandbox isolates globals but is not a security boundary: Node globals are
 | Field | Default | Meaning |
 |---|---|---|
 | `vmTimeoutMs` | `5000` | Milliseconds the synchronous portion of a host half may run in the vm before evaluation is aborted |
+| `settleTimeoutMs` | `30000` | Milliseconds a host half's `apply()` may take to settle before the run fails and the fiber is disposed |
 
-One field is all there is: a run request waits for a person, so the round trip has no deadline of its own.
+A browser-half run request waits for a person, so the round trip has no deadline of its own; only the host half's own start is bounded.
 
 ## Export shape
 
@@ -63,7 +64,7 @@ A host half that registers tools changes the next request's tool view, which inv
 
 - A package with a browser half **suspends where no page is connected** — headless deployments hold the run until the asking turn is cancelled, because a forwarded event reports nothing about who received it. Host-only packages are unaffected.
 - A suspended run request has **no timeout**: it waits for a person until the asking turn is cancelled, so unattended automation cannot use packages with a browser half.
-- `vmTimeoutMs` bounds only synchronous evaluation; an async host-half body escapes it, matching the toolset's cooperative trust stance.
+- `vmTimeoutMs` bounds only synchronous evaluation; `settleTimeoutMs` bounds how long a started host half's `apply()` may stay pending. When it expires (or the run's signal aborts) the run fails with a teaching message and the fiber's disposal is requested without being awaited, because a body that never settles never reaches quiescence; the abandoned fiber stays in the `cordis-dynamic` group until the process exits. An async body that keeps running after it settles still escapes both bounds, matching the toolset's cooperative trust stance.
 - `runHostHalf` carries no request id, so "which request evaluated this host half" is attributed host-side to the most recently armed request for that definition; several concurrent run requests for one definition would need that rule revisited.
 - A success answer naming a superseded revision is refused (`accepted: false`) and leaves the request suspended, so the model's call ends only through a valid answer or its own cancellation. Settling it would take a fresh orchestration against the live revision, and no page does that today — the [browser half](../cordis-client-runner/README.md) does not read the ack — so in practice such a request is closed by another page's answer or by the caller's cancellation.
 - A browser half's declared `inject` is read from the plugin it returns in the page, so the announcement carries no service-declaration field at all.

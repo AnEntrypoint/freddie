@@ -444,6 +444,8 @@ Requires: `tools`
 export interface Config {
   /** Maximum synchronous VM evaluation time in milliseconds. */
   vmTimeoutMs?: number
+  /** Maximum milliseconds a Host half's apply() may take to settle before the run fails. */
+  settleTimeoutMs?: number
 }
 ```
 
