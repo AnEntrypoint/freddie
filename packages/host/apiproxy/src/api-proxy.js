@@ -340,13 +340,15 @@ function applySessionListMetadata(state, event) {
     : event.type === 'turn/end'
       ? event.data.reason.kind === 'error'
       : state.errored
+  const agentPreset = event.type === 'agent-preset/selected' ? event.data.agentPreset : state.agentPreset
   return blank === state.blank && lastPromptAt === state.lastPromptAt && errored === state.errored
+    && agentPreset === state.agentPreset
     ? state
-    : { blank, lastPromptAt, errored }
+    : { blank, lastPromptAt, errored, agentPreset }
 }
 
 function sessionListMetadata(events) {
-  let state = { blank: true, lastPromptAt: null, errored: false }
+  let state = { blank: true, lastPromptAt: null, errored: false, agentPreset: null }
   for (const event of events) state = applySessionListMetadata(state, event)
   return state
 }
@@ -355,8 +357,8 @@ function sessionListUpdatedAt(header, metadata) {
   return Math.max(header.createdAt, metadata?.lastPromptAt ?? 0)
 }
 
-function sessionListFields(header, events = []) {
-  const agentPreset = resolveSessionPreset({ header, events })
+function sessionListFields(header, events = [], metadata = undefined) {
+  const agentPreset = metadata?.agentPreset ?? resolveSessionPreset({ header, events })
   return {
     ...header.parentSession === undefined ? {} : { parentSessionId: header.parentSession },
     ...header.origin === undefined ? {} : { origin: header.origin },
@@ -413,7 +415,7 @@ async function summarizeCold(ctx, persistence, meta, metadata, blankProbeMaxByte
     blank: metadata?.blank === false ? false : probed?.blank ?? false,
     errored: metadata?.errored ?? probed?.errored ?? false,
     agentAvailable: false,
-    ...sessionListFields(meta),
+    ...sessionListFields(meta, [], metadata ?? probed),
   }
 }
 
@@ -852,10 +854,10 @@ export function createApiProxy(ctx, defaults) {
   ctx.inject(['sessionProjections'], (projectionCtx) => {
     projectionCtx.sessionProjections.register({
       key: 'sessionListMetadata',
-      init: () => ({ blank: true, lastPromptAt: null, errored: false }),
+      init: () => ({ blank: true, lastPromptAt: null, errored: false, agentPreset: null }),
       apply: applySessionListMetadata,
       wire: { view: state => state },
-      stateVersion: 2,
+      stateVersion: 3,
     })
   })
 
