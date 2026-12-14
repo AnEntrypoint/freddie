@@ -37,6 +37,7 @@ The browser side of the freddie web GUI: shell boot, browser-host communication,
 | [`ui-input-trigger/`](ui-input-trigger/README.md) | Coordinates inline command and reference suggestions. |
 | [`ui-skill/`](ui-skill/README.md) | Adds skill references to inline suggestions. |
 | [`ui-reference/`](ui-reference/README.md) | Unified Web `@file` / `@session` reference source. |
+| [`ui-superagent/`](ui-superagent/README.md) | Lists superagent root chats with their project sessions and subagents, and starts new root chats. |
 | [`ui-subagent/`](ui-subagent/README.md) | Provides subagent navigation, child transcript states, and inline references. |
 | [`ui-jobs/`](ui-jobs/README.md) | Lists this session's background jobs in the conversation header. |
 | [`ui-open-in-app/`](ui-open-in-app/README.md) | Opens the session's workspace directory in an installed local application from the conversation header. |
