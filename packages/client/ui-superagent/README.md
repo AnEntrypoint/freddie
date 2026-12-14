@@ -12,6 +12,10 @@ The sidebar Superagent section: every root chat with the project sessions it ope
 
 Dots use the shared `StateDot`: running, waiting for the user, errored, idle. A row opens its session; chevrons collapse a root, a project or a subagent with children (kept per element, not persisted). New rows appear as `host/session-added` frames and projection pushes arrive, with no refresh.
 
+## Availability
+
+The section renders only when `agentPresets.list` returns a working preset named `rootPreset`. A host that composes no preset roster (the in-page host inside thebird) shows nothing, so the `+` never offers a root chat the host would refuse with `agent-preset-conflict`. The roster is read at load and again on `connection/reset`.
+
 ## Starting a root chat
 
 The header `+` creates a session with `agentPreset: rootPreset` through `ctx.sessions.create` and opens it. The workspace is the current root's, else the newest root's, else the current ordinary session's, else the recent workspace; with none, the action falls back to the New Session page. A failure shows under the header.

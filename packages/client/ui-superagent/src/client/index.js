@@ -1,4 +1,5 @@
 import z from '@freddie/schemastery'
+import { createSnapshotStore } from '@freddie/freddie-client-runtime/client'
 import { webjsxSlot } from '@freddie/freddie-client-ui-slots'
 import './SuperagentTree.js'
 import { en } from './locales.js'
@@ -8,13 +9,29 @@ const NS = 'superagent'
 
 export const name = 'ui-superagent'
 
-export const inject = ['slots', 'sessions', 'workspaces', 'locale']
+export const inject = ['slots', 'sessions', 'workspaces', 'locale', 'connection']
 
 export const Config = z.object({
   rootPreset: z.string().default('superagent'),
 })
 
 export function apply(ctx, config) {
+  const { api } = ctx.get('connection')
+  const roster = createSnapshotStore({ available: false })
+  const loadRoster = async () => {
+    let available = false
+    try {
+      const response = await api.agentPresets.list({})
+      available = response.result.ok
+        && response.result.value.presets.some(preset => preset.id === config.rootPreset && preset.broken === undefined)
+    } catch {
+      available = false
+    }
+    roster.set({ available })
+  }
+  void loadRoster()
+  ctx.effect(() => ctx.on('connection/reset', () => { void loadRoster() }), 'ui-superagent: roster refresh')
+
   ctx.effect(() => ctx.locale.register(NS, { en }), 'ui-superagent: dictionaries')
 
   const startRoot = async () => {
@@ -32,6 +49,7 @@ export function apply(ctx, config) {
       name: 'sidebar.superagent',
       locale: NS,
       inject: () => ({
+        hooks: { superagentRoster: roster },
         rootPreset: config.rootPreset,
         startRoot,
         open: (sessionId) => { ctx.sessions.open(sessionId) },
