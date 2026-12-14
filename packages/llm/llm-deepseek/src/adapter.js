@@ -259,7 +259,6 @@ export class DeepSeekAdapter extends LlmAdapter {
       }
     }
     const apiKey = await this.config.resolveApiKey(connection)
-    const userId = this.config.resolveUserId()
     const consumer = new AbortController()
     const upstream = options.signal === undefined
       ? consumer.signal
@@ -270,7 +269,6 @@ export class DeepSeekAdapter extends LlmAdapter {
       watchdog.signal,
       connection,
       apiKey,
-      userId,
       attachments,
       () => { watchdog.pulse() },
     )[Symbol.asyncIterator]()
@@ -308,13 +306,12 @@ export class DeepSeekAdapter extends LlmAdapter {
     }
   }
 
-  async * request(options, signal, connection, apiKey, userId, attachments, onActivity) {
+  async * request(options, signal, connection, apiKey, attachments, onActivity) {
     const headers = {
       'authorization': `Bearer ${apiKey}`,
       'content-type': 'application/json',
       'accept': 'text/event-stream',
       ...attributionHeaders(),
-      'x-freddie-user-id': String(userId),
       ...options.sessionId !== undefined
         ? { 'x-freddie-session-id': String(options.sessionId) }
         : {},

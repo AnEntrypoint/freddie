@@ -20,7 +20,7 @@ A **bundle** is a distribution format for Cordis config rows and the code they m
 
 Each declares itself in its own `package.json` under a `freddie` field: `freddie.profile` lists a profile's bundles, and `freddie.bundle` points at a bundle's patch file.
 
-[`@freddie/freddie-base`](../packages/bundle/base/README.md) is the first layer of every profile: model adapters, tools, persistence, sandbox and approval policy, settings, credentials, telemetry. [`@freddie/freddie-web-app`](../packages/bundle/web-app/README.md) adds the browser application; [`@freddie/freddie-headless`](../packages/bundle/headless/README.md) adds a one-shot runner with no server at all.
+[`@freddie/freddie-base`](../packages/bundle/base/README.md) is the first layer of every profile: model adapters, tools, persistence, sandbox and approval policy, settings, credentials. [`@freddie/freddie-web-app`](../packages/bundle/web-app/README.md) adds the browser application; [`@freddie/freddie-headless`](../packages/bundle/headless/README.md) adds a one-shot runner with no server at all.
 
 Layers apply to an empty entry list in this order: each bundle in the profile's listed order, then the profile's `cordis.patch.yml`, then the home-level one, then any `--patch` overlay. A patch targets a row by id and replaces its whole config, or inserts new rows.
 
@@ -55,7 +55,7 @@ Events are the extension points, and picking the right domain is the first decis
 
 - **Session events** are durable facts appended to the log and broadcast through `session/event`. Use one when the fact must survive a reload.
 - **Agent events** (`agent/*`) carry a live `Agent`: inbox, step, status, request, validation, continuation. Use one to observe or intercept work in flight.
-- **Capability events** attach policy and adapters to a seam (`fs/*`, `tools/*`, `telemetry/*`) without importing the loop.
+- **Capability events** attach policy and adapters to a seam (`fs/*`, `tools/*`) without importing the loop.
 
 The [event map](event-producer-consumer.md) lists every event's producers and consumers.
 
@@ -90,7 +90,7 @@ Details: the [sequence diagram](agent-lifecycle.md), the [tool pipeline](tool-ex
 
 ## Session log
 
-The session log is the source of the context the model sees. `deriveMessages()` projects model history from it, and raw `assistant/chunk` events preserve replay and UI fidelity. Fork, resume, transcripts, telemetry, and persistence all derive from this stream.
+The session log is the source of the context the model sees. `deriveMessages()` projects model history from it, and raw `assistant/chunk` events preserve replay and UI fidelity. Fork, resume, transcripts, and persistence all derive from this stream.
 
 Content-bearing per-conversation records that are not model context use a domain-storage sidecar. Its owner commits the sidecar before it appends a metadata-only session event; the resulting projection makes the committed state observable through replay and realtime transport without turning the session log into a blob store.
 

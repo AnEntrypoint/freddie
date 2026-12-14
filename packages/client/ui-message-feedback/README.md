@@ -10,7 +10,7 @@ The `/client` exports are the plugin body (`apply`/`inject`), the `MessageFeedba
 
 ## Model Experience
 
-None, as feedback is a sidecar that never enters the append-only Session log, the model context, or telemetry; no rating or note is ever visible to the model.
+None, as feedback is a sidecar that never enters the append-only Session log, or the model context; no rating or note is ever visible to the model.
 
 #### KV Cache effect
 

@@ -874,7 +874,6 @@ function installedArtifactEnvironment(consumerRoot) {
   delete environment.NODE_PATH
   environment.FREDDIE_HOME = resolve(consumerRoot, '.freddie')
   environment.FREDDIE_AGENTS_HOME = resolve(consumerRoot, '.agents')
-  environment.FREDDIE_TELEMETRY_DISABLED = '1'
   environment.DEEPSEEK_API_KEY = 'keyless-installed-web-no-call'
   environment.LANG = 'en_US.UTF-8'
   environment.LC_ALL = 'en_US.UTF-8'

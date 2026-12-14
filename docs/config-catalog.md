@@ -1113,52 +1113,6 @@ export interface Config {
 
 Source: [`packages/context/session-reference/src/config.js:11`](../packages/context/session-reference/src/config.js)
 
-<a id="freddie-session-telemetry-otel"></a>
-
-## `@freddie/freddie-session-telemetry-otel`
-
-Requires: `sessions`
-
-```ts config-catalog
-/**
- * Plugin configuration: one sharing policy, two verbatim SDK option objects,
- * and one FREDDIE-owned shutdown bound. Uploading modes validate their endpoint
- * and shutdown deadline at plugin load; `DISABLED` reads neither.
- */
-export interface Config {
-  /** Sharing policy; defaults to local-only `DISABLED` behavior. */
-  mode?: SessionTelemetryMode
-  /**
-   * Passed verbatim to the SDK's OTLP/HTTP log exporter — the complete
-   * `OTLPExporterNodeConfigBase` shape (`headers`, `timeoutMillis`,
-   * `compression`, `keepAlive`, …), owned and documented by the SDK. `url`
-   * is the one field this package requires and validates itself.
-   */
-  exporter?: OTLPExporterNodeConfigBase & {
-    /** Full logs endpoint (e.g. `https://collector.example.com/v1/logs`). Required outside `DISABLED`; validated at load. */
-    url?: string
-  }
-  /**
-   * Passed verbatim to `BatchLogRecordProcessor` (minus the exporter slot,
-   * which this plugin fills); the SDK owns and documents these knobs.
-   */
-  processor?: Omit<BatchLogRecordProcessorOptions, 'exporter'>
-  /** Maximum time spent awaiting the SDK provider's complete shutdown path. */
-  shutdownTimeoutMillis?: number
-}
-
-/** Session-sharing policy selected by {@link Config.mode}. */
-export enum SessionTelemetryMode {
-  FULL = 'FULL',
-  FEEDBACK_ONLY = 'FEEDBACK_ONLY',
-  DISABLED = 'DISABLED',
-}
-```
-
-Depends on: `BatchLogRecordProcessorOptions` (`@opentelemetry/sdk-logs`) · `OTLPExporterNodeConfigBase` (`@opentelemetry/otlp-exporter-base`)
-
-Source: [`packages/session/session-telemetry-otel/src/index.js`](../packages/session/session-telemetry-otel/src/index.js)
-
 <a id="freddie-session-title"></a>
 
 ## `@freddie/freddie-session-title`
@@ -2094,7 +2048,6 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 - `@freddie/freddie-client-ui-workflow-run` ([`packages/client/ui-workflow-run/src/index.js`](../packages/client/ui-workflow-run/src/index.js))
 - `@freddie/freddie-client-ui-workspace` ([`packages/client/ui-workspace/src/index.js`](../packages/client/ui-workspace/src/index.js))
 - `@freddie/freddie-command-compact` — requires `commands` · `compaction` ([`packages/compaction/command-compact/src/index.js`](../packages/compaction/command-compact/src/index.js))
-- `@freddie/freddie-command-feedback` — requires `commands` ([`packages/feedback/command-feedback/src/index.js`](../packages/feedback/command-feedback/src/index.js))
 - `@freddie/freddie-command-goal` — requires `commands` · `goals` ([`packages/goal/command-goal/src/index.js`](../packages/goal/command-goal/src/index.js))
 - `@freddie/freddie-commands` ([`packages/interaction/commands/src/index.js`](../packages/interaction/commands/src/index.js))
 - `@freddie/freddie-cordis-client-runner` ([`packages/extensions/cordis-client-runner/src/index.js`](../packages/extensions/cordis-client-runner/src/index.js))
@@ -2144,7 +2097,6 @@ Abstract service classes — a deployment loads a concrete implementation packag
 
 Imported as libraries by other packages; a `cordis.yml` cannot load them.
 
-- `@freddie/freddie-anonymous-user-id` ([`packages/identity/anonymous-user-id/src/index.js`](../packages/identity/anonymous-user-id/src/index.js))
 - `@freddie/freddie-app-boot` ([`packages/boot/app-boot/src/index.js`](../packages/boot/app-boot/src/index.js))
 - `@freddie/freddie-atomic-write` ([`packages/util/atomic-write/src/index.js`](../packages/util/atomic-write/src/index.js))
 - `@freddie/freddie-base` ([`packages/bundle/base/src/index.js`](../packages/bundle/base/src/index.js))
@@ -2158,7 +2110,6 @@ Imported as libraries by other packages; a `cordis.yml` cannot load them.
 - `@freddie/freddie-native-command` ([`packages/util/native-command/src/index.js`](../packages/util/native-command/src/index.js))
 - `@freddie/freddie-output-retention` ([`packages/util/output-retention/src/index.js`](../packages/util/output-retention/src/index.js))
 - `@freddie/freddie-scope` ([`packages/core/scope/src/index.js`](../packages/core/scope/src/index.js))
-- `@freddie/freddie-session-telemetry` ([`packages/session/session-telemetry/src/index.js`](../packages/session/session-telemetry/src/index.js))
 - `@freddie/freddie-session-title-llm` ([`packages/session/session-title-llm/src/index.js`](../packages/session/session-title-llm/src/index.js))
 - `@freddie/freddie-subagent-in-process-driver` ([`packages/subagent/subagent-in-process-driver/src/index.js`](../packages/subagent/subagent-in-process-driver/src/index.js))
 - `@freddie/freddie-timeout` ([`packages/util/timeout/src/index.js`](../packages/util/timeout/src/index.js))

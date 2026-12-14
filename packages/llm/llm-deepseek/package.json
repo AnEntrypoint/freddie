@@ -33,7 +33,6 @@
     "@freddie/freddie-home-paths": "*",
     "@freddie/freddie-settings": "*",
     "@freddie/freddie-timeout": "*",
-    "@freddie/freddie-anonymous-user-id": "*",
     "@freddie/cordis": "*"
   },
   "dependencies": {
@@ -43,7 +42,6 @@
   },
   "devDependencies": {
     "@freddie/cordis": "*",
-    "@freddie/freddie-anonymous-user-id": "*",
     "@freddie/freddie-atomic-write": "*",
     "@freddie/freddie-attachment": "*",
     "@freddie/freddie-brand": "*",

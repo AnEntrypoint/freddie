@@ -1296,15 +1296,6 @@
         "src/**/*.js"
       ]
     },
-    "packages/feedback/command-feedback": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/index.js"
-      ]
-    },
     "packages/feedback/message-feedback": {
       "entries": {
         ".": "src/index.js",
@@ -1560,15 +1551,6 @@
       "srcWildcard": true,
       "files": [
         "src/*.js"
-      ]
-    },
-    "packages/identity/anonymous-user-id": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/index.js"
       ]
     },
     "packages/interaction/auto-review": {
@@ -1868,25 +1850,6 @@
         "src/types.js",
         "src/client.js",
         "src/projection.js"
-      ]
-    },
-    "packages/session/session-telemetry": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/index.js",
-        "src/coordinator.js"
-      ]
-    },
-    "packages/session/session-telemetry-otel": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/*.js"
       ]
     },
     "packages/session/session-title": {

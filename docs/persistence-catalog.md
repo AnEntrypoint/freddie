@@ -389,22 +389,6 @@ Types: [ContentBlock](subsystems/core.md) · [TokenUsage](subsystems/llm-streami
 
 Source: [`packages/compaction/compaction/src/types.js`](../packages/compaction/compaction/src/types.js)
 
-### `feedback/*`
-
-<a id="feedbackrecord--log-only"></a>
-
-#### `feedback/record` — log-only
-
-```ts persistence-catalog
-/**
- * One recorded human remark about this session. Log-only and independent
- * of its trigger; it never enters model context or derived history.
- */
-'feedback/record': { text: string }
-```
-
-Source: [`packages/feedback/command-feedback/src/index.js`](../packages/feedback/command-feedback/src/index.js)
-
 ### `goal/*`
 
 <a id="goalchange--log-only"></a>

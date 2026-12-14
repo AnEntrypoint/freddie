@@ -4,7 +4,6 @@ import { credentialRef } from '@freddie/freddie-credentials'
 import { launchEnvironmentOf } from '@freddie/freddie-launch-environment'
 import { deepEqualJson, installSettingsSection, settingsNamespace } from '@freddie/freddie-settings'
 import { MAX_TIMER_DELAY_MS } from '@freddie/freddie-timeout'
-import { getOrCreateAnonymousUserId } from '@freddie/freddie-anonymous-user-id'
 import {
   DEFAULT_CONTEXT_WINDOW,
   DEFAULT_FILE_EXPIRY_SECONDS,
@@ -328,12 +327,9 @@ export function apply(ctx, config) {
     )
   }
 
-  let userId
-  const resolveUserId = () => userId ??= getOrCreateAnonymousUserId()
   const adapter = new DeepSeekAdapter({
     options,
     resolveApiKey,
-    resolveUserId,
     resolveAttachments: () => ctx.get('attachments'),
   })
   ctx.llm.registerConfigurableProviders([

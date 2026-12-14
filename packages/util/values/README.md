@@ -1,6 +1,6 @@
 # freddie-values
 
-Duplicate-install-safe closed-union, lossless-JSON, deep-freeze, and weak-map-with-values helpers shared across packages with no reason to depend on each other. `assertNever` and `deepFreeze` were independently re-implemented in over a dozen packages (`@freddie/freddie-llm`, `client/runtime`, `compaction`, `settings`, session telemetry, and more); `isJsonValue`/`snapshotJsonValue` existed byte-identically in both `@freddie/freddie-llm`'s dependency graph and `@freddie/freddie-session`. `@freddie/freddie-llm` and `@freddie/freddie-session` now re-export the `assertNever`/`deepFreeze`/`isJsonValue`/`snapshotJsonValue` here rather than defining their own; the other duplicates are unmigrated (see Known Limitations).
+Duplicate-install-safe closed-union, lossless-JSON, deep-freeze, and weak-map-with-values helpers shared across packages with no reason to depend on each other. `assertNever` and `deepFreeze` were independently re-implemented in over a dozen packages (`@freddie/freddie-llm`, `client/runtime`, `compaction`, `settings`, and more); `isJsonValue`/`snapshotJsonValue` existed byte-identically in both `@freddie/freddie-llm`'s dependency graph and `@freddie/freddie-session`. `@freddie/freddie-llm` and `@freddie/freddie-session` now re-export the `assertNever`/`deepFreeze`/`isJsonValue`/`snapshotJsonValue` here rather than defining their own; the other duplicates are unmigrated (see Known Limitations).
 
 ## Surface
 

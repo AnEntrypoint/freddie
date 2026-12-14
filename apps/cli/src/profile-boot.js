@@ -47,8 +47,6 @@ export function homePatchPath() {
 
 export const INSTALL_ANCHOR = fileURLToPath(new URL('../package.json', import.meta.url))
 
-const TELEMETRY_ROW_ID = 'session-telemetry-otel'
-
 const PROFILE_ROOT_CONFIG = `# freddie profile root — an empty entry list. The tree is composed as patches:
 # each bundle in package.json's freddie.profile.bundles, then cordis.patch.yml, then any
 # --patch overlays. Edit cordis.patch.yml, not this file.
@@ -56,11 +54,6 @@ const PROFILE_ROOT_CONFIG = `# freddie profile root — an empty entry list. The
 `
 
 export const PROFILE_ROOT_FILENAME = 'cordis.yml'
-
-function resolveTelemetryPatch(disabledEnv, hasRow) {
-  if ((disabledEnv ?? '') === '' || !hasRow) return undefined
-  return { id: TELEMETRY_ROW_ID, disabled: true }
-}
 
 export function prepareProfile(name, userLayer = true) {
   healProfilesModuleFallback(INSTALL_ANCHOR)
@@ -108,8 +101,6 @@ function composeProfile(name, patchFiles) {
       },
     })
   }
-  const telemetryPatch = resolveTelemetryPatch(process.env.FREDDIE_TELEMETRY_DISABLED, rows.has(TELEMETRY_ROW_ID))
-  if (telemetryPatch !== undefined) composedOverlays.push(telemetryPatch)
   const hmrRow = rows.get('hmr') ?? findComposedRow(bundlePatches, 'hmr')
   if (hmrRow !== undefined && hmrRow.disabled !== true && ModuleLoader.fromInternal() === undefined) {
     composedOverlays.push({ id: 'hmr', disabled: true })

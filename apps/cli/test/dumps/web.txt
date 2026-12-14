@@ -73,20 +73,6 @@
   name: '@freddie/freddie-session-projection'
 - id: session-turn-outline
   name: '@freddie/freddie-session-turn-outline'
-- id: session-telemetry-otel
-  name: '@freddie/freddie-session-telemetry-otel'
-  config:
-    mode: !!js process.env.FREDDIE_TELEMETRY_MODE || 'DISABLED'
-    shutdownTimeoutMillis: 3000
-    exporter:
-      url: !!js process.env.FREDDIE_TELEMETRY_OTLP_URL || undefined
-      compression: gzip
-      timeoutMillis: 1000
-    processor:
-      scheduledDelayMillis: 10000
-      maxQueueSize: 2048
-      maxExportBatchSize: 2048
-      exportTimeoutMillis: 1500
 - id: subprocess
   name: '@freddie/freddie-subprocess-local'
 - id: computer-use
@@ -180,8 +166,6 @@
 # == @freddie/freddie-base
 - id: commands
   name: '@freddie/freddie-commands'
-- id: command-feedback
-  name: '@freddie/freddie-command-feedback'
 - id: goal
   name: '@freddie/freddie-goal'
 - id: goal-round-driver
