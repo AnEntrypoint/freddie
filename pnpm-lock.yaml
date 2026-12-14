@@ -3504,8 +3504,8 @@ importers:
         specifier: link:../../../framework/schemastery
         version: link:../../../framework/schemastery
       gm-lib:
-        specifier: github:AnEntrypoint/gm-lib#bcb68038907222b7d93792ad57b8ca730414982e
-        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/bcb68038907222b7d93792ad57b8ca730414982e
+        specifier: github:AnEntrypoint/gm-lib#b1baeabadc73e5e5220e575ed2b3c6dcd9d5befd
+        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/b1baeabadc73e5e5220e575ed2b3c6dcd9d5befd
     devDependencies:
       '@freddie/cordis':
         specifier: '*'
@@ -4937,8 +4937,8 @@ importers:
         specifier: '*'
         version: link:../../settings/settings
       gm-lib:
-        specifier: github:AnEntrypoint/gm-lib#bcb68038907222b7d93792ad57b8ca730414982e
-        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/bcb68038907222b7d93792ad57b8ca730414982e
+        specifier: github:AnEntrypoint/gm-lib#b1baeabadc73e5e5220e575ed2b3c6dcd9d5befd
+        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/b1baeabadc73e5e5220e575ed2b3c6dcd9d5befd
 
   packages/llm/llm-retry:
     dependencies:
@@ -7271,8 +7271,8 @@ packages:
     resolution: {integrity: sha512-sTSfBjoXBp89JvIKIefqw7U2CCebsc74kiY6awiGogKtoSGbgjYE/G/+l9sF3MWFPNc9IcoOC4ODfKHfxFmp0g==}
     engines: {node: '>= 0.4'}
 
-  gm-lib@https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/bcb68038907222b7d93792ad57b8ca730414982e:
-    resolution: {gitHosted: true, integrity: sha512-7k5fvR1A30xOMrDYNvtatizs3C7PaBywbfgj1Wz+4iJOTGflr8fLGpn8inecSCmsRTXkqazuyKwZnBOinX3CdQ==, tarball: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/bcb68038907222b7d93792ad57b8ca730414982e}
+  gm-lib@https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/b1baeabadc73e5e5220e575ed2b3c6dcd9d5befd:
+    resolution: {gitHosted: true, integrity: sha512-uXfvM9C/QvmpKG9FcIXs2hNL3W83v1auhX9ifIVAPxQs1CLjnFFbx8UXy4cyN35wkobpm9Mk89ktd70q9lt/GA==, tarball: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/b1baeabadc73e5e5220e575ed2b3c6dcd9d5befd}
     version: 0.1.0
     engines: {node: '>=22'}
     hasBin: true
@@ -8207,7 +8207,7 @@ snapshots:
       dunder-proto: 1.0.1
       es-object-atoms: 1.1.2
 
-  gm-lib@https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/bcb68038907222b7d93792ad57b8ca730414982e: {}
+  gm-lib@https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/b1baeabadc73e5e5220e575ed2b3c6dcd9d5befd: {}
 
   gopd@1.2.0: {}
 
