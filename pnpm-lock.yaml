@@ -6296,6 +6296,9 @@ importers:
       '@freddie/freddie-runtime':
         specifier: '*'
         version: link:../../util/runtime
+      gm-lib:
+        specifier: github:AnEntrypoint/gm-lib#b1baeabadc73e5e5220e575ed2b3c6dcd9d5befd
+        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/b1baeabadc73e5e5220e575ed2b3c6dcd9d5befd
     devDependencies:
       '@freddie/cordis':
         specifier: '*'
@@ -6306,6 +6309,9 @@ importers:
       '@freddie/freddie-runtime':
         specifier: '*'
         version: link:../../util/runtime
+      gm-lib:
+        specifier: github:AnEntrypoint/gm-lib#b1baeabadc73e5e5220e575ed2b3c6dcd9d5befd
+        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/b1baeabadc73e5e5220e575ed2b3c6dcd9d5befd
       node-pty:
         specifier: 1.2.0-beta.15
         version: 1.2.0-beta.15(patch_hash=b40ae545608897914bd25fb009c97eeac478c34e8a910298ddcb01b746534bb0)
@@ -6319,9 +6325,6 @@ importers:
       '@freddie/freddie-subprocess':
         specifier: '*'
         version: link:../subprocess
-      '@freddie/freddie-timeout':
-        specifier: '*'
-        version: link:../../util/timeout
 
   packages/terminal/terminal:
     devDependencies:
