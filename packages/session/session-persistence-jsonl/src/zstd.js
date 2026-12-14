@@ -11,6 +11,14 @@ const zstdDecompressAsync = promisify(zstdDecompress)
 const CHECKSUM_OPTIONS = {
   params: { [constants.ZSTD_c_checksumFlag]: 1 },
 }
+const SEGMENT_OPTIONS = {
+  params: {
+    [constants.ZSTD_c_checksumFlag]: 1,
+    [constants.ZSTD_c_compressionLevel]: 12,
+    [constants.ZSTD_c_windowLog]: 23,
+    [constants.ZSTD_c_enableLongDistanceMatching]: 1,
+  },
+}
 const INCOMPLETE_FRAME_OPTIONS = {
   finishFlush: constants.ZSTD_e_flush,
 }
@@ -75,6 +83,10 @@ export function scanZstdFrames(buffer, maxFrames = Number.POSITIVE_INFINITY) {
 
 export async function compressZstdFrame(input) {
   return zstdCompressAsync(input, CHECKSUM_OPTIONS)
+}
+
+export async function compressZstdSegment(input) {
+  return zstdCompressAsync(input, SEGMENT_OPTIONS)
 }
 
 export async function decompressZstdFrame(input) {
