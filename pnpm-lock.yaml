@@ -3507,8 +3507,8 @@ importers:
         specifier: link:../../../framework/schemastery
         version: link:../../../framework/schemastery
       gm-lib:
-        specifier: github:AnEntrypoint/gm-lib
-        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/be6cf8ddd64670d3f905bba043568d898e0603c1
+        specifier: github:AnEntrypoint/gm-lib#bcb68038907222b7d93792ad57b8ca730414982e
+        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/bcb68038907222b7d93792ad57b8ca730414982e
     devDependencies:
       '@freddie/cordis':
         specifier: '*'
@@ -3525,6 +3525,9 @@ importers:
       '@freddie/freddie-runtime':
         specifier: '*'
         version: link:../../util/runtime
+      '@freddie/freddie-runtime-node':
+        specifier: '*'
+        version: link:../../util/runtime-node
       '@freddie/freddie-session':
         specifier: '*'
         version: link:../session
@@ -7308,8 +7311,8 @@ packages:
     resolution: {integrity: sha512-sTSfBjoXBp89JvIKIefqw7U2CCebsc74kiY6awiGogKtoSGbgjYE/G/+l9sF3MWFPNc9IcoOC4ODfKHfxFmp0g==}
     engines: {node: '>= 0.4'}
 
-  gm-lib@https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/be6cf8ddd64670d3f905bba043568d898e0603c1:
-    resolution: {gitHosted: true, integrity: sha512-vlKQVGJFvsOZze4uKEY/VQVySJeOjAuDNSi6TEkJZJO1Q7fPpuQp1hwcl96Sd13Gmq/TbCYsEHrmS+WMPITmUg==, tarball: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/be6cf8ddd64670d3f905bba043568d898e0603c1}
+  gm-lib@https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/bcb68038907222b7d93792ad57b8ca730414982e:
+    resolution: {gitHosted: true, integrity: sha512-7k5fvR1A30xOMrDYNvtatizs3C7PaBywbfgj1Wz+4iJOTGflr8fLGpn8inecSCmsRTXkqazuyKwZnBOinX3CdQ==, tarball: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/bcb68038907222b7d93792ad57b8ca730414982e}
     version: 0.1.0
     engines: {node: '>=22'}
     hasBin: true
@@ -8246,7 +8249,7 @@ snapshots:
       dunder-proto: 1.0.1
       es-object-atoms: 1.1.2
 
-  gm-lib@https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/be6cf8ddd64670d3f905bba043568d898e0603c1: {}
+  gm-lib@https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/bcb68038907222b7d93792ad57b8ca730414982e: {}
 
   gopd@1.2.0: {}
 

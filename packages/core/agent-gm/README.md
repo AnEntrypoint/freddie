@@ -9,10 +9,10 @@ Agent engine over gm-lib. Loading this plugin registers `ctx.agentEngine`; the a
 - `toGmMessages` and `toGmTools` convert freddie messages and tool definitions to gm-lib's shapes.
 - The plugin injects `credentials`. The provider routes come from the plugin config (`providers`); the key is read through the credentials service.
 
-## Gaps against the Node loop
+## gm-lib pin
 
-Recorded in gm-lib's queue (`hyperagent/specs/queue/gm-lib.md`): gm-lib streams no tool-call argument deltas (the tool input arrives whole); gm-lib's usage reports the raw prompt count (freddie subtracts cached tokens); gm-lib does not replay reasoning into later requests.
+`gm-lib` is pinned to one commit (`package.json` and `pnpm-lock.yaml` name the same sha); bump it deliberately. At that commit gm-lib forwards tool-argument deltas (`tool_args_delta`, which the recorder turns into `tool-call-delta` chunks), reports prompt tokens without the cached ones (`usageOf`), and replays a reply's reasoning into later requests as `reasoning_content`. The engine adds none of these.
 
 ## Witness
 
-A live web turn on the Node profile (`apps/cli`, `--profile web`) writes the expected file through this engine; the frame diff against the Node control has the same event keys (see the queue). Unit replays under `test/` need the workspace package links (`pnpm install`).
+A live web turn on the Node profile (`apps/cli`, `--profile web`) writes the expected file through this engine. `test/engine-scripted.mjs` drives `GmEngine` against gm-lib's scripted provider (`gm-lib/testing`): argument pieces, cached-token accounting and tool-result return. The `recorder-*` replays exercise only the recorder. All run under plain `node` after `pnpm install`.
