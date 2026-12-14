@@ -174,7 +174,10 @@ class FreddieSuperagentTree extends HTMLElement {
   #render() {
     const props = this.#props
     if (props === null) return
-    const { useSessions, open, t, wide } = props
+    const { useSessions, useSuperagentRoster, open, t, wide } = props
+    const available = useSuperagentRoster(state => state.available)
+    this.hidden = !available
+    if (!available) return
     const list = useSessions(state => state)
     const roots = deriveSuperagentTree(list, props.rootPreset)
     const vdom = h('div', { class: css.root, 'data-superagent-tree': '' },

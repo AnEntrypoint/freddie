@@ -55,3 +55,7 @@ Cold list rows (after a restart) took the preset from the session header and ign
 ## Verification
 
 A stub OpenAI-compatible server drives the real web profile. Two roots run at once; each opens two projects, instructs both in one turn, and one peer starts two teammates; a third root exercises every verb. The sidebar tree shows both roots, their projects with live busy dots, prompts and replies, and the teammates under their peer; opening a peer or a teammate from the tree shows its transcript; `+` starts further roots; after a server restart the tree and projections return and a root instructs its cold peer, which resumes from its saved session.
+
+## Follow-up: the section follows the roster
+
+The deployed web-xfce desktop hosts Freddie's UI over the in-page thebird host, which composes no agent-preset roster. The `+` there failed with `agent-preset-conflict` ("records no agent preset, so it cannot be adopted under one"). `ui-superagent` now reads `agentPresets.list` and renders only when a working `rootPreset` preset exists, so a host without the roster shows no root-chat affordance. Giving the in-page host a roster and `ctx.superagent` is separate work.
