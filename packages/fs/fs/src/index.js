@@ -6,6 +6,15 @@ export {
   FsVersion,
 } from './types.js'
 
+export {
+  applyLiteralEdit,
+  assertEditable,
+  assertWritable,
+  detectLineEndings,
+  normalizeLineEndings,
+  restoreLineEndings,
+} from './text-edit.js'
+
 export class FileSystem extends Service {
   constructor(ctx) {
     super(ctx, 'fs')
