@@ -1,8 +1,5 @@
 import { createSnapshotStore } from '@freddie/freddie-client-runtime/client'
-
-export function messageOf(error) {
-  return error instanceof Error ? error.message : String(error)
-}
+import { messageOf } from '@freddie/freddie-values'
 
 export function deriveKeyRef(provider) {
   return `${provider.toUpperCase().replace(/[^A-Z0-9]+/g, '_')}_API_KEY`

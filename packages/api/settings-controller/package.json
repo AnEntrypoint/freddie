@@ -36,12 +36,14 @@
     "@freddie/cordis": "*",
     "@freddie/freddie-credentials": "*",
     "@freddie/freddie-settings": "*",
-    "@freddie/freddie-typert-protocol": "*"
+    "@freddie/freddie-typert-protocol": "*",
+    "@freddie/freddie-values": "*"
   },
   "devDependencies": {
     "@freddie/cordis": "*",
     "@freddie/freddie-credentials": "*",
     "@freddie/freddie-settings": "*",
-    "@freddie/freddie-typert-protocol": "*"
+    "@freddie/freddie-typert-protocol": "*",
+    "@freddie/freddie-values": "*"
   }
 }

@@ -37,7 +37,8 @@
     "@freddie/freddie-llm": "*",
     "@freddie/freddie-session": "*",
     "@freddie/freddie-session-projection": "*",
-    "@freddie/cordis": "*"
+    "@freddie/cordis": "*",
+    "@freddie/freddie-values": "*"
   },
   "dependencies": {
     "@freddie/freddie-runtime": "*",
@@ -49,6 +50,7 @@
     "@freddie/freddie-session": "*",
     "@freddie/freddie-session-persistence-jsonl": "*",
     "@freddie/freddie-session-projection": "*",
-    "@freddie/cordis": "*"
+    "@freddie/cordis": "*",
+    "@freddie/freddie-values": "*"
   }
 }

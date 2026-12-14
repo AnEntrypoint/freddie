@@ -10,6 +10,30 @@ export function assertNever(value, context) {
   throw new Error(`unreachable variant${context ? ` in ${context}` : ''}: ${rendered}`)
 }
 
+export function isRecord(value) {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+export function messageOf(error) {
+  return error instanceof Error ? error.message : String(error)
+}
+
+export function isENOENT(error) {
+  return error?.code === 'ENOENT'
+}
+
+export function assertPositiveInteger(owner, name, value) {
+  if (!Number.isInteger(value) || value < 1) {
+    throw new Error(`${owner}: ${name} must be a positive integer`)
+  }
+}
+
+export function assertPositiveFinite(owner, name, value) {
+  if (!Number.isFinite(value) || value <= 0) {
+    throw new Error(`${owner}: ${name} must be a positive finite number`)
+  }
+}
+
 function hasIntrinsicConstructor(prototype, name) {
   const descriptor = Object.getOwnPropertyDescriptor(prototype, 'constructor')
   const constructor = descriptor?.value

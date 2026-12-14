@@ -3,6 +3,7 @@ import { MAX_TIMER_DELAY_MS } from '@freddie/freddie-timeout'
 import { GLOB_MAX_RESULTS, applyGlobTool } from './glob.js'
 import { GREP_MAX_LINE_BYTES, GREP_MAX_MATCHES, applyGrepTool } from './grep.js'
 import { RAW_OUTPUT_MAX_BYTES, SEARCH_GRACE_MS, SEARCH_META_MAX_BYTES, SEARCH_STDERR_MAX_BYTES, SEARCH_TIMEOUT_MS } from './search-core.js'
+import { assertPositiveInteger } from '@freddie/freddie-values'
 
 export { GLOB_MAX_RESULTS, GLOB_VCS_EXCLUDES, applyGlobTool, buildGlobCommand, formatGlobOutput, parseGlobArgs, presentGlobCall, presentGlobResult, sampleAcrossTopLevel } from './glob.js'
 export {
@@ -49,25 +50,19 @@ export const Config = z.object({
 })
 
 
-function assertPositiveInteger(name, value) {
-  if (!Number.isInteger(value) || value < 1) {
-    throw new Error(`tool-fs-search: ${name} must be a positive integer`)
-  }
-}
-
 export async function apply(ctx, config) {
   const resolved = config
-  assertPositiveInteger('globMaxResults', resolved.globMaxResults)
-  assertPositiveInteger('grepMaxMatches', resolved.grepMaxMatches)
-  assertPositiveInteger('grepMaxLineBytes', resolved.grepMaxLineBytes)
-  assertPositiveInteger('searchMetaMaxBytes', resolved.searchMetaMaxBytes)
-  assertPositiveInteger('rawOutputMaxBytes', resolved.rawOutputMaxBytes)
-  assertPositiveInteger('graceMs', resolved.graceMs)
+  assertPositiveInteger('tool-fs-search', 'globMaxResults', resolved.globMaxResults)
+  assertPositiveInteger('tool-fs-search', 'grepMaxMatches', resolved.grepMaxMatches)
+  assertPositiveInteger('tool-fs-search', 'grepMaxLineBytes', resolved.grepMaxLineBytes)
+  assertPositiveInteger('tool-fs-search', 'searchMetaMaxBytes', resolved.searchMetaMaxBytes)
+  assertPositiveInteger('tool-fs-search', 'rawOutputMaxBytes', resolved.rawOutputMaxBytes)
+  assertPositiveInteger('tool-fs-search', 'graceMs', resolved.graceMs)
   if (resolved.graceMs > MAX_TIMER_DELAY_MS) {
     throw new Error(`tool-fs-search: graceMs must be no greater than ${MAX_TIMER_DELAY_MS}`)
   }
-  assertPositiveInteger('stderrMaxBytes', resolved.stderrMaxBytes)
-  assertPositiveInteger('timeoutMs', resolved.timeoutMs)
+  assertPositiveInteger('tool-fs-search', 'stderrMaxBytes', resolved.stderrMaxBytes)
+  assertPositiveInteger('tool-fs-search', 'timeoutMs', resolved.timeoutMs)
   applyGlobTool(ctx, {
     sampleOverCapGlobResults: resolved.sampleOverCapGlobResults,
     maxResults: resolved.globMaxResults,

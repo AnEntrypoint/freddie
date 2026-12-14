@@ -37,11 +37,13 @@
   "peerDependencies": {
     "@freddie/cordis": "*",
     "@freddie/freddie-fs": "*",
-    "@freddie/freddie-typert-protocol": "*"
+    "@freddie/freddie-typert-protocol": "*",
+    "@freddie/freddie-values": "*"
   },
   "devDependencies": {
     "@freddie/cordis": "*",
     "@freddie/freddie-fs": "*",
-    "@freddie/freddie-typert-protocol": "*"
+    "@freddie/freddie-typert-protocol": "*",
+    "@freddie/freddie-values": "*"
   }
 }

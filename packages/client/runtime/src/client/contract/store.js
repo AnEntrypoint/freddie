@@ -1,4 +1,4 @@
-
+import { isRecord } from '@freddie/freddie-values'
 
 function createStore(init) {
   let state = init
@@ -244,10 +244,6 @@ export function singleFlight(fn) {
 }
 
 const PERSIST_DELAY_MS = 1000
-
-function isRecord(value) {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function matchesShape(template, value) {
   if (template === null) return true

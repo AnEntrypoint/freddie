@@ -1,6 +1,7 @@
 import { applyDiff, createElement as h } from '@freddie/webjsx'
 import { Button, IconPlusOutline16, renderModal, defineElement } from '@freddie/freddie-client-ui-primitives'
-import { deriveKeyRef, messageOf, providerUsable } from './store.js'
+import { messageOf } from '@freddie/freddie-values'
+import { deriveKeyRef, providerUsable } from './store.js'
 import { ProviderEditor } from './ProviderEditor.js'
 import styles from './ModelsSection.css.js'
 

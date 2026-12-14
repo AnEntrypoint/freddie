@@ -30,7 +30,8 @@
     "@freddie/freddie-system-prompt": "*",
     "@freddie/freddie-tools": "*",
     "@freddie/freddie-web": "*",
-    "@freddie/cordis": "*"
+    "@freddie/cordis": "*",
+    "@freddie/freddie-values": "*"
   },
   "dependencies": {
     "@joplin/turndown-plugin-gfm": "^1.0.67",
@@ -48,6 +49,7 @@
     "@freddie/freddie-tools": "*",
     "@freddie/freddie-web": "*",
     "@freddie/freddie-web-fetch-http": "*",
-    "@freddie/cordis": "*"
+    "@freddie/cordis": "*",
+    "@freddie/freddie-values": "*"
   }
 }

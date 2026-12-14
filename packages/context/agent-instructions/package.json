@@ -35,7 +35,8 @@
     "@freddie/freddie-home-paths": "*",
     "@freddie/freddie-session": "*",
     "@freddie/freddie-tools": "*",
-    "@freddie/cordis": "*"
+    "@freddie/cordis": "*",
+    "@freddie/freddie-values": "*"
   },
   "dependencies": {
     "@freddie/freddie-runtime": "*",
@@ -54,6 +55,7 @@
     "@freddie/freddie-system-prompt": "*",
     "@freddie/freddie-tool-fs": "*",
     "@freddie/freddie-tools": "*",
-    "@freddie/cordis": "*"
+    "@freddie/cordis": "*",
+    "@freddie/freddie-values": "*"
   }
 }

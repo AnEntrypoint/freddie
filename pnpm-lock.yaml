@@ -619,6 +619,9 @@ importers:
       '@freddie/freddie-typert-protocol':
         specifier: '*'
         version: link:../../typert/protocol
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
 
   packages/api/terminal-controller:
     dependencies:
@@ -675,6 +678,9 @@ importers:
       '@freddie/freddie-typert-protocol':
         specifier: '*'
         version: link:../../typert/protocol
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
       '@freddie/freddie-workspace':
         specifier: '*'
         version: link:../../workspace/workspace
@@ -700,6 +706,9 @@ importers:
       '@freddie/freddie-typert-protocol':
         specifier: '*'
         version: link:../../typert/protocol
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
 
   packages/attachment/attachment:
     dependencies:
@@ -1504,6 +1513,9 @@ importers:
       '@freddie/freddie-host-webserver':
         specifier: '*'
         version: link:../../host/webserver
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
 
   packages/client/hmr:
     dependencies:
@@ -1640,6 +1652,9 @@ importers:
       '@freddie/freddie-typert-registry':
         specifier: '*'
         version: link:../../typert/registry
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
 
   packages/client/shortcuts:
     dependencies:
@@ -1659,6 +1674,9 @@ importers:
       '@freddie/freddie-client-ui-slots':
         specifier: '*'
         version: link:../ui-slots
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
 
   packages/client/ui-agent-preset:
     dependencies:
@@ -1693,6 +1711,9 @@ importers:
       '@freddie/freddie-client-ui-slots':
         specifier: '*'
         version: link:../ui-slots
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
 
   packages/client/ui-artifacts:
     dependencies:
@@ -2332,6 +2353,9 @@ importers:
       '@freddie/cordis':
         specifier: '*'
         version: link:../../../framework/cordis
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
 
   packages/client/ui-reference:
     devDependencies:
@@ -2449,6 +2473,9 @@ importers:
       '@freddie/freddie-settings':
         specifier: '*'
         version: link:../../settings/settings
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
 
   packages/client/ui-settings-models:
     dependencies:
@@ -2480,6 +2507,9 @@ importers:
       '@freddie/freddie-client-ui-slots':
         specifier: '*'
         version: link:../ui-slots
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
 
   packages/client/ui-settings-plugin-inventory:
     dependencies:
@@ -3102,6 +3132,9 @@ importers:
       '@freddie/freddie-timeout':
         specifier: '*'
         version: link:../../util/timeout
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
 
   packages/compaction/command-compact:
     dependencies:
@@ -3283,6 +3316,9 @@ importers:
       '@freddie/freddie-tools':
         specifier: '*'
         version: link:../../core/tools
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
 
   packages/context/file-reference:
     dependencies:
@@ -3696,6 +3732,9 @@ importers:
       '@freddie/freddie-launch-environment':
         specifier: '*'
         version: link:../../util/launch-environment
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
 
   packages/experimental/agent-team:
     dependencies:
@@ -4009,6 +4048,9 @@ importers:
       '@freddie/freddie-llm':
         specifier: '*'
         version: link:../../llm/llm
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
 
   packages/fs/fs-observation-policy:
     devDependencies:
@@ -4095,6 +4137,9 @@ importers:
       '@freddie/freddie-user-approval':
         specifier: '*'
         version: link:../../interaction/user-approval
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
 
   packages/fs/tool-fs-search:
     dependencies:
@@ -4141,6 +4186,9 @@ importers:
       '@freddie/freddie-tools':
         specifier: '*'
         version: link:../../core/tools
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
 
   packages/fs/tool-str-replace-editor:
     dependencies:
@@ -4245,6 +4293,9 @@ importers:
       '@freddie/freddie-typert-protocol':
         specifier: '*'
         version: link:../../typert/protocol
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
 
   packages/goal/goal-round-driver:
     dependencies:
@@ -4509,6 +4560,9 @@ importers:
       '@freddie/cordis':
         specifier: '*'
         version: link:../../../framework/cordis
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
 
   packages/host/directory-picker-native:
     dependencies:
@@ -4626,6 +4680,9 @@ importers:
       '@freddie/freddie-tools':
         specifier: '*'
         version: link:../../core/tools
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
 
   packages/interaction/commands:
     dependencies:
@@ -5115,6 +5172,9 @@ importers:
       '@freddie/freddie-system-prompt':
         specifier: '*'
         version: link:../../core/system-prompt
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
 
   packages/session-query/session-log-export:
     devDependencies:
@@ -5151,6 +5211,9 @@ importers:
       '@freddie/freddie-session':
         specifier: '*'
         version: link:../../core/session
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
       '@freddie/webjsx':
         specifier: '*'
         version: link:../../../framework/webjsx
@@ -5356,6 +5419,9 @@ importers:
       '@freddie/freddie-session-persistence':
         specifier: '*'
         version: link:../session-persistence
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
 
   packages/session/session-projection:
     devDependencies:
@@ -5436,6 +5502,9 @@ importers:
       '@freddie/freddie-session-projection':
         specifier: '*'
         version: link:../session-projection
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
 
   packages/session/session-title-first-prompt-llm:
     dependencies:
@@ -5492,6 +5561,9 @@ importers:
       '@freddie/freddie-timeout':
         specifier: '*'
         version: link:../../util/timeout
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
 
   packages/session/session-turn-outline:
     devDependencies:
@@ -5557,6 +5629,9 @@ importers:
       '@freddie/freddie-settings':
         specifier: '*'
         version: link:../settings
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
 
   packages/shell/bash-local:
     dependencies:
@@ -5585,6 +5660,9 @@ importers:
       '@freddie/freddie-timeout':
         specifier: '*'
         version: link:../../util/timeout
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
 
   packages/shell/bash-sandbox:
     devDependencies:
@@ -5976,6 +6054,9 @@ importers:
       '@freddie/freddie-user-approval':
         specifier: '*'
         version: link:../../interaction/user-approval
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
 
   packages/subagent/subagent-fork-in-process:
     dependencies:
@@ -6523,6 +6604,9 @@ importers:
       '@freddie/freddie-tools':
         specifier: '*'
         version: link:../../core/tools
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
       '@freddie/freddie-web':
         specifier: '*'
         version: link:../web
@@ -6561,6 +6645,9 @@ importers:
       '@freddie/freddie-timeout':
         specifier: '*'
         version: link:../../util/timeout
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
       '@freddie/freddie-web':
         specifier: '*'
         version: link:../web
@@ -6604,6 +6691,9 @@ importers:
       '@freddie/freddie-tools':
         specifier: '*'
         version: link:../../core/tools
+      '@freddie/freddie-values':
+        specifier: '*'
+        version: link:../../util/values
       '@freddie/freddie-workflow':
         specifier: '*'
         version: link:../workflow

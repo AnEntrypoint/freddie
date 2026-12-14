@@ -32,7 +32,8 @@
     "@freddie/freddie-client-runtime": "*",
     "@freddie/freddie-client-ui-commands": "*",
     "@freddie/freddie-client-ui-conversation": "*",
-    "@freddie/freddie-commands": "*"
+    "@freddie/freddie-commands": "*",
+    "@freddie/freddie-values": "*"
   },
   "devDependencies": {
     "@freddie/cordis": "*",
@@ -46,7 +47,8 @@
     "@freddie/freddie-client-ui-slots": "*",
     "@freddie/freddie-commands": "*",
     "@freddie/freddie-session": "*",
-    "@freddie/webjsx": "*"
+    "@freddie/webjsx": "*",
+    "@freddie/freddie-values": "*"
   },
   "freddie": {
     "client": {

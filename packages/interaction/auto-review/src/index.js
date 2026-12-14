@@ -5,6 +5,7 @@ import { deadline, MAX_TIMER_DELAY_MS } from '@freddie/freddie-timeout'
 import { RUN_CODE_NAME } from '@freddie/freddie-tools'
 import { process } from '@freddie/freddie-runtime/process'
 import { Buffer } from '@freddie/freddie-runtime/buffer'
+import { isRecord } from '@freddie/freddie-values'
 
 export const name = 'auto-review'
 
@@ -72,10 +73,6 @@ function parseLoggedArguments(raw) {
 
 function sameJson(left, right) {
   return JSON.stringify(parseLoggedArguments(left)) === JSON.stringify(right)
-}
-
-function isRecord(value) {
-  return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
 function toolSchemaOf(candidate, expectedName, mode) {

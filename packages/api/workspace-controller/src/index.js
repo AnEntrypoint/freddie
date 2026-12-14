@@ -3,6 +3,7 @@ import { Remote, TypertRemoteService } from '@freddie/freddie-typert-protocol'
 import {
   WorkspaceMoveInvalidError, WorkspaceOrderInvalidError, WorkspaceUnknownSessionError,
 } from '@freddie/freddie-workspace'
+import { messageOf } from '@freddie/freddie-values'
 
 function success(value) {
   return Object.freeze({ ok: true, value: Object.freeze(value) })
@@ -14,10 +15,6 @@ function rejected(code, message, details = {}) {
 
 function workspaceNotFound(workspaceId) {
   return rejected('workspace/not-found', 'no workspace carries this id', { workspaceId })
-}
-
-function messageOf(error) {
-  return error instanceof Error ? error.message : String(error)
 }
 
 function workspaceView(entity) {

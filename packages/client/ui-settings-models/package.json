@@ -43,7 +43,8 @@
     "@freddie/freddie-client-connection": "*",
     "@freddie/freddie-client-runtime": "*",
     "@freddie/freddie-client-locale": "*",
-    "@freddie/freddie-client-ui-settings": "*"
+    "@freddie/freddie-client-ui-settings": "*",
+    "@freddie/freddie-values": "*"
   },
   "devDependencies": {
     "@freddie/freddie-api-remotes": "*",
@@ -53,7 +54,8 @@
     "@freddie/freddie-client-ui-primitives": "*",
     "@freddie/freddie-client-ui-settings": "*",
     "@freddie/freddie-client-ui-slots": "*",
-    "@freddie/cordis": "*"
+    "@freddie/cordis": "*",
+    "@freddie/freddie-values": "*"
   },
   "files": [
     "src/**/*.js"

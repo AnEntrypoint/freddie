@@ -1,4 +1,4 @@
-
+import { isRecord } from '@freddie/freddie-values'
 
 const keyNames = Object.freeze({
   Slash: '/', Comma: ',', Period: '.', Backslash: '\\', Backquote: '`', Minus: '-', Equal: '=',
@@ -22,10 +22,6 @@ const profilePattern = /^web:(macos|windows|linux)$/u
 const codePattern = /^(Key[A-Z]|Digit[0-9]|F([1-9]|1[0-9]|2[0-4]))$/u
 
 const SCHEMA_VERSION = 1
-
-function isRecord(value) {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 export function normalizeBinding(binding, platform) {
   if (!codePattern.test(binding.code) && !Object.hasOwn(keyNames, binding.code)) {

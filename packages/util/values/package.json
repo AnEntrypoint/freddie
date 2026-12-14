@@ -1,6 +1,6 @@
 {
   "name": "@freddie/freddie-values",
-  "description": "Zero-dependency closed-union, lossless-JSON, deep-freeze, and weak-map-with-values helpers shared across packages",
+  "description": "Zero-dependency closed-union, record/error-code/message and positive-number checks, lossless-JSON, deep-freeze, and weak-map-with-values helpers shared across packages",
   "version": "0.1.1-rc.2",
   "publishConfig": {
     "access": "public"

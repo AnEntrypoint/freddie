@@ -28,7 +28,8 @@
     "@freddie/freddie-subprocess": "*",
     "@freddie/freddie-timeout": "*",
     "@freddie/cordis": "*",
-    "@freddie/freddie-settings": "*"
+    "@freddie/freddie-settings": "*",
+    "@freddie/freddie-values": "*"
   },
   "dependencies": {
     "@freddie/freddie-runtime": "*",
@@ -40,6 +41,7 @@
     "@freddie/freddie-subprocess-local": "*",
     "@freddie/freddie-timeout": "*",
     "@freddie/cordis": "*",
-    "@freddie/freddie-settings": "*"
+    "@freddie/freddie-settings": "*",
+    "@freddie/freddie-values": "*"
   }
 }

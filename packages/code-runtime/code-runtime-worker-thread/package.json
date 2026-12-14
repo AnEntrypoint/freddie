@@ -27,7 +27,8 @@
     "@freddie/freddie-code-runtime": "*",
     "@freddie/freddie-session": "*",
     "@freddie/freddie-timeout": "*",
-    "@freddie/cordis": "*"
+    "@freddie/cordis": "*",
+    "@freddie/freddie-values": "*"
   },
   "dependencies": {
     "@freddie/freddie-runtime": "*",
@@ -38,6 +39,7 @@
     "@freddie/freddie-code-runtime": "*",
     "@freddie/freddie-session": "*",
     "@freddie/freddie-timeout": "*",
-    "@freddie/cordis": "*"
+    "@freddie/cordis": "*",
+    "@freddie/freddie-values": "*"
   }
 }

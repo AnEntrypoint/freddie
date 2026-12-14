@@ -40,13 +40,15 @@
     "@freddie/cordis": "*",
     "@freddie/freddie-client-connection": "*",
     "@freddie/freddie-home-paths": "*",
-    "@freddie/freddie-host-webserver": "*"
+    "@freddie/freddie-host-webserver": "*",
+    "@freddie/freddie-values": "*"
   },
   "devDependencies": {
     "@freddie/cordis": "*",
     "@freddie/freddie-client-connection": "*",
     "@freddie/freddie-home-paths": "*",
-    "@freddie/freddie-host-webserver": "*"
+    "@freddie/freddie-host-webserver": "*",
+    "@freddie/freddie-values": "*"
   },
   "files": [
     "src/index.js",

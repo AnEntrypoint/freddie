@@ -50,7 +50,8 @@
     "@freddie/freddie-scope": "*",
     "@freddie/freddie-session": "*",
     "@freddie/freddie-typert-protocol": "*",
-    "@freddie/cordis": "*"
+    "@freddie/cordis": "*",
+    "@freddie/freddie-values": "*"
   },
   "dependencies": {
     "@freddie/freddie-runtime": "*",
@@ -65,6 +66,7 @@
     "@freddie/freddie-scope": "*",
     "@freddie/freddie-session": "*",
     "@freddie/freddie-typert-protocol": "*",
-    "@freddie/cordis": "*"
+    "@freddie/cordis": "*",
+    "@freddie/freddie-values": "*"
   }
 }

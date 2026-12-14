@@ -1,6 +1,7 @@
 
 import { createSnapshotStore } from '@freddie/freddie-client-runtime/client'
-import { beginRosterRead, messageOf, writeDefaultPreset } from './settings-store.js'
+import { messageOf } from '@freddie/freddie-values'
+import { beginRosterRead, writeDefaultPreset } from './settings-store.js'
 
 const PRESET_ID = /^[a-z0-9][a-z0-9-]*$/
 

@@ -29,9 +29,11 @@
     "@freddie/schemastery": "*"
   },
   "peerDependencies": {
-    "@freddie/cordis": "*"
+    "@freddie/cordis": "*",
+    "@freddie/freddie-values": "*"
   },
   "devDependencies": {
-    "@freddie/cordis": "*"
+    "@freddie/cordis": "*",
+    "@freddie/freddie-values": "*"
   }
 }

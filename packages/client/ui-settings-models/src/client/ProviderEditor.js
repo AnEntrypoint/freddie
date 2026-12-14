@@ -4,7 +4,8 @@ import {
 } from './DeepSeekModelsEditor.js'
 import { apiKeyFailure } from './apiKey.js'
 import { EditorFooter } from './EditorFooter.js'
-import { deriveKeyRef, messageOf } from './store.js'
+import { messageOf } from '@freddie/freddie-values'
+import { deriveKeyRef } from './store.js'
 import styles from './ModelsSection.css.js'
 import { defineElement } from '@freddie/freddie-client-ui-primitives'
 

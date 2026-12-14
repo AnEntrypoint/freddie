@@ -9,6 +9,7 @@ import { canonicalizeWatchPath, resolveFreddieHome } from '@freddie/freddie-home
 import { launchEnvironmentOf } from '@freddie/freddie-launch-environment'
 import { CredentialProvider, credentialRef, parseCredentialKey } from '@freddie/freddie-credentials'
 import { process } from '@freddie/freddie-runtime/process'
+import { isENOENT } from '@freddie/freddie-values'
 
 const CREDENTIALS_FILENAME = '.credentials.yaml'
 
@@ -47,10 +48,6 @@ async function assertOwnerOnly(filename) {
     `credentials-local: ${filename} is readable beyond its owner (mode ${(mode & 0o777).toString(8)});`
     + ` run "chmod 600 ${filename}" before starting again`,
   )
-}
-
-function isENOENT(error) {
-  return error?.code === 'ENOENT'
 }
 
 function describeYamlError(error) {

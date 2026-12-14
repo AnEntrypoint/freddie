@@ -3,6 +3,7 @@ import { SHELL_SETTINGS_NAMESPACE, ShellExecutor } from '@freddie/freddie-shell'
 import { installSettingsSection } from '@freddie/freddie-settings'
 import { clampTimeout, deadline, MAX_TIMER_DELAY_MS, timeoutOf } from '@freddie/freddie-timeout'
 import { process } from '@freddie/freddie-runtime/process'
+import { assertPositiveFinite } from '@freddie/freddie-values'
 
 const ENV_OVERRIDES = {
   NO_COLOR: '1',
@@ -24,19 +25,13 @@ function finalOutput(reader) {
   }
 }
 
-function assertPositiveFinite(name, value) {
-  if (!Number.isFinite(value) || value <= 0) {
-    throw new Error(`bash-local: ${name} must be a positive finite number`)
-  }
-}
-
 function assertServiceableBashConfig(config) {
   const resolved = config
-  assertPositiveFinite('timeoutMs', resolved.timeoutMs)
-  assertPositiveFinite('maxTimeoutMs', resolved.maxTimeoutMs)
-  assertPositiveFinite('maxOutputBytes', resolved.maxOutputBytes)
-  assertPositiveFinite('maxSpillBytes', resolved.maxSpillBytes)
-  assertPositiveFinite('graceMs', resolved.graceMs)
+  assertPositiveFinite('bash-local', 'timeoutMs', resolved.timeoutMs)
+  assertPositiveFinite('bash-local', 'maxTimeoutMs', resolved.maxTimeoutMs)
+  assertPositiveFinite('bash-local', 'maxOutputBytes', resolved.maxOutputBytes)
+  assertPositiveFinite('bash-local', 'maxSpillBytes', resolved.maxSpillBytes)
+  assertPositiveFinite('bash-local', 'graceMs', resolved.graceMs)
   if (resolved.graceMs > MAX_TIMER_DELAY_MS) {
     throw new Error(`bash-local: graceMs must be no greater than ${MAX_TIMER_DELAY_MS}`)
   }
@@ -82,7 +77,7 @@ export class LocalBashExecutor extends ShellExecutor {
       'bash-local: request.timeoutMs',
     )
     const stdoutMaxBytes = request.stdoutMaxBytes ?? this.config.maxOutputBytes
-    assertPositiveFinite('request.stdoutMaxBytes', stdoutMaxBytes)
+    assertPositiveFinite('bash-local', 'request.stdoutMaxBytes', stdoutMaxBytes)
     return {
       command: request.command,
       workdir: request.workdir ?? this.config.cwd ?? process.cwd(),

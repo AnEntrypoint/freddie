@@ -1,8 +1,5 @@
 import { createSnapshotStore } from '@freddie/freddie-client-runtime/client'
-
-function messageOf(error) {
-  return error instanceof Error ? error.message : String(error)
-}
+import { messageOf } from '@freddie/freddie-values'
 
 export class SettingsDocumentStore {
   store = createSnapshotStore({

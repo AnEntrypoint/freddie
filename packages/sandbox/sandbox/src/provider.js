@@ -10,6 +10,7 @@ import { Service } from '@freddie/cordis'
 import { SandboxUnavailableError } from './error.js'
 import { bwrapProfileArgs, landlockProfileArgs, seatbeltProfileArgs } from './profiles.js'
 import { process } from '@freddie/freddie-runtime/process'
+import { assertPositiveFinite } from '@freddie/freddie-values'
 
 function defaultProbeBwrap(timeoutMs) {
   const probe = spawnSync('bwrap', [...bwrapProfileArgs({ mode: 'read-only', workspaceRoot: '/' }), '--', 'true'], {
@@ -36,12 +37,6 @@ const STATIC_ENFORCEMENT = {
   bwrap: 'full',
   landlock: 'full',
   seatbelt: 'full',
-}
-
-function assertPositiveFinite(name, value) {
-  if (!Number.isFinite(value) || value <= 0) {
-    throw new Error(`sandbox: ${name} must be a positive finite number`)
-  }
 }
 
 const DENIAL_SIGNATURES = {
@@ -85,7 +80,7 @@ export class LocalSandboxProvider extends Service {
     this.runnerCommand = runner.length > 0 ? runner : undefined
     this.configuredRunnerFailureSignatures = runnerFailureSignatures
     this.probeTimeoutMs = config.probeTimeoutMs
-    assertPositiveFinite('probeTimeoutMs', this.probeTimeoutMs)
+    assertPositiveFinite('sandbox', 'probeTimeoutMs', this.probeTimeoutMs)
   }
 
   confine(argv, policy) {

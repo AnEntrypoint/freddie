@@ -1,4 +1,5 @@
 import { GOAL_CHANGE_VERSION, GoalId } from './runtime.js'
+import { isRecord } from '@freddie/freddie-values'
 
 const SNAPSHOT_OPERATIONS = new Set([
   'create',
@@ -19,10 +20,6 @@ export function emptyGoalFoldState() {
     lastRef: undefined,
     seenGoalIds: new Set(),
   }
-}
-
-function isRecord(value) {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function positiveInteger(value, field) {

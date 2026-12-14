@@ -1,4 +1,5 @@
 import { createSnapshotStore } from '@freddie/freddie-client-runtime/client'
+import { messageOf } from '@freddie/freddie-values'
 
 const INITIAL = { bySession: {} }
 
@@ -16,10 +17,6 @@ function downloadUrl(url, filename) {
 function hostBase() {
   const origin = globalThis.location?.origin
   return origin !== undefined && origin !== 'null' ? origin : 'http://freddie.internal'
-}
-
-function messageOf(error) {
-  return error instanceof Error ? error.message : String(error)
 }
 
 export class SessionLogDownloadController {

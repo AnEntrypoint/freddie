@@ -36,12 +36,14 @@
     "@freddie/cordis": "*",
     "@freddie/freddie-host-directory-picker": "*",
     "@freddie/freddie-typert-protocol": "*",
-    "@freddie/freddie-workspace": "*"
+    "@freddie/freddie-workspace": "*",
+    "@freddie/freddie-values": "*"
   },
   "devDependencies": {
     "@freddie/cordis": "*",
     "@freddie/freddie-host-directory-picker": "*",
     "@freddie/freddie-typert-protocol": "*",
-    "@freddie/freddie-workspace": "*"
+    "@freddie/freddie-workspace": "*",
+    "@freddie/freddie-values": "*"
   }
 }
