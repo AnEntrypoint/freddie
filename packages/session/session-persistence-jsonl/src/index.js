@@ -454,6 +454,7 @@ export class JsonlSessionPersistence extends SessionPersistence {
   }
 
   async syncDirPosix(dir) {
+    if (process.platform === 'win32') return
     const handle = await open(dir, 'r')
     try {
       await handle.sync()
