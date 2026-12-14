@@ -12,7 +12,7 @@ await ctx.plugin(ToolFs)                                  // this package — re
 
 `@freddie/freddie-fs-observation-policy` is **optional**: omit it and the tools run against the bare provider (unconditional write/overwrite/edit, no observed-state). A deployment that loads these tools is expected to also load it, so the behavior is read-before-write/edit.
 
-`read_image` registers only while a durable `ctx.attachments` service is mounted. Execution additionally requires the exact routed model to declare `image` input, resolved through `ctx.llm.resolveModelInfo` from the session's latest request header and then from agent options.
+`read_image` registers only while a durable `ctx.attachments` service is mounted. Execution additionally requires the exact routed model to declare `image` input, resolved through `ctx.llm.resolveModelInfo` from the session's latest request header and then from agent options. The same check runs at every prompt assembly (a global `system-prompt/assemble` listener): when the routed model does not declare `image` input, the offered `read_image` description gains an `UNAVAILABLE in this session` sentence naming the model, so the agent is told in the tool list instead of discovering it by a failed call. An unresolvable route or a failed model-info lookup leaves the description unchanged; the execution gate still decides.
 
 ## Config
 
@@ -97,7 +97,7 @@ Prefix-stable while the plugin scope and guidance text are unchanged. Tool restr
 
 #### What the model sees
 
-The model sees the generated [`read`, `read_image`, `write`, and `edit` schemas](../../../docs/tool-catalog.md#freddie-tool-fs), with snake_case arguments. The image tool appears only while a durable attachment store is mounted; its schema is route-independent, and the strict gate refuses at execution. Scoped tool restrictions can remove any definition for one agent.
+The model sees the generated [`read`, `read_image`, `write`, and `edit` schemas](../../../docs/tool-catalog.md#freddie-tool-fs), with snake_case arguments. The image tool appears only while a durable attachment store is mounted; its parameters are route-independent, its description carries the `UNAVAILABLE in this session` note while the routed model lacks image input, and the strict gate still refuses at execution. Scoped tool restrictions can remove any definition for one agent.
 
 #### Token effect
 
