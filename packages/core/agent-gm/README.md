@@ -11,6 +11,14 @@ Agent engine over gm-lib. Loading this plugin registers `ctx.agentEngine`, which
 - `thinkingOff(transport)` wraps `fetch`: a JSON body with `reasoning_effort: 'off'` is sent as `thinking: {type: 'disabled'}` without `reasoning_effort`.
 - The plugin injects `credentials`. The provider routes come from the plugin config (`providers`; `name`, `baseUrl`, `credentialRef` are used; `models` and `protocol` are accepted for page configs and unused by the engine).
 
+## Shared sessions with gm-lib
+
+When a host provides `ctx.gmSessionHost` (a gm-lib host: `fsOp`, `workspace`, optional `sessionDir`) before this plugin loads, the plugin provides `ctx.gmSessions` and keeps every Freddie session and gm-lib's session store (`createSessionStore(host)`, `<workspace>/.gm/sessions/<id>.json`) as one conversation under the same id. Without `gmSessionHost` nothing is mirrored.
+
+- Freddie to gm-lib: on `step/end` and `turn/end` the plugin writes the session's append-origin `user/message`, `assistant/message` and `tool/result` events as a gm record (`gmMessagesOf`: `user` `{content}`, `assistant` `{text, reasoning, toolCalls}`, `tool` `{id, name, content, isError}`), with the last model as `provider/model` and the latest `session/title`. Writes per session coalesce, and `session/flush` waits for them. Subagent sessions and sessions with no user message are not written. User images are dropped (gm user messages are text).
+- gm-lib to Freddie: `gmSessions.list()` returns the gm summaries, `headerOf(summary)` the Freddie header for one, `import(id, selection)` the `{ meta, events }` of a whole record, and `tail(id, events, selection)` the events for the gm messages beyond a Freddie log. A persistence backend calls these when it lists, loads or opens a session. `selection` is `{ provider, model }`, which the imported assistant messages record as their source. Each gm turn becomes one Freddie turn, each assistant message one step, with deterministic message ids `gm:<session>:<index>`; the record's title becomes a user-sourced `session/title`. An assistant message whose tool calls have no result leaves its turn open, so the load repairs it like a crashed turn.
+- Conflicts: records are compared by role, text and tool-call ids, ignoring empty assistant messages. The gm record is only written when it is a prefix of what the Freddie log holds. A gm record with messages the Freddie log lacks is left untouched and logged as a warning; `tail` imports them when the session is next loaded from storage and the stored log is a prefix of the record. Two histories that both moved past the same point never merge.
+
 ## Routes
 
 `engine.routes` is a `GmRoutes`: `route(provider)` returns the configured route merged with a live override; `override(provider, resolve)` registers one and returns its disposer (throws for a provider without a route); `apiKeyFor(provider)` resolves the key through the credentials service and throws when there is no route or no key. [`llm-gm`](../../llm/llm-gm/README.md) uses these to serve side calls and settings overrides on the same route.
@@ -21,8 +29,9 @@ Agent engine over gm-lib. Loading this plugin registers `ctx.agentEngine`, which
 
 ## Known Limitations and Deferred Work
 
+- A live Freddie session does not pick up gm-lib turns written meanwhile; the session catches up when it is next loaded from storage.
 - Image blocks in turn messages are not converted by `toGmMessages` (`mediaType` and `data` stay undefined); the attachment `readImageRequest` path is the intended fix.
 
 ## Witness
 
-A live web turn on the Node profile (`apps/cli`, `--profile web`) writes the expected file through this engine. `test/engine-scripted.mjs` drives `GmEngine` against gm-lib's scripted provider (`gm-lib/testing`): argument pieces, cached-token accounting, tool-result return and overflow classification. The `recorder-*` replays exercise only the recorder. All run under plain `node` after `pnpm install`.
+A live web turn on the Node profile (`apps/cli`, `--profile web`) writes the expected file through this engine. `test/sessions-roundtrip.mjs` turns a gm record into a log that `Session.create` accepts and back into the same gm messages. `test/engine-scripted.mjs` drives `GmEngine` against gm-lib's scripted provider (`gm-lib/testing`): argument pieces, cached-token accounting, tool-result return and overflow classification. The `recorder-*` replays exercise only the recorder. All run under plain `node` after `pnpm install`.

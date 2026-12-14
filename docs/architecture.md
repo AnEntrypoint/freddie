@@ -45,7 +45,7 @@ Here are some core packages that contribute to the Cordis tree.
 | [`core/tools`](subsystems/tools.md) | The scoped tool registry and guarded execution pipeline | `ctx.tools` |
 | [`core/agent`](subsystems/core.md) | The `Agent` interface, live registry, and `agent/*` events | `ctx.agents` |
 | [`core/agent-loop`](subsystems/core.md) | The default driver implementing that interface | `ctx.agentLoop` |
-| [`core/agent-gm`](../packages/core/agent-gm/README.md) | The engine every step is handed to: gm-lib's provider client with the freddie tools, the route table and the session-log recorder. The loop requires it | `ctx.agentEngine` |
+| [`core/agent-gm`](../packages/core/agent-gm/README.md) | The engine every step is handed to: gm-lib's provider client with the freddie tools, the route table and the session-log recorder. The loop requires it; with a gm-lib host it mirrors sessions into gm-lib's store | `ctx.agentEngine`, `ctx.gmSessions` |
 | [`core/scope`](subsystems/scope.md) | The per-agent scoped-registration primitive | library, no key |
 | [`llm/llm`](subsystems/llm-streaming.md) | Message and stream vocabulary plus the adapter seam: model metadata for the request header, and the side-call stream (titles, compaction, review) | `ctx.llm` |
 | [`llm/llm-gm`](../packages/llm/llm-gm/README.md) | The `ctx.llm` provider over the agent-gm route (catalog, settings section, discovery, side-call stream) | registers on `ctx.llm` |

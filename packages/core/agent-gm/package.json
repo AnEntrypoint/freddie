@@ -27,7 +27,8 @@
     "@freddie/cordis": "*",
     "@freddie/freddie-agent-loop": "*",
     "@freddie/freddie-credentials": "*",
-    "@freddie/freddie-llm": "*"
+    "@freddie/freddie-llm": "*",
+    "@freddie/freddie-session": "*"
   },
   "dependencies": {
     "@freddie/schemastery": "*",

@@ -2,12 +2,14 @@ import z from '@freddie/schemastery'
 import { gmSettings, resolveProvider } from 'gm-lib'
 import { GmEngine } from './engine.js'
 import { GmRoutes } from './routes.js'
+import { GmSessions } from './sessions.js'
 import { thinkingOff } from './transport.js'
 
 export { GmEngine, usageOf } from './engine.js'
 export { toGmMessages, toGmTools } from './messages.js'
 export { MessageRecorder } from './recorder.js'
 export { GmRoutes } from './routes.js'
+export { GmSessions, eventsOfGmMessages, gmMessagesOf } from './sessions.js'
 export { thinkingOff } from './transport.js'
 
 export const name = 'agent-gm'
@@ -33,4 +35,12 @@ export function apply(ctx, config) {
   const engine = new GmEngine({ routeFor, transport: thinkingOff(globalThis.fetch.bind(globalThis)) })
   engine.routes = routes
   ctx.provide('agentEngine', engine)
+  const host = ctx.get('gmSessionHost')
+  if (host === undefined) return
+  const sessions = new GmSessions(host, ctx.logger)
+  ctx.provide('gmSessions', sessions)
+  ctx.on('session/event', (session, event) => {
+    if (event.type === 'step/end' || event.type === 'turn/end') sessions.mirror(session)
+  })
+  ctx.on('session/flush', session => sessions.settled(session.id))
 }
