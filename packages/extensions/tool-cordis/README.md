@@ -6,7 +6,7 @@ The self-referential Cordis toolset: seven model-facing tools over the live runt
 
 A dynamic Plugin is a stable `pluginId` holding immutable Packages (`packageId`); each Package carries a Host half and/or a browser Client half written as plain JavaScript function bodies that return a Cordis plugin.
 
-- `cordis_inspect_list` / `cordis_inspect_query` — read-only discovery through registered inspect providers (Host: `Service`, `Event`, `Builtin`, `Tool`; Client providers appear once a page has synchronized its manifest). `Service.listService` and `Event.listEvents` answer first with a compact directory, then one exact contract.
+- `cordis_inspect_list` / `cordis_inspect_query` — read-only discovery through registered inspect providers (Host: `Service`, `Event`, `Builtin`, `Tool`, `Config`; Client providers appear once a page has synchronized its manifest). `Service.listService` and `Event.listEvents` answer first with a compact directory, then one exact contract.
 - `cordis_inspect_self` — this session's Plugins, then one Plugin's version pointers, then one Package's source and runtime diagnostics.
 - `cordis_define` — validates parameters and syntax (a parse failure names the offending line) and records an immutable Package under a new or existing Plugin. Nothing runs.
 - `cordis_run` — activates one Package. `mode:"run"` starts the first Package, restarts `currentPackageId`, or rolls back to it; `mode:"update"` switches to a different Package. A Host-only Package finishes inside the call: success reports what the Host half provides or, when its declared `inject` services are missing, that it is WAITING; a failure is a tool error naming the phase, the user-code stack frames, whether `currentPackageId` is still running, and the exact `cordis_run` call that rolls back. A Package with a Client half returns `awaiting-approval` or `starting` and settles asynchronously through steering messages.
@@ -29,7 +29,7 @@ None. The vm evaluation bound (`vmTimeoutMs`), the host-half settle bound (`sett
 
 ## Where the inspect data comes from
 
-`src/api-catalog.js` is hand-maintained data describing Services and Events (signatures, JSDoc-style descriptions, dispatch modes); `src/providers.js` serves it through the `Service` and `Event` providers, `Builtin` serves the sandbox symbols the runner declares, and `Tool` returns the schemas visible to the asking Agent. Update the catalog with the code it describes. A live service the catalog does not describe is not listed.
+`src/api-catalog.js` is hand-maintained data describing Services and Events (signatures, JSDoc-style descriptions, dispatch modes); `src/providers.js` serves it through the `Service` and `Event` providers, `Builtin` serves the sandbox symbols the runner declares, and `Tool` returns the schemas visible to the asking Agent, and `Config` (served by the runner) lists the mounted Loader entries with their phase and the recent rejected patch-layer reloads. Update the catalog with the code it describes. A live service the catalog does not describe is not listed.
 
 ## Rendering
 

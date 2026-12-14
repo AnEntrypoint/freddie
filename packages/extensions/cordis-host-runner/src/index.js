@@ -2,6 +2,7 @@ import z from '@freddie/schemastery'
 import { createUserMessage } from '@freddie/freddie-llm'
 import { TypertRemoteService, Remote } from '@freddie/freddie-typert-protocol'
 import { isPlugin, normalizeHandler } from './guard.js'
+import { ReloadFailureLog, configInspectProvider } from './config-inspect.js'
 import { CordisInspectRegistryService } from './inspect-registry.js'
 import { missingServices, startHostHalf } from './lifecycle.js'
 import { DynamicCordisRegistry } from './registry.js'
@@ -47,6 +48,9 @@ class DynamicCordisRunnerService extends TypertRemoteService {
     this.rootCtx = ctx
     this.resolved = config
     this.inspectRegistry = new CordisInspectRegistryService(ctx)
+    const failures = new ReloadFailureLog()
+    ctx.on('hmr/config-update-failed', (filename, error) => { failures.record(filename, error) })
+    ctx.effect(() => this.inspectRegistry.register(configInspectProvider(ctx, failures)), 'dynamicCordisRunner: config inspect')
   }
 
   define(request) {

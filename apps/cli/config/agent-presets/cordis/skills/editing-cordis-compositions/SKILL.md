@@ -121,6 +121,19 @@ After a clean mount-validation, ask the user to start a session on the new prese
 
 A dynamic Package evaluates JavaScript against the live runtime and disappears on restart. It is for probing, not for shipping a capability: a capability belongs in a composition file.
 
+## Persisting a plugin or a setting across restarts
+
+A dynamic Package disappears on restart. To keep behaviour, write a regular plugin file and a row in the profile layer, `${FREDDIE_HOME:-$HOME/.freddie}/profiles/<profile>/cordis.patch.yml` (a top-level YAML list; the profile is `web` or `headless`). Read the file before overwriting it.
+
+- Add a plugin: `- insert: [{ id: <id>, name: '<absolute path to the plugin file>' }]`. The file is an ES module exporting `name`, `inject` and `apply(ctx)`.
+- Change an existing row: `- id: <row id>` with `config:` (a complete replacement of that row's config, not a merge) or `disabled: true|false`.
+- Keep plugin files inside the profile directory (for example `<profile>/plugins/x.mjs`). `@freddie/freddie-*` imports resolve through `$FREDDIE_HOME/profiles/node_modules` only from there; a plugin file elsewhere fails to import.
+- The web profile applies each save of `cordis.patch.yml` transactionally while it runs. A mounted plugin file is not re-read when it changes: save the new version under a new file name and point the row at it. The one-shot `headless` profile reads the file at startup only.
+- After a save, call `cordis_inspect_query` with provider `Config`: `listEntries` shows each row's phase (`active`, `failed`, or `waitingFor` services), and `listReloadFailures` carries the error of a rejected save. A rejected save leaves the previous composition running.
+- A row whose plugin fails to import stops the next boot. Remove the row by hand if a restart reports it.
+- Changing the config of a service that others inject, such as the `system-prompt` persona, restarts its dependents, including the agent loop, and ends the running turn.
+- The profile directory lies outside the session workspace, so the first write there needs the sandbox escalation described above.
+
 ## What not to move into a preset
 
 `agent-loop` registers the one agent factory and throws on a second. The registries own the per-session layering and cannot themselves be per-session. Session persistence must stay host-side or the session list fragments. The sandbox, approval, and permission rows are a deliberate boundary: a preset is exactly as privileged as the plugins it names, so letting one relax its own confinement would defeat the confinement.
