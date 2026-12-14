@@ -206,6 +206,9 @@ importers:
       '@freddie/freddie-tool-subagent-control':
         specifier: '*'
         version: link:../../packages/subagent/tool-subagent-control
+      '@freddie/freddie-tool-superagent':
+        specifier: '*'
+        version: link:../../packages/superagent/tool-superagent
       '@freddie/freddie-tool-todo':
         specifier: '*'
         version: link:../../packages/todo/tool-todo
@@ -1293,6 +1296,9 @@ importers:
       '@freddie/freddie-client-ui-subagent':
         specifier: '*'
         version: link:../../client/ui-subagent
+      '@freddie/freddie-client-ui-superagent':
+        specifier: '*'
+        version: link:../../client/ui-superagent
       '@freddie/freddie-client-ui-theme':
         specifier: '*'
         version: link:../../client/ui-theme
@@ -1404,6 +1410,9 @@ importers:
       '@freddie/freddie-subprocess':
         specifier: '*'
         version: link:../../subprocess/subprocess
+      '@freddie/freddie-superagent':
+        specifier: '*'
+        version: link:../../superagent/superagent
       '@freddie/freddie-terminal-controller':
         specifier: '*'
         version: link:../../api/terminal-controller
@@ -2731,6 +2740,37 @@ importers:
         specifier: '*'
         version: link:../../llm/token-meter
 
+  packages/client/ui-superagent:
+    dependencies:
+      '@freddie/schemastery':
+        specifier: link:../../../framework/schemastery
+        version: link:../../../framework/schemastery
+      '@freddie/webjsx':
+        specifier: '*'
+        version: link:../../../framework/webjsx
+      clsx:
+        specifier: ^2.1.1
+        version: 2.1.1
+    devDependencies:
+      '@freddie/cordis':
+        specifier: '*'
+        version: link:../../../framework/cordis
+      '@freddie/freddie-client-locale':
+        specifier: '*'
+        version: link:../locale
+      '@freddie/freddie-client-runtime':
+        specifier: '*'
+        version: link:../runtime
+      '@freddie/freddie-client-ui-primitives':
+        specifier: '*'
+        version: link:../ui-primitives
+      '@freddie/freddie-client-ui-sidebar':
+        specifier: '*'
+        version: link:../ui-sidebar
+      '@freddie/freddie-client-ui-slots':
+        specifier: '*'
+        version: link:../ui-slots
+
   packages/client/ui-theme:
     dependencies:
       '@freddie/schemastery':
@@ -3504,8 +3544,8 @@ importers:
         specifier: link:../../../framework/schemastery
         version: link:../../../framework/schemastery
       gm-lib:
-        specifier: github:AnEntrypoint/gm-lib#8d3205599d2ced8d0cc78bf379cad4d927fb613e
-        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/8d3205599d2ced8d0cc78bf379cad4d927fb613e
+        specifier: github:AnEntrypoint/gm-lib#ddce0e50d7b9084eadc70b0e206af893f4fef23f
+        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/ddce0e50d7b9084eadc70b0e206af893f4fef23f
     devDependencies:
       '@freddie/cordis':
         specifier: '*'
@@ -3653,8 +3693,8 @@ importers:
         specifier: link:../../../framework/schemastery
         version: link:../../../framework/schemastery
       gm-lib:
-        specifier: github:AnEntrypoint/gm-lib#8d3205599d2ced8d0cc78bf379cad4d927fb613e
-        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/8d3205599d2ced8d0cc78bf379cad4d927fb613e
+        specifier: github:AnEntrypoint/gm-lib#ddce0e50d7b9084eadc70b0e206af893f4fef23f
+        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/ddce0e50d7b9084eadc70b0e206af893f4fef23f
     devDependencies:
       '@freddie/cordis':
         specifier: '*'
@@ -4937,8 +4977,8 @@ importers:
         specifier: '*'
         version: link:../../settings/settings
       gm-lib:
-        specifier: github:AnEntrypoint/gm-lib#8d3205599d2ced8d0cc78bf379cad4d927fb613e
-        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/8d3205599d2ced8d0cc78bf379cad4d927fb613e
+        specifier: github:AnEntrypoint/gm-lib#ddce0e50d7b9084eadc70b0e206af893f4fef23f
+        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/ddce0e50d7b9084eadc70b0e206af893f4fef23f
 
   packages/llm/llm-retry:
     dependencies:
@@ -6297,8 +6337,8 @@ importers:
         specifier: '*'
         version: link:../../util/runtime
       gm-lib:
-        specifier: github:AnEntrypoint/gm-lib#8d3205599d2ced8d0cc78bf379cad4d927fb613e
-        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/8d3205599d2ced8d0cc78bf379cad4d927fb613e
+        specifier: github:AnEntrypoint/gm-lib#ddce0e50d7b9084eadc70b0e206af893f4fef23f
+        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/ddce0e50d7b9084eadc70b0e206af893f4fef23f
     devDependencies:
       '@freddie/cordis':
         specifier: '*'
@@ -6310,8 +6350,8 @@ importers:
         specifier: '*'
         version: link:../../util/runtime
       gm-lib:
-        specifier: github:AnEntrypoint/gm-lib#8d3205599d2ced8d0cc78bf379cad4d927fb613e
-        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/8d3205599d2ced8d0cc78bf379cad4d927fb613e
+        specifier: github:AnEntrypoint/gm-lib#ddce0e50d7b9084eadc70b0e206af893f4fef23f
+        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/ddce0e50d7b9084eadc70b0e206af893f4fef23f
       node-pty:
         specifier: 1.2.0-beta.15
         version: 1.2.0-beta.15(patch_hash=b40ae545608897914bd25fb009c97eeac478c34e8a910298ddcb01b746534bb0)
@@ -6325,6 +6365,53 @@ importers:
       '@freddie/freddie-subprocess':
         specifier: '*'
         version: link:../subprocess
+
+  packages/superagent/superagent:
+    dependencies:
+      '@freddie/freddie-runtime':
+        specifier: '*'
+        version: link:../../util/runtime
+      gm-lib:
+        specifier: github:AnEntrypoint/gm-lib#ddce0e50d7b9084eadc70b0e206af893f4fef23f
+        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/ddce0e50d7b9084eadc70b0e206af893f4fef23f
+    devDependencies:
+      '@freddie/cordis':
+        specifier: '*'
+        version: link:../../../framework/cordis
+      '@freddie/freddie-agent':
+        specifier: '*'
+        version: link:../../core/agent
+      '@freddie/freddie-llm':
+        specifier: '*'
+        version: link:../../llm/llm
+      '@freddie/freddie-session':
+        specifier: '*'
+        version: link:../../core/session
+      '@freddie/freddie-session-projection':
+        specifier: '*'
+        version: link:../../session/session-projection
+      '@freddie/freddie-subagent':
+        specifier: '*'
+        version: link:../../subagent/subagent
+
+  packages/superagent/tool-superagent:
+    dependencies:
+      gm-lib:
+        specifier: github:AnEntrypoint/gm-lib#ddce0e50d7b9084eadc70b0e206af893f4fef23f
+        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/ddce0e50d7b9084eadc70b0e206af893f4fef23f
+    devDependencies:
+      '@freddie/cordis':
+        specifier: '*'
+        version: link:../../../framework/cordis
+      '@freddie/freddie-superagent':
+        specifier: '*'
+        version: link:../superagent
+      '@freddie/freddie-system-prompt':
+        specifier: '*'
+        version: link:../../core/system-prompt
+      '@freddie/freddie-tools':
+        specifier: '*'
+        version: link:../../core/tools
 
   packages/terminal/terminal:
     devDependencies:
@@ -7274,8 +7361,8 @@ packages:
     resolution: {integrity: sha512-sTSfBjoXBp89JvIKIefqw7U2CCebsc74kiY6awiGogKtoSGbgjYE/G/+l9sF3MWFPNc9IcoOC4ODfKHfxFmp0g==}
     engines: {node: '>= 0.4'}
 
-  gm-lib@https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/8d3205599d2ced8d0cc78bf379cad4d927fb613e:
-    resolution: {gitHosted: true, integrity: sha512-7n08HcHZGvz2Gcjr9WiS1eUMQj0R6xvDI2rGrjh9fQ6e7V+KVJrgrvF9GR4ac83/Fp/+r60ghDikyoBEtICsZg==, tarball: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/8d3205599d2ced8d0cc78bf379cad4d927fb613e}
+  gm-lib@https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/ddce0e50d7b9084eadc70b0e206af893f4fef23f:
+    resolution: {gitHosted: true, integrity: sha512-vYkgdLwzKG5aXRODfvLhhG3oQZielKVNwCSsXY2EPfok1N6SX2oH2sj5AEevbLu2U9/oJqYEs+IO1AwVUpfVIQ==, tarball: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/ddce0e50d7b9084eadc70b0e206af893f4fef23f}
     version: 0.1.0
     engines: {node: '>=22'}
     hasBin: true
@@ -8210,7 +8297,7 @@ snapshots:
       dunder-proto: 1.0.1
       es-object-atoms: 1.1.2
 
-  gm-lib@https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/8d3205599d2ced8d0cc78bf379cad4d927fb613e: {}
+  gm-lib@https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/ddce0e50d7b9084eadc70b0e206af893f4fef23f: {}
 
   gopd@1.2.0: {}
 

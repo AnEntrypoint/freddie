@@ -207,6 +207,10 @@ class FreddieSidebarRoot extends HTMLElement {
           ),
         ]}),
 
+        h('div', {class: css.superagentArea ?? ''},
+          embedHostedSlotAsWebjsxChild(renderSlot('sidebar.superagent', { wide })),
+        ),
+
         h('div', {class: css.regionArea ?? ''},
           embedHostedSlotAsWebjsxChild(renderSlot('sidebar.workspaces', {
             wide,

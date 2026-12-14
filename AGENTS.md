@@ -34,6 +34,7 @@ Freddie is a plugin-based agent harness on the Cordis framework layer (`framewor
 ## Conventions
 
 - Packages are `@freddie/freddie-<name>`; `framework/` packages take the `@freddie` scope too and publish public with the harness (`publishConfig.access: public`; [mapping](docs/rescope.md)). `@freddie/cordis` is a peer and dev dependency of every harness package.
+- **Design constraint:** Buildless to iterate, built to distribute: source runs as written under plain `node` or the browser (no transpile, bundle or generate step between an edit and a run), while every distributed artifact (Pages site, package, binary) is produced by a separate CI build that bundles, tree-shakes, minifies and precompresses it, and no checkout ever needs that build to run. Binaries and web bundles come from `scripts/`, never from a step the edit-run loop needs.
 - ESM everywhere (`"type": "module"`). Cross-package imports use package names; local relative imports use `.js`. No TypeScript, transpilation or `tsx`: `packages/*/*/src` runs under plain `node`.
 - Bare `cordis.yml` plugins (raw/Web) must appear in their resolver manifest's `dependencies`; `node scripts/check-bundle-rows.js` checks every bundle row's package and subpath, and `--write` adds missing dependencies. Boot the real config after adding one.
 - **Registrations are effects**: contributions go through `ctx.effect()` / `ctx.on()`; a registry's `register()` returns the disposer.

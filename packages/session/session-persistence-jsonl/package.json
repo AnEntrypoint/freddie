@@ -24,7 +24,9 @@
     "src/format.js",
     "src/zstd.js",
     "src/zstd-private-decoder.js",
-    "src/zstd-public-decoder.js"
+    "src/zstd-public-decoder.js",
+    "src/header-index.js",
+    "src/seal.js"
   ],
   "license": "MIT",
   "peerDependencies": {

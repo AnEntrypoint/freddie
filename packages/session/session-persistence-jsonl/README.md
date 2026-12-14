@@ -10,6 +10,7 @@ The JSONL durable session-persistence backend — a concrete `SessionPersistence
     <encoded-id>/                # session-owned directory
       session.jsonl.zstd         # default: checksummed header frame + append frames
       session.jsonl              # only with compression: 'none'
+  .header-index.zstd             # derived index of every session header; safe to delete
 ```
 
 - The first logical line is the immutable `SessionHeader` tagged `{ type: 'session', version, id, cwd?, createdAt, parentSession?, seedLength?, origin?, delegationDepth, agentPreset? }`. `delegationDepth` is required on disk and is `0` for a top-level session; a missing or invalid value rejects the log. `agentPreset` is durable because it decides the resumed session's tools and prompt — restoring a different composition would replay history the model can no longer act on. Every subsequent logical line is one storage record; `assistant/chunk` events are never dropped, and `seq` stays contiguous across the decoded log (`events[i].seq === i`).
@@ -26,6 +27,7 @@ The JSONL durable session-persistence backend — a concrete `SessionPersistence
 | `packChunks` | `boolean` (default `true`) | Write eligible delta-chunk runs as packed rows (~60% smaller logical logs measured on a real coding session). Set `false` for one-event-per-line diagnostics; reading packed rows works regardless of this write-side switch. |
 | `compression` | `'zstd' \| 'none'` | Defaults to `'zstd'`; `'none'` retains newline-delimited UTF-8 text. |
 | `preparedSessionCacheSize` | positive integer (default `5`) | Maximum unpublished Sessions retained after cold history inspection for reuse by resume. |
+| `sealIdleMs` | non-negative integer (default `60000`) | Idle time after the last append before the log is sealed (see [Sealed segments](#sealed-segments)); also the age a log must reach before the post-startup sweep seals it. `0` disables sealing. Ignored with `compression: 'none'`. |
 | `writeBatchMaxDelayMs` | positive integer (default `200`) | Fixed coalescing window after an idle live-event queue receives work. Later events do not reset it; flush and teardown bypass it. It does not bound event-loop, serialized-operation, or backend latency. At most Node's `2_147_483_647` ms timer limit. |
 
 `locate(meta)` returns `{ kind: 'jsonl', path }` for the fixed transcript inside the resolved project/session directories. It performs no filesystem I/O: the target can be returned before the directory or file exists, and an existing file contains only the last flushed prefix.
@@ -36,11 +38,19 @@ The default artifact is a standard concatenation of independent [Zstandard frame
 
 A root belongs to one encoding. Startup discovery and targeted lookup reject the opposite suffix with an error naming the incompatible artifact and instructing the caller to select the matching mode or a separate root. Flat `<project>/<id>.jsonl*` artifacts are also rejected instead of ignored. There is no migration, mixed-root fallback, or dual write.
 
+## Header index
+
+`.header-index.zstd` at the root records each session's header with its project and directory name, so `list`, `listSnapshots` and lookups by id never walk the tree. Startup reads only directory names, indexes directories it has not seen, forgets those that disappeared and rejects an opposite-suffix artifact or a duplicate id, then compacts the file when more than 32 frames accumulated. A torn tail is truncated and an unreadable file is discarded and rebuilt from the scan; deleting it is always safe. Only the writer-lock holder updates it; roots listed through `extraRoots` are scanned, not indexed.
+
+## Sealed segments
+
+After `sealIdleMs` without an append, and in a background sweep after startup, a log is rewritten as its untouched header frame plus large frames of at most 16 MiB of plaintext each (zstd level 12, 8 MiB window, long-distance matching, checksum), because per-batch frames share no bytes and repeat request headers and tool results in full. The rewrite runs inside the session's serialized operations, compares a SHA-256 of the decoded text before an atomic rename and a directory `fsync`, and is skipped for torn tails and for gains under 5%. The decoded log is byte-identical and the format version is unchanged. A rewrite changes the file's identity, so revisions held by readers invalidate once. See the [Agent Note](../../../.agents/notes/implemented/architecture/2026-12-14-session-store-header-index-and-sealed-segments.md) for the measurements and the rejected msgpackr, brotli and sharded layouts.
+
 ## Durability and crash semantics
 
 - **Bound storage identity.** Lookup requires one matching session directory across the readable project directories, then verifies that the header id equals the requested id and that the header's id/cwd derive the selected transcript path. Listing applies the same path check and rejects duplicate ids. Identity failures occur before repair or append.
 - **Lazy materialization.** `create(meta)` writes nothing; on the first `append`, the backend writes and `fsync`s the encoded header and first batch in a temporary file. It is published without overwrite via a hard link, and the parent directory is `fsync`ed. A created-but-never-appended session leaves nothing on disk and is absent from `list`.
-- **Append-only.** Flushed events are never rewritten. Subsequent raw batches append lines; compressed batches append one frame. Both paths `fsync`, and a caught write or sync failure rolls the file back to its prior byte length.
+- **Append-only.** Flushed events are never changed; sealing only recompresses identical bytes under an atomic rename. Subsequent raw batches append lines; compressed batches append one frame. Both paths `fsync`, and a caught write or sync failure rolls the file back to its prior byte length.
 - **Crash recovery — preserve valid tail work.** `load` validates every complete compressed frame and scans their decompressed JSONL. If the last frame is structurally incomplete, the reader keeps its complete decoded records, truncates from that frame's start, and re-encodes those records with the synthetic tool, step, and turn closers required by the shared [persistence contract](../../../.agents/notes/implemented/architecture/2026-06-14-session-persistence.md). Raw mode truncates from its first incomplete line. An existing compressed artifact with no complete header frame, a checksum/decompression failure in a complete frame, or a defect at or before the last committed `turn/end` is corruption and rejects.
 - **Non-mutating inspection.** `inspect()` returns an immutable balanced logical view and may synthesize recovery closers in memory, without truncating an incomplete tail or changing the lightweight revision.
 - **Contiguous-seq.** `append` rejects a batch whose first `seq` does not continue the stored log, and rejects non-JSON-serializable `event.data` naming the offending event type.

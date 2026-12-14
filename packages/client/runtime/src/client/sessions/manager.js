@@ -407,7 +407,10 @@ export class SessionManager {
     opts = {},
   ) {
     try {
-      const shared = opts.sessionId === undefined ? {} : { sessionId: opts.sessionId }
+      const shared = {
+        ...opts.sessionId === undefined ? {} : { sessionId: opts.sessionId },
+        ...opts.agentPreset === undefined ? {} : { agentPreset: opts.agentPreset },
+      }
       const payload = opts.workspaceId !== undefined
         ? { workspaceId: opts.workspaceId, ...shared }
         : { ...(opts.cwd === undefined ? {} : { cwd: opts.cwd }), ...shared }

@@ -37,17 +37,42 @@ function imageMediaTypeForPath(filePath) {
   return IMAGE_EXTENSIONS[extname(filePath).toLowerCase()]
 }
 
+function routedModel(ctx, agent) {
+  const routed = agent?.session.requestHeader()?.config
+  return {
+    provider: routed?.provider ?? agent?.options.provider,
+    model: routed?.model ?? agent?.options.model,
+    llm: ctx.get('llm'),
+  }
+}
+
+async function resolveImageSupport(ctx, agent, signal) {
+  const { provider, model, llm } = routedModel(ctx, agent)
+  if (provider === undefined || model === undefined || llm === undefined) return { resolved: false }
+  const info = await llm.resolveModelInfo(provider, model, signal)
+  return { resolved: true, model, accepts: info.inputModalities?.includes('image') === true }
+}
+
 async function assertImageCapableRoute(ctx, exec, requestedPath) {
-  const routed = exec.agent?.session.requestHeader()?.config
-  const provider = routed?.provider ?? exec.agent?.options.provider
-  const model = routed?.model ?? exec.agent?.options.model
-  const llm = ctx.get('llm')
-  if (provider === undefined || model === undefined || llm === undefined) {
+  const support = await resolveImageSupport(ctx, exec.agent, exec.signal)
+  if (!support.resolved) {
     throw new Error(`cannot read "${requestedPath}" as an image: the current model route could not be resolved`)
   }
-  const active = await llm.resolveModelInfo(provider, model, exec.signal)
-  if (active.inputModalities === undefined || !active.inputModalities.includes('image')) {
-    throw new Error(`cannot read "${requestedPath}" as an image: model "${model}" does not declare image input; switch to an image-capable model to read images`)
+  if (!support.accepts) {
+    throw new Error(`cannot read "${requestedPath}" as an image: model "${support.model}" does not declare image input; switch to an image-capable model to read images`)
+  }
+}
+
+function unavailableNote(model) {
+  return ` UNAVAILABLE in this session: the current model "${model}" does not declare image input, so every call fails; do not call read_image, and tell the user an image-capable model is needed to look at images.`
+}
+
+function markReadImageUnavailable(assembly, model) {
+  return {
+    ...assembly,
+    tools: assembly.tools.map(tool => tool.name === 'read_image'
+      ? { ...tool, description: tool.description + unavailableNote(model) }
+      : tool),
   }
 }
 
@@ -90,6 +115,17 @@ function imageReadContent(value) {
 }
 
 export function applyReadImageTool(ctx) {
+  ctx.on('system-prompt/assemble', async (assembly, context, next) => {
+    const assembled = await next()
+    if (context.agent === undefined || !assembled.tools.some(tool => tool.name === 'read_image')) return assembled
+    let support
+    try {
+      support = await resolveImageSupport(ctx, context.agent, context.signal)
+    } catch (_modelInfoLookupFailure) {
+      return assembled
+    }
+    return support.resolved && !support.accepts ? markReadImageUnavailable(assembled, support.model) : assembled
+  })
   ctx.tools.register(defineTool({
     name: 'read_image',
     description: 'Read a PNG/JPEG/WebP/GIF file and return the image itself. '

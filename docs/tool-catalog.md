@@ -27,6 +27,7 @@ This table connects model-visible tool names to the plugin package and service s
 | `@freddie/freddie-tool-goal` | `create_goal`, `get_goal`, `update_goal` | `ctx.tools`, `ctx.agents`, `ctx.goals`, `ctx.systemPrompt`, `a calling Agent in an authorized open turn` | `tool/call`, `goal/change for mutations`, `tool/result` | - | create, edit, pause, and resume require direct-human root authority; complete and blocked also accept the exact current goal round. The default blocked lower bound is three admitted rounds. |
 | `@freddie/freddie-tool-ralph` | `ralph` | `ctx.tools`, `ctx.workflowEngine`, `ctx.subagents`, `ctx.systemPrompt`, `a calling Agent (exec.agent parents every fresh round)` | `tool/call`, `tool/result`, `workflow and child session events during execution` | - | A fixed foreground workflow starts one fresh structured child per round; the model selects only the immutable objective and an optional round cap. |
 | `@freddie/freddie-tool-skill` | `skill` | `ctx.tools`, `ctx.agents`, `ctx.skills` | `tool/call`, `tool/result`, `user/message replacement catalogs via agent.inject()` | - | - |
+| `@freddie/freddie-tool-superagent` | `cycle`, `instruct`, `journal`, `list_projects`, `start`, `status`, `stop` | `ctx.tools`, `ctx.systemPrompt`, `ctx.superagent`, `a calling Agent as the root chat` | `tool/call`, `peer session events (superagent/peer, a relay user/message per instruct)`, `tool/result` | - | Mounted only by the `superagent` preset. Names, descriptions and input schemas come from gm-lib's `SUPERAGENT_TOOLS`; every peer is a Freddie session. |
 | `@freddie/freddie-tool-session-query` | `session_event_read`, `session_event_search`, `session_event_trace`, `session_search`, `session_trace` | `ctx.tools`, `ctx.systemPrompt`, `ctx.sessionQuery`, `a calling Agent for workspace authority` | `tool/call`, `tool/result` | - | The five read-only tools hide provider cursors and authorize every result from the immutable calling agent session. The package is mounted by default (base host row; every Web preset except `minimal`) together with the generic timeout and spill policies that enforce deadlines and bound inline output. |
 | `@freddie/freddie-tool-subagent` | `subagent` | `ctx.tools`, `ctx.subagents`, `ctx.systemPrompt` | `tool/call`, `tool/result`, `child session events through the chosen provider` | `subagent`, `subagent_fork` | The registered tool name is the load-time `toolName` config (default `subagent`); the schema above is that default. The shipped compositions load this package once per subagent backend, so the model additionally sees `subagent_fork` bound to the fork backend. Each instance's description, `run_in_background` parameter, and system-prompt policy follow its own `backgroundMode` and `enableRunInBackground`, so the two shipped schemas are not identical: `subagent` is `continuable` and defaults omitted calls to background with automatic settlement delivery, while `subagent_fork` stays `one-shot` and defaults them to foreground — see `packages/bundle/base/cordis.patch.yml`. |
 | `@freddie/freddie-tool-subagent-control` | `interrupt_agent`, `list_agents`, `send_message` | `ctx.tools`, `ctx.subagents`, `ctx.agents and ctx.sessionProjections (list_agents only)` | `tool/call`, `tool/result`, `child session events through ctx.subagents` | - | The globally named control tools over continuable background subagents: provider-bound `tool-subagent` instances register distinct delegation tools, while this package registers `send_message` and `interrupt_agent` once, plus `list_agents` from its separately loaded `/list-agents` plugin (whose catalog rows use the sessionProjections and live Agent registries). |
@@ -375,7 +376,7 @@ Source: [`packages/extensions/tool-cordis/src/index.js`](../packages/extensions/
 
 ### `cordis_run`
 
-Activate one exact Package of a dynamic Plugin. Use mode:"run" for the first activation, restarting currentPackageId, or rollback. When current exists, use mode:"update" to switch to a different Package, even if the Plugin is currently stopped. An unauthorized Client Package creates an approval request and returns awaiting-approval; an authorized Package returns starting and continues asynchronously in the browser. Neither result waits for the final outcome inside the Tool. currentPackageId changes only after complete success; on failure, the old current and target next remain. Asynchronous success, rejection, or technical failure is reported through state and steering. After a technical failure, read diagnostics with cordis_inspect_self, correct the same Plugin, and retry autonomously. Do not request approval again after the user rejects it.
+Activate one exact Package of a dynamic Plugin. Use mode:"run" for the first activation, restarting currentPackageId, or rollback. When current exists, use mode:"update" to switch to a different Package, even if the Plugin is currently stopped. An unauthorized Client Package creates an approval request and returns awaiting-approval; an authorized Package returns starting and continues asynchronously in the browser. Neither result waits for the final outcome inside the Tool. currentPackageId changes only after complete success; on failure, the old current and target next remain, but an update stops the old Run first and a failed one does not restart it: roll back with mode:"run" on currentPackageId. A Host half whose declared inject services are missing is reported as waiting, not as running. Asynchronous success, rejection, or technical failure is reported through state and steering. After a technical failure, read diagnostics with cordis_inspect_self, correct the same Plugin, and retry autonomously. Do not request approval again after the user rejects it.
 
 ```json
 {
@@ -1637,6 +1638,134 @@ Wait for the next teammate status, mailbox, or shared-task change after this cal
 Source: [`packages/experimental/tool-agent-team/src/index.js`](../packages/experimental/tool-agent-team/src/index.js)
 
 All ten tools are scoped to implicit Team Leads and durable teammates. Every profile template except `minimal` applies the Agent Teams profile bundle, which enables the package while disabling the legacy continuable-child control names; `excludePresets` skips agents running a listed preset.
+
+<a id="freddie-tool-superagent"></a>
+
+## `@freddie/freddie-tool-superagent`
+
+### `cycle`
+
+Read the whole dispatch state in one call: peers, gate tickets, spec and queue files, decisions and host memory.
+
+```json
+{
+  "type": "object",
+  "properties": {}
+}
+```
+
+### `instruct`
+
+Send a prompt to a peer, resume its saved session and wait for the turn to end; the reply is the turn text.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "prompt": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "prompt"
+  ]
+}
+```
+
+### `journal`
+
+Read the last entries of a peer journal.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "count": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "name"
+  ]
+}
+```
+
+### `list_projects`
+
+List the registered peers and the project folders beside the workspace.
+
+```json
+{
+  "type": "object",
+  "properties": {}
+}
+```
+
+### `start`
+
+Register a peer: a project folder that its own saved session belongs to.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "dir": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "name",
+    "dir"
+  ]
+}
+```
+
+### `status`
+
+Report every peer, or one peer: folder, saved session, busy state and last turn.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    }
+  }
+}
+```
+
+### `stop`
+
+Stop the running turn of a peer by its recorded process.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "name": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "name"
+  ]
+}
+```
+
+Source: [`packages/superagent/tool-superagent/src/index.js`](../packages/superagent/tool-superagent/src/index.js)
+
+The schemas and descriptions are the portable `SUPERAGENT_TOOLS` table of gm-lib; the package adds output schemas, renderers and call presenters. Only sessions started with the `superagent` preset see these tools. Each peer is a Freddie session; `stop` cancels the peer's turn and `cycle` returns peers plus host memory.
 
 <a id="freddie-tool-todo"></a>
 

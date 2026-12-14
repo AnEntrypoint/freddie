@@ -384,8 +384,16 @@ function assertRenderedContent(value) {
   )
 }
 
+const TOOL_NAME_PATTERN = /^[A-Za-z0-9_-]{1,64}$/
+
 export function sandboxDefineTool(options) {
   if (!isPlainRecord(options)) throw new Error('harness.defineTool options must be an object')
+  if (typeof options.name !== 'string' || !TOOL_NAME_PATTERN.test(options.name)) {
+    throw new Error(
+      `harness.defineTool name ${JSON.stringify(options.name)} is not a valid model tool name: use 1-64 letters, `
+      + 'digits, underscores or hyphens, because a provider rejects every request that lists any other name.',
+    )
+  }
   const normalized = normalizeParameterSchemaSpec(options.parameters)
   if (!isPlainRecord(options.output)) {
     throw new Error('harness.defineTool output must declare { schema, render, presentationMeta? }')
@@ -487,6 +495,27 @@ function declaredInjects(ctx) {
   return new Set(Object.keys(ctx.fiber.inject))
 }
 
+const LISTENER_VERBS = new Set(['on', 'once'])
+
+function containedListener(event, listener, reportFailure) {
+  return function (...args) {
+    const last = args.at(-1)
+    const next = typeof last === 'function' && last.name === 'next' ? last : undefined
+    const contain = (error) => {
+      const failure = new Error(`listener for ${JSON.stringify(String(event))} threw: ${error?.message ?? String(error)}`)
+      if (typeof error?.stack === 'string') failure.stack = error.stack
+      reportFailure(failure)
+      return next?.()
+    }
+    try {
+      const result = Reflect.apply(listener, this, args)
+      return typeof result?.then === 'function' ? result.then(undefined, contain) : result
+    } catch (error) {
+      return contain(error)
+    }
+  }
+}
+
 function sandboxContext(ctx, reportFailure) {
   const tools = sandboxTools(ctx)
   const declared = declaredInjects(ctx)
@@ -498,8 +527,9 @@ function sandboxContext(ctx, reportFailure) {
       )
     }
     return rejectGuard(reportFailure,
-      `sandbox ctx does not expose "${prop}". Available: ctx.tools.register / ctx.on / ctx.provide / `
-      + 'the timer helpers after injecting timer, and any service you declared in inject. '
+      `sandbox ctx does not expose "${prop}". Available: ctx.get(name) for any service (check for undefined), `
+      + 'harness.registerTool(ctx, tool), ctx.on / ctx.effect / ctx.provide, the timer helpers after injecting timer, '
+      + 'and any service you declared in inject. '
       + 'Framework internals (root, fiber, registry, extend, plugin, …) are withheld by design.',
     )
   }
@@ -520,6 +550,9 @@ function sandboxContext(ctx, reportFailure) {
         return (...args) => {
           if (TIMER_VERBS.has(prop) && !declared.has('timer')) return denyRead('timer')
           const method = ctx[prop]
+          if (LISTENER_VERBS.has(prop) && typeof args[1] === 'function') {
+            return Reflect.apply(method, ctx, [args[0], containedListener(args[0], args[1], reportFailure), ...args.slice(2)])
+          }
           return Reflect.apply(method, ctx, args)
         }
       }

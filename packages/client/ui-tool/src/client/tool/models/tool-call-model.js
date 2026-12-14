@@ -16,16 +16,18 @@ const TOOL_VARIANTS = {
   write: 'write',
   edit: 'edit',
   run_code: 'code',
-  cordis_package_inspect: 'read',
-  cordis_runtime_inspect: 'read',
+  cordis_inspect_list: 'read',
+  cordis_inspect_query: 'read',
+  cordis_inspect_self: 'read',
   cordis_run: 'others',
   cordis_stop: 'others',
   cordis_undefine: 'others',
 }
 
 const TOOL_TITLES = {
-  cordis_package_inspect: 'Inspect',
-  cordis_runtime_inspect: 'Inspect',
+  cordis_inspect_list: 'Inspect',
+  cordis_inspect_query: 'Inspect',
+  cordis_inspect_self: 'Inspect',
   cordis_run: 'Run Cordis Plugin',
   cordis_stop: 'Stop Cordis Plugin',
   cordis_undefine: 'Remove Cordis Plugin',

@@ -1,7 +1,7 @@
 import z from '@freddie/schemastery'
 import { readdirSync } from '@freddie/freddie-runtime/fs'
 import { appendFile, open, mkdir, readFile, readdir, realpath, link, rm, stat, truncate } from '@freddie/freddie-runtime/fs-promises'
-import { dirname, join, resolve } from '@freddie/freddie-runtime/path'
+import { basename, dirname, join, resolve } from '@freddie/freddie-runtime/path'
 import { performance } from '@freddie/freddie-runtime/perf-hooks'
 import { scheduler } from '@freddie/freddie-runtime/timers-promises'
 import { randomBytes } from '@freddie/freddie-runtime/crypto'
@@ -17,6 +17,8 @@ import {
   compressZstdFrame, createZstdFrameDecoder, decompressZstdFrame, decompressZstdPrefix, scanZstdFrames,
 } from './zstd.js'
 import { process } from '@freddie/freddie-runtime/process'
+import { HEADER_INDEX_FILE, SessionHeaderIndex } from './header-index.js'
+import { sealLog } from './seal.js'
 import { Buffer } from '@freddie/freddie-runtime/buffer'
 import { isENOENT } from '@freddie/freddie-values'
 
@@ -25,6 +27,9 @@ export { logSuffix } from './format.js'
 const DEFAULT_PACK_CHUNKS = true
 const DEFAULT_COMPRESSION = 'zstd'
 const ZSTD_DECODE_YIELD_INTERVAL_MS = 500
+const SNAPSHOT_STAT_CONCURRENCY = 64
+const DEFAULT_SEAL_IDLE_MS = 60_000
+const SEAL_SWEEP_PAUSE_MS = 50
 
 function assertZstdHeaderFrame(plaintext) {
   if (plaintext.length === 0 || plaintext.indexOf(0x0A) !== plaintext.length - 1) {
@@ -69,6 +74,7 @@ export class JsonlSessionPersistence extends SessionPersistence {
     preparedSessionCacheSize: z.number().step(1).min(1).default(DEFAULT_PREPARED_SESSION_CACHE_SIZE),
     writeBatchMaxDelayMs: z.number().step(1).min(1).max(MAX_WRITE_BATCH_DELAY_MS)
       .default(DEFAULT_WRITE_BATCH_MAX_DELAY_MS),
+    sealIdleMs: z.number().step(1).min(0).max(MAX_WRITE_BATCH_DELAY_MS).default(DEFAULT_SEAL_IDLE_MS),
   })
 
   name = 'session-persistence-jsonl'
@@ -92,11 +98,18 @@ export class JsonlSessionPersistence extends SessionPersistence {
       ?? DEFAULT_WRITE_BATCH_MAX_DELAY_MS
     this.packChunks = config.packChunks ?? DEFAULT_PACK_CHUNKS
     this.compression = config.compression ?? DEFAULT_COMPRESSION
+    this.sealIdleMs = config.sealIdleMs ?? DEFAULT_SEAL_IDLE_MS
     this.assertUsableRoot()
     this.coordinator = new PersistenceCoordinator(this.ctx, this, {
       preparedSessionCacheSize,
       writeBatchMaxDelayMs,
     })
+    this.ctx.effect(() => () => {
+      for (const timer of this.sealTimers.values()) clearTimeout(timer)
+      this.sealTimers.clear()
+      clearTimeout(this.sealSweep)
+      this.sealSweep = undefined
+    }, 'jsonlSessionPersistence.sealTimers()')
     this.ctx.effect(() => () => {
       if (this.writerLockPath === undefined) return
       const path = this.writerLockPath
@@ -106,6 +119,11 @@ export class JsonlSessionPersistence extends SessionPersistence {
   }
 
   writerLockPath
+  headerIndex
+  sealIdleMs
+  sealTimers = new Map()
+  sealMarkCleared = new Set()
+  sealSweep
 
 
   locate(meta) {
@@ -304,6 +322,64 @@ export class JsonlSessionPersistence extends SessionPersistence {
     } else {
       await this.materialize(meta, events)
     }
+    this.scheduleSeal(meta.id)
+  }
+
+  scheduleSeal(id) {
+    if (this.compression !== 'zstd' || this.sealIdleMs === 0) return
+    clearTimeout(this.sealTimers.get(id))
+    const timer = setTimeout(() => {
+      this.sealTimers.delete(id)
+      void this.sealSession(id)
+    }, this.sealIdleMs)
+    timer.unref?.()
+    this.sealTimers.set(id, timer)
+    const entry = this.headerIndex.byId(id)
+    if (entry?.sealed !== undefined && !this.sealMarkCleared.has(id)) {
+      this.sealMarkCleared.add(id)
+      void this.headerIndex.add([{ ...entry, sealed: undefined }]).catch(this.warnIndex(id))
+    }
+  }
+
+  warnIndex(id) {
+    return error => this.ctx.logger.warn(`session header index update failed for "${id}": ${String(error.message ?? error)}`)
+  }
+
+  async sealSession(id) {
+    try {
+      await this.coordinator.serialize(id, async () => {
+        const path = await this.findLog(id)
+        const entry = this.headerIndex.byId(id)
+        if (path === undefined || entry === undefined || this.sealTimers.has(id)) return
+        const { size } = await sealLog(path, process.platform)
+        await this.headerIndex.add([{ ...entry, sealed: size }])
+        this.sealMarkCleared.delete(id)
+      })
+    } catch (error) {
+      this.ctx.logger.warn(`${this.name}: sealing session "${id}" failed (the log is unchanged): ${String(error.message ?? error)}`)
+    }
+  }
+
+  scheduleSealSweep() {
+    if (this.compression !== 'zstd' || this.sealIdleMs === 0) return
+    this.sealSweep = setTimeout(() => {
+      this.sealSweep = undefined
+      void this.sweepUnsealed()
+    }, this.sealIdleMs)
+    this.sealSweep.unref?.()
+  }
+
+  async sweepUnsealed() {
+    const candidates = [...this.headerIndex.entries()].filter(entry => entry.sealed === undefined).map(entry => entry.header.id)
+    for (const id of candidates) {
+      if (this.sealTimers.has(id) || this.sealIdleMs === 0) continue
+      const entry = this.headerIndex.byId(id)
+      if (entry === undefined || entry.sealed !== undefined) continue
+      const idle = await stat(join(this.root, entry.key, `session${logSuffix(entry.compression)}`))
+        .then(info => Date.now() - info.mtimeMs >= this.sealIdleMs, () => false)
+      if (idle) await this.sealSession(id)
+      await scheduler.wait(SEAL_SWEEP_PAUSE_MS)
+    }
   }
 
   async commitRepair(meta, tornMarker, closers) {
@@ -324,20 +400,20 @@ export class JsonlSessionPersistence extends SessionPersistence {
   }
 
   async listSnapshots(signal) {
+    const artifacts = await this.listArtifacts(signal)
     const snapshots = []
-    for (const artifact of await this.listArtifacts(signal)) {
+    for (let start = 0; start < artifacts.length; start += SNAPSHOT_STAT_CONCURRENCY) {
       signal?.throwIfAborted()
-      try {
-        const identity = await stat(artifact.path, { bigint: true })
-        signal?.throwIfAborted()
-        snapshots.push({
-          header: artifact.header,
-          revision: fileRevision(identity),
-        })
-      } catch (error) {
-        signal?.throwIfAborted()
-        if (!isENOENT(error)) throw error
-      }
+      const settled = await Promise.all(artifacts.slice(start, start + SNAPSHOT_STAT_CONCURRENCY).map(async (artifact) => {
+        try {
+          return { header: artifact.header, revision: fileRevision(await stat(artifact.path, { bigint: true })) }
+        } catch (error) {
+          if (isENOENT(error)) return undefined
+          throw error
+        }
+      }))
+      signal?.throwIfAborted()
+      for (const snapshot of settled) if (snapshot !== undefined) snapshots.push(snapshot)
     }
     signal?.throwIfAborted()
     return snapshots
@@ -352,6 +428,12 @@ export class JsonlSessionPersistence extends SessionPersistence {
 
   async listArtifactsAt(root, signal) {
     signal?.throwIfAborted()
+    if (root === this.root && this.headerIndex !== undefined) {
+      return [...this.headerIndex.entries()].map(entry => ({
+        header: entry.header,
+        path: join(root, entry.key, `session${logSuffix(entry.compression)}`),
+      }))
+    }
     const artifacts = []
     const ids = new Set()
     for (const project of await this.listProjectDirsAt(root, signal)) {
@@ -419,6 +501,9 @@ export class JsonlSessionPersistence extends SessionPersistence {
       await rm(tmp, { force: true })
     } catch {
     }
+    const header = parseHeaderMeta(JSON.stringify(toHeaderLine(meta)))
+    await this.headerIndex.add([{ key: `${basename(project)}/${basename(dir)}`, compression: this.compression, header }])
+      .catch(error => this.ctx.logger.warn(`session header index append failed for "${meta.id}": ${String(error.message ?? error)}`))
   }
 
   async rejectExistingLog(finalPath, id) {
@@ -576,26 +661,13 @@ export class JsonlSessionPersistence extends SessionPersistence {
   }
 
   async findLog(id, signal) {
-    const matches = []
-    for (const project of await this.listProjectDirs(signal)) {
-      signal?.throwIfAborted()
-      await this.rejectLegacyFlatArtifact(project, id, signal)
-      signal?.throwIfAborted()
-      const dir = join(project, encodeSegment(id))
-      const path = join(dir, `session${logSuffix(this.compression)}`)
-      const opposite = join(dir, `session${logSuffix(this.oppositeCompression())}`)
-      const oppositeExists = await this.exists(opposite)
-      signal?.throwIfAborted()
-      if (oppositeExists) throw this.encodingMismatch(opposite)
-      const pathExists = await this.exists(path)
-      signal?.throwIfAborted()
-      if (pathExists) matches.push(path)
-    }
-    if (matches.length > 1) {
-      throw new Error(`duplicate JSONL session id "${id}" appears in multiple project directories`)
-    }
     signal?.throwIfAborted()
-    return matches[0]
+    const entry = this.headerIndex.byId(id)
+    if (entry === undefined) return undefined
+    const path = join(this.root, entry.key, `session${logSuffix(entry.compression)}`)
+    const present = await this.exists(path)
+    signal?.throwIfAborted()
+    return present ? path : undefined
   }
 
   assertUsableRoot() {
@@ -677,12 +749,57 @@ export class JsonlSessionPersistence extends SessionPersistence {
 
   async checkRootEncoding() {
     await this.claimWriterLock()
+    this.headerIndex = await SessionHeaderIndex.open(join(this.root, HEADER_INDEX_FILE), this.ctx.logger)
+    await this.reconcileHeaderIndex()
+    this.scheduleSealSweep()
+  }
+
+  async reconcileHeaderIndex() {
+    const index = this.headerIndex
+    const present = new Set()
+    const fresh = []
+    const owners = new Map()
     for (const project of await this.listProjectDirs()) {
       for (const dir of await this.listSessionDirs(project)) {
-        const incompatible = join(dir, `session${logSuffix(this.oppositeCompression())}`)
-        if (await this.exists(incompatible)) throw this.encodingMismatch(incompatible)
+        const key = `${basename(project)}/${basename(dir)}`
+        let entry = index.byKey(key)
+        if (entry !== undefined && entry.compression !== this.compression) {
+          throw this.encodingMismatch(join(dir, `session${logSuffix(entry.compression)}`))
+        }
+        if (entry === undefined) {
+          entry = await this.readIndexEntry(dir, key)
+          if (entry === undefined) continue
+          fresh.push(entry)
+        }
+        const owner = owners.get(entry.header.id)
+        if (owner !== undefined) throw new Error(`duplicate JSONL session id "${entry.header.id}" appears in multiple project directories`)
+        owners.set(entry.header.id, key)
+        present.add(key)
       }
     }
+    const gone = [...index.entries()].map(entry => entry.key).filter(key => !present.has(key))
+    index.drop(gone)
+    await index.add(fresh)
+    if (gone.length > 0 || index.needsCompaction()) await index.compact()
+  }
+
+  async readIndexEntry(dir, key) {
+    const opposite = join(dir, `session${logSuffix(this.oppositeCompression())}`)
+    if (await this.exists(opposite)) throw this.encodingMismatch(opposite)
+    const path = join(dir, `session${logSuffix(this.compression)}`)
+    if (!await this.exists(path)) return undefined
+    let first
+    try {
+      first = this.compression === 'zstd' ? await this.readFirstZstdLine(path) : await this.readFirstLine(path)
+    } catch (error) {
+      this.ctx.logger.warn(`skipping unreadable session artifact "${path}": ${String(error.message ?? error)}`)
+      return undefined
+    }
+    if (first === undefined) return undefined
+    const header = parseHeaderMeta(first)
+    if (header === undefined) return undefined
+    await this.assertStoredIdentityAt(this.root, path, header)
+    return { key, compression: this.compression, header }
   }
 
   async claimWriterLock() {

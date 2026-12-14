@@ -233,7 +233,9 @@ export function apply(ctx) {
       + 'even if the Plugin is currently stopped. An unauthorized Client Package creates an approval request and '
       + 'returns awaiting-approval; an authorized Package returns starting and continues asynchronously in the '
       + 'browser. Neither result waits for the final outcome inside the Tool. currentPackageId changes only after '
-      + 'complete success; on failure, the old current and target next remain. Asynchronous success, rejection, or '
+      + 'complete success; on failure, the old current and target next remain, but an update stops the old Run first and '
+      + 'a failed one does not restart it: roll back with mode:"run" on currentPackageId. A Host half whose declared '
+      + 'inject services are missing is reported as waiting, not as running. Asynchronous success, rejection, or '
       + 'technical failure is reported through state and steering. After a technical failure, read diagnostics with '
       + 'cordis_inspect_self, correct the same Plugin, and retry autonomously. Do not request approval again after '
       + 'the user rejects it.',
@@ -260,7 +262,7 @@ export function apply(ctx) {
             ? `${pluginId}/${packageId} is awaiting user approval (${pluginRunId}).`
             : result.status === 'starting'
               ? `${pluginId}/${packageId} is starting asynchronously (${pluginRunId}).`
-              : `${pluginId}/${packageId} is running (${pluginRunId}).`,
+              : renderRunning(result, `${pluginId}/${packageId}`, pluginRunId),
         }]
       },
       presentationMeta: (_args, value) => {
@@ -277,7 +279,7 @@ export function apply(ctx) {
       const pluginId = CordisDynamicPluginId(args.pluginId)
       const packageId = CordisDynamicPackageId(args.packageId)
       const receipt = await ctx.dynamicCordisRunner.run(agent, pluginId, packageId, args.mode, exec.signal)
-      if (!receipt.ok) throw new Error(receipt.message)
+      if (!receipt.ok) throw new Error(describeRunFailure(ctx, agent, pluginId, packageId, args.mode, receipt))
       if (receipt.status !== 'running') {
         return {
           status: receipt.status,
@@ -384,6 +386,49 @@ export function apply(ctx) {
     })
     return { kind: 'enter', messages: [...decision.messages, ...contexts] }
   })
+}
+
+const GUIDED_RUN_FAILURES = new Set(['host-half-failed', 'client-half-failed'])
+const STACK_FRAME_LIMIT = 6
+
+function userFrames(stack) {
+  if (stack === undefined) return ''
+  const frames = stack.split('\n').filter(line => line.includes('cordis-dyn-')).slice(0, STACK_FRAME_LIMIT)
+  return frames.length === 0 ? '' : `\n${frames.join('\n')}`
+}
+
+function describeRunFailure(ctx, agent, pluginId, packageId, mode, receipt) {
+  if (!GUIDED_RUN_FAILURES.has(receipt.reason)) return receipt.message
+  const plugin = ctx.dynamicCordisRunner.inspectPlugin(agent, pluginId)
+  const current = plugin.currentPackageId
+  const stillRunning = plugin.activeRun?.packageId === current
+  const lines = [
+    `cordis_run mode:"${mode}" ${pluginId}/${packageId} failed (${receipt.reason}): ${receipt.message}${userFrames(receipt.stack)}`,
+    `currentPackageId: ${current ?? 'none'}${current === undefined ? '' : stillRunning ? ' (still running)' : ' (NOT running: the activation retracted it)'}`,
+    `nextPackageId: ${plugin.nextPackageId ?? packageId}`,
+  ]
+  if (current !== undefined && !stillRunning) {
+    lines.push(`To restore the previous behaviour call cordis_run with pluginId "${pluginId}", packageId "${current}", mode "run".`)
+  }
+  lines.push(`To repair: read the source with cordis_inspect_self (pluginId "${pluginId}", packageId "${packageId}"), `
+    + `define a corrected Package with cordis_define plugin.kind "existing", then cordis_run mode "${current === undefined ? 'run' : 'update'}".`)
+  return lines.join('\n')
+}
+
+function renderRunning(result, identity, pluginRunId) {
+  const lines = [`${identity} is running (${pluginRunId}).`]
+  const host = result.host
+  if (host?.status === 'waiting') {
+    lines.push(
+      `Host half is WAITING for services [${host.waitingFor.join(', ')}]: apply() has not run and nothing is registered yet. `
+      + 'Check the service keys against cordis_inspect_query Service.listService, or wait for the provider to start.',
+    )
+  } else if (host?.status === 'running') {
+    lines.push(`Host half applied${host.provides.length === 0 ? '' : `; provides [${host.provides.join(', ')}]`}.`)
+  }
+  const client = result.client
+  if (client?.status === 'waiting') lines.push(`Client half is waiting for services [${client.waitingFor.join(', ')}].`)
+  return lines.join('\n')
 }
 
 function requireJsonObject(value) {

@@ -4,7 +4,7 @@ export const CORDIS_SYSTEM_PROMPT = `# Dynamic Cordis Plugins
 
 Dynamic Cordis plugins temporarily extend the current FREDDIE process. A Plugin uses apply(ctx) to consume Services, listen to Events, provide Services, register model Tools, or register browser UI in Slots.
 
-- Plugin and Package definitions exist only in the current process. define itself does not modify repository source, configuration, or disk, and definitions do not survive a process restart.
+- Plugin and Package definitions exist only in the current process. define itself does not modify repository source, configuration, or disk, and definitions do not survive a process restart. To keep a capability across restarts, write an ordinary plugin file and a row in the profile cordis.patch.yml (the editing-cordis-compositions Skill, when listed, has the exact steps); cordis_inspect_query provider Config, methods listEntries and listReloadFailures, shows whether such an edit took effect.
 - The restricted execution environment prevents accidental misuse; it is not a security boundary for malicious code. Services obtained by dynamic code connect to the real runtime.
 
 ## Make the user-facing plan clear first

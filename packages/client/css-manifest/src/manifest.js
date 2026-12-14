@@ -81,6 +81,7 @@ export const cssManifest = [
   { id: "client-ui-sidebar-src-client-SidebarRoot", path: "packages/client/ui-sidebar/src/client/SidebarRoot.css" },
   { id: "client-ui-skill-src-client-SkillRow", path: "packages/client/ui-skill/src/client/SkillRow.css" },
   { id: "client-ui-subagent-src-client-SubagentReadOnlyComposer", path: "packages/client/ui-subagent/src/client/SubagentReadOnlyComposer.css" },
+  { id: "client-ui-superagent-src-client-SuperagentTree", path: "packages/client/ui-superagent/src/client/SuperagentTree.css" },
   { id: "client-ui-theme-src-client-AppearanceRow", path: "packages/client/ui-theme/src/client/AppearanceRow.css" },
   { id: "client-ui-theme-src-styles-base", path: "packages/client/ui-theme/src/styles/base.css" },
   { id: "client-ui-theme-src-styles-design-platform", path: "packages/client/ui-theme/src/styles/design-platform.css" },

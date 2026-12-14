@@ -37,14 +37,16 @@ export class GmEngine {
   async step({ request, turn, step, session, signal, runToolCall, compact, headerFor }) {
     const source = { provider: request.provider, model: request.model }
     const { provider, apiKey } = await this.routeFor(request.provider, request.model)
-    const tools = toGmTools(request.tools ?? [])
+    let tools = toGmTools(request.tools ?? [])
+    let current = request
     const messages = toGmMessages(request.messages)
     let recorder = new MessageRecorder(session, turn, step, source)
     for (let modelStep = 0; ; modelStep++) {
       if (modelStep > 0) {
         session.append('step/end', { turn, step: step + modelStep - 1 })
         const replace = await compact()
-        await headerFor(modelStep)
+        current = (await headerFor(modelStep)).request
+        tools = toGmTools(current.tools ?? [])
         session.append('step/start', { turn, step: step + modelStep })
         recorder = new MessageRecorder(session, turn, step + modelStep, source)
         if (replace !== undefined) messages.splice(0, messages.length, ...toGmMessages(replace))
@@ -55,10 +57,10 @@ export class GmEngine {
         provider: owned ? { ...provider, retry: { ...provider.retry, attempts: 1 } } : provider,
         apiKey,
         ...owned ? { fetch: probe.fetch(this.transport), onEvent: probe.onEvent } : {},
-        system: request.system,
+        system: current.system,
         messages,
         tools,
-        effort: request.reasoningEffort,
+        effort: current.reasoningEffort,
         signal,
         onDelta: (delta) => {
           if (delta.type === 'reasoning_delta') recorder.text('reasoning', delta.delta)
