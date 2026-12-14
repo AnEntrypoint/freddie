@@ -18,6 +18,7 @@ const css = {
   buildRevision: 'freddie-sidebarRoot__buildRevision',
   newSession: 'freddie-sidebarRoot__newSession',
   newSessionLabel: 'freddie-sidebarRoot__newSessionLabel',
+  superagentArea: 'freddie-sidebarRoot__superagentArea',
   regionArea: 'freddie-sidebarRoot__regionArea',
   footArea: 'freddie-sidebarRoot__footArea',
   settingsArea: 'freddie-sidebarRoot__settingsArea',

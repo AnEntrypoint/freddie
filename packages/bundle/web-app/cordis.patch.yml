@@ -206,6 +206,9 @@
     - id: ui-workspace
       name: '@freddie/freddie-client-ui-workspace'
 
+    - id: ui-superagent
+      name: '@freddie/freddie-client-ui-superagent'
+
     - id: ui-input-trigger
       name: '@freddie/freddie-client-ui-input-trigger'
 

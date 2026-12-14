@@ -1,0 +1,86 @@
+const byName = (a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)
+const bySpawn = (a, b) => (a.updatedAt !== b.updatedAt ? a.updatedAt - b.updatedAt : a.id < b.id ? -1 : 1)
+
+function subagentNodes(list, parentId, seen) {
+  const nodes = []
+  for (const id of list.ids) {
+    const summary = list.byId[id]
+    if (summary.origin !== 'subagent' || summary.parentId !== parentId || seen.has(id)) continue
+    seen.add(id)
+    const children = subagentNodes(list, id, seen)
+    nodes.push({
+      id,
+      title: summary.displayTitle,
+      running: summary.running,
+      errored: summary.errored === true,
+      updatedAt: summary.updatedAt,
+      children,
+      runningCount: (summary.running ? 1 : 0) + children.reduce((n, child) => n + child.runningCount, 0),
+    })
+  }
+  return nodes.sort(bySpawn)
+}
+
+function peerNode(list, summary) {
+  const peer = summary.projectionValues.superagent
+  const subagents = subagentNodes(list, summary.id, new Set([summary.id]))
+  return {
+    id: summary.id,
+    name: peer.name,
+    dir: peer.dir,
+    title: summary.displayTitle,
+    running: summary.running,
+    errored: summary.errored === true,
+    updatedAt: summary.updatedAt,
+    pendingInteraction: summary.pendingInteraction,
+    prompts: peer.prompts,
+    lastPrompt: peer.lastPrompt,
+    reply: peer.reply,
+    subagents,
+    runningSubagents: subagents.reduce((n, node) => n + node.runningCount, 0),
+  }
+}
+
+export function isPeer(summary) {
+  const value = summary.projectionValues?.superagent
+  return value !== undefined && value !== null
+}
+
+export function deriveSuperagentTree(list, rootPreset) {
+  const roots = []
+  for (const id of list.ids) {
+    const summary = list.byId[id]
+    if (summary.origin === 'subagent' || summary.agentPreset !== rootPreset) continue
+    const projects = list.ids
+      .map(peerId => list.byId[peerId])
+      .filter(candidate => candidate.parentId === id && candidate.origin !== 'subagent' && isPeer(candidate))
+      .map(candidate => peerNode(list, candidate))
+      .sort(byName)
+    roots.push({
+      id,
+      title: summary.blank ? undefined : summary.displayTitle,
+      blank: summary.blank,
+      running: summary.running,
+      errored: summary.errored === true,
+      updatedAt: summary.updatedAt,
+      pendingInteraction: summary.pendingInteraction,
+      projects,
+      runningProjects: projects.filter(project => project.running).length,
+      runningSubagents: projects.reduce((n, project) => n + project.runningSubagents, 0),
+    })
+  }
+  return roots
+}
+
+export function pickRootWorkspace(list, workspaces, rootPreset, recentWorkspaceId) {
+  const workspaceOf = sessionId => workspaces.find(item => item.sessionIds.includes(sessionId))?.workspaceId
+  const current = list.current === undefined ? undefined : list.byId[list.current]
+  if (current?.agentPreset === rootPreset) return workspaceOf(current.id)
+  const newestRoot = list.ids
+    .map(id => list.byId[id])
+    .filter(summary => summary.agentPreset === rootPreset && summary.origin !== 'subagent')
+    .sort((a, b) => b.updatedAt - a.updatedAt)[0]
+  if (newestRoot !== undefined) return workspaceOf(newestRoot.id)
+  const ordinary = current !== undefined && current.origin !== 'subagent' && !isPeer(current)
+  return (ordinary ? workspaceOf(current.id) : undefined) ?? recentWorkspaceId
+}

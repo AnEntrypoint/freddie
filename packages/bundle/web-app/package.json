@@ -77,6 +77,7 @@
     "@freddie/freddie-client-ui-input-trigger": "*",
     "@freddie/freddie-client-ui-reference": "*",
     "@freddie/freddie-client-ui-subagent": "*",
+    "@freddie/freddie-client-ui-superagent": "*",
     "@freddie/freddie-client-ui-jobs": "*",
     "@freddie/freddie-client-ui-open-in-app": "*",
     "@freddie/freddie-client-ui-theme": "*",
