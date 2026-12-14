@@ -32,7 +32,7 @@
   },
   "dependencies": {
     "@freddie/schemastery": "*",
-    "gm-lib": "github:AnEntrypoint/gm-lib#5103ad5495a45c9697c98126dd852e6efceff14e"
+    "gm-lib": "github:AnEntrypoint/gm-lib#d067309072b23b6b69e3676c215c6c5c8d4ad853"
   },
   "devDependencies": {
     "@freddie/cordis": "*",
