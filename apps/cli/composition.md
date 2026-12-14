@@ -75,8 +75,6 @@ flowchart LR
   cfg --> plugin_freddie_base_skill
   plugin_freddie_base_skill_filesystem["skill-filesystem<br/>@freddie/freddie-skill-filesystem"]
   cfg --> plugin_freddie_base_skill_filesystem
-  plugin_freddie_base_skill_badge["skill-badge<br/>@freddie/freddie-skill-badge"]
-  cfg --> plugin_freddie_base_skill_badge
   plugin_freddie_base_tool_skill["tool-skill<br/>@freddie/freddie-tool-skill"]
   cfg --> plugin_freddie_base_tool_skill
   plugin_freddie_base_commands["commands<br/>@freddie/freddie-commands"]
@@ -190,7 +188,6 @@ flowchart LR
 | `agent-instructions` | `@freddie/freddie-agent-instructions` |
 | `skill` | `@freddie/freddie-skill` |
 | `skill-filesystem` | `@freddie/freddie-skill-filesystem` |
-| `skill-badge` | `@freddie/freddie-skill-badge` |
 | `tool-skill` | `@freddie/freddie-tool-skill` |
 | `commands` | `@freddie/freddie-commands` |
 | `command-feedback` | `@freddie/freddie-command-feedback` |

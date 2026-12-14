@@ -31,14 +31,6 @@
     maxInputBytes: 4096
     maxOutputTokens: 64
     timeoutMs: 60000
-- id: session-title-all-prompts-llm
-  name: '@freddie/freddie-session-title-all-prompts-llm'
-  disabled: true
-  config:
-    targetWords: 5
-    maxInputBytes: 4096
-    maxOutputTokens: 64
-    timeoutMs: 60000
 - id: user-questions
   name: '@freddie/freddie-user-questions'
 - id: agent
@@ -95,32 +87,12 @@
       maxQueueSize: 2048
       maxExportBatchSize: 2048
       exportTimeoutMillis: 1500
-- id: inspector
-  name: '@freddie/freddie-inspector'
-  config:
-    enabled: false
 - id: subprocess
   name: '@freddie/freddie-subprocess-local'
 - id: computer-use
   name: '@freddie/freddie-computer-use'
 - id: browser-use
   name: '@freddie/freddie-browser-use'
-- id: browser-use-browserskill
-  name: '@freddie/freddie-experimental-browser-use-browserskill'
-  disabled: true
-  config:
-    bskPath: !!js process.env.BSK_PATH || 'bsk'
-    cwd: !!js process.cwd()
-    defaultTimeoutMs: 120000
-    maxSessions: 5
-- id: browser-use-chrome-devtools-mcp
-  name: '@freddie/freddie-experimental-browser-use-chrome-devtools-mcp'
-  disabled: true
-  config:
-    mode: launch
-    headless: true
-    excludePresets:
-      - minimal
 - id: terminal
   name: '@freddie/freddie-terminal'
 - id: terminal-bash
@@ -202,11 +174,6 @@
 - id: skill-filesystem
   name: '@freddie/freddie-skill-filesystem'
   disabled: true
-# == @freddie/freddie-base
-- id: skill-badge
-  name: '@freddie/freddie-skill-badge'
-  disabled: true
-# == @freddie/freddie-base, patched by @freddie/freddie-web-app
 - id: tool-skill
   name: '@freddie/freddie-tool-skill'
   disabled: true
@@ -280,10 +247,6 @@
 - id: compaction-basic
   name: '@freddie/freddie-compaction-basic'
   disabled: true
-# == @freddie/freddie-base
-- id: compaction-image-offload
-  name: '@freddie/freddie-compaction-image-offload'
-# == @freddie/freddie-base, patched by @freddie/freddie-web-app
 - id: command-compact
   name: '@freddie/freddie-command-compact'
   disabled: true
@@ -429,10 +392,6 @@
       process.env.DEEPSEEK_MODEL ? [{ id: process.env.DEEPSEEK_MODEL, name:
       process.env.DEEPSEEK_MODEL_NAME || process.env.DEEPSEEK_MODEL,
       contextWindow: 1000000 }] : undefined
-- id: llm-pi-ai
-  name: '@freddie/freddie-llm-pi-ai'
-  config:
-    providers: {}
 - id: agent-gm
   name: '@freddie/freddie-agent-gm'
   config:
@@ -519,9 +478,6 @@
   name: '@freddie/freddie-client-file-upload'
 - id: open-in-app
   name: '@freddie/freddie-host-open-in-app'
-- id: product-telemetry-otel
-  name: '@freddie/freddie-host-product-telemetry-otel'
-  disabled: true
 - id: config-editor
   name: '@freddie/freddie-config-editor'
   config:

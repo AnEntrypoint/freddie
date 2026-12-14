@@ -4,7 +4,7 @@ The freddie browser-surface bundle. [`cordis.patch.yml`](cordis.patch.yml) rides
 
 ## Model retry defaults
 
-Web uses the shared bounded normal default of five eligible retries after the initial request. The `deepseek-official` route and settings-added pi-ai routes use that default when they omit `retryPolicy`; explicit provider policies still win. Web adds no retry-specific composition override, so the same omission behavior applies to non-Web profiles.
+Web uses the shared bounded normal default of five eligible retries after the initial request. The `deepseek-official` route uses that default when they omit `retryPolicy`; explicit provider policies still win. Web adds no retry-specific composition override, so the same omission behavior applies to non-Web profiles.
 
 ## Model Experience
 

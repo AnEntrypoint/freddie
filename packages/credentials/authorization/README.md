@@ -18,12 +18,12 @@ import { credentialKey } from '@freddie/freddie-credentials'
 
 declare const ctx: Context
 
-const key = credentialKey('llm-pi-ai', 'openai-codex')
+const key = credentialKey('llm-example', 'oauth-token')
 
 const dispose = ctx.authorization.registerFlow({
   key,
-  label: 'ChatGPT (Codex)',
-  methods: [{ id: 'oauth', label: 'Sign in with ChatGPT' }],
+  label: 'Example provider',
+  methods: [{ id: 'oauth', label: 'Sign in' }],
   async run(session) {
     session.notify({ message: 'Continue in your browser', url })
     await session.commit({ kind: 'grant', payload: await exchange(session.signal) })

@@ -117,10 +117,6 @@
     - id: open-in-app
       name: '@freddie/freddie-host-open-in-app'
 
-    - id: product-telemetry-otel
-      name: '@freddie/freddie-host-product-telemetry-otel'
-      disabled: true
-
     - id: config-editor
       name: '@freddie/freddie-config-editor'
       config:

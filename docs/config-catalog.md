@@ -455,19 +455,6 @@ export interface ToolResultPruneConfig {
 
 Source: [`packages/compaction/compaction-tool-result-pruner/src/index.js:4`](../packages/compaction/compaction-tool-result-pruner/src/index.js)
 
-<a id="freddie-compaction-image-offload"></a>
-
-## `@freddie/freddie-compaction-image-offload`
-
-```ts config-catalog
-/** Mount request-error recovery without configuration. */
-export interface Config {}
-```
-
-No settable keys: the offload policy is fixed. The schema is an empty object rather than absent so the package still composes as an ordinary `config:` entry — it listens on `agent/request-error` and drops the session's oldest images when a request fails with the provider's image-offload signal, then answers `retry`.
-
-Source: [`packages/compaction/compaction-image-offload/src/index.js`](../packages/compaction/compaction-image-offload/src/index.js)
-
 <a id="freddie-cordis-host-runner"></a>
 
 ## `@freddie/freddie-cordis-host-runner`
@@ -527,70 +514,6 @@ export interface Config {
 ```
 
 Source: [`packages/experimental/agent-team/src/types.js`](../packages/experimental/agent-team/src/types.js)
-
-<a id="freddie-experimental-browser-use-browserskill"></a>
-
-## `@freddie/freddie-experimental-browser-use-browserskill`
-
-Requires: `agents` · `browserUse` · `subprocess` · `tools`
-
-```ts config-catalog
-/** BrowserSkill CLI provider settings. */
-export interface Config {
-  /** BrowserSkill CLI executable or absolute path. */
-  bskPath?: string
-  /** Working directory used for BrowserSkill CLI calls. */
-  cwd?: string
-  /** Maximum milliseconds for one BrowserSkill CLI operation. */
-  defaultTimeoutMs?: number
-  /** Maximum BrowserSkill sessions owned by one Freddie Agent. */
-  maxSessions?: number
-}
-```
-
-Unreleased `experimental/` group. The provider is disabled in the base bundle and must be enabled in an operator-controlled profile after `bsk` and its Chrome or Edge extension are installed. It owns only BrowserSkill sessions started by its calling Agent, stops those sessions on Agent disposal, and uses the managed subprocess provider for every CLI invocation. `browserskill_status` reports the CLI, daemon, and extension readiness without falling back to another browser.
-
-Source: [`packages/experimental/browser-use-browserskill/src/index.js`](../packages/experimental/browser-use-browserskill/src/index.js)
-
-<a id="freddie-experimental-browser-use-chrome-devtools-mcp"></a>
-
-## `@freddie/freddie-experimental-browser-use-chrome-devtools-mcp`
-
-Requires: `browserUse` · `agents` · `tools` · `systemPrompt`
-
-```ts config-catalog
-/** Fixed Chromium launch or existing-browser attachment settings. */
-export type Config = BrowserMcpConfig & BrowserEntryConfig
-
-/** Overrides merged onto the shared launch or attachment settings. */
-export interface BrowserEntryConfig {
-  /** Explicit path to the pinned `chrome-devtools-mcp` CLI entry; omission resolves it from the Node module resolution of this package. */
-  entryPath?: string
-  /** Agent preset ids whose agents get no MCP server and no browser tools; omission serves every agent. */
-  excludePresets?: string[]
-}
-```
-
-Depends on: `BrowserMcpConfig` (`@freddie/freddie-experimental-browser-use-runtime/mcp`)
-
-```ts config-catalog
-/** Validate the browser mode before the provider reserves browser use. */
-export type BrowserMcpConfig = {
-  mode: 'launch'
-  headless?: boolean
-  executablePath?: string
-  toolCallTimeoutMs?: number
-} | {
-  mode: 'attach'
-  /** HTTP(S) or WS(S) URL of an existing browser's debugging endpoint, without whitespace. */
-  endpoint: string
-  toolCallTimeoutMs?: number
-}
-```
-
-Unreleased `experimental/` group. `chrome-devtools-mcp@1.9.0` is an exact-pinned `optionalDependency`, installed with `--ignore-scripts`: `entryPath` — or Node resolution next to this package — supplies its `build/src/bin/chrome-devtools-mcp.js` at launch. When neither resolves and no `entryPath` was given, activation logs one warning and stays inert; a bad explicit `entryPath` or a malformed config still throws. `excludePresets` (default `[]`) keeps an agent whose composed preset id is listed from getting an MCP server or browser tools at all; the base bundle sets `excludePresets: [minimal]`.
-
-Source: [`packages/experimental/browser-use-chrome-devtools-mcp/src/index.js`](../packages/experimental/browser-use-chrome-devtools-mcp/src/index.js)
 
 <a id="freddie-experimental-tool-agent-team"></a>
 
@@ -787,40 +710,6 @@ export interface OpenInAppConfig {
 
 Source: [`packages/host/open-in-app/src/index.js`](../packages/host/open-in-app/src/index.js)
 
-<a id="freddie-host-product-telemetry-otel"></a>
-
-## `@freddie/freddie-host-product-telemetry-otel`
-
-```ts config-catalog
-/** Plugin config: the collector destination and the export budgets. */
-export interface Config {
-  /** Full HTTP(S) logs URL; required, with no default. */
-  endpoint: string
-  /** Extra headers reaching the collector, `name: value` strings. */
-  headers?: Record<string, string>
-  /** Application name on the OTel resource. */
-  serviceName: string
-  /** Application version on the OTel resource. */
-  serviceVersion: string
-  /** Wire encoding; omission honors the SDK environment variables. */
-  compression?: 'none' | 'gzip'
-  /** Records per export batch; cannot exceed `maxQueueSize`. */
-  maxExportBatchSize?: number
-  /** Records retained between exports. */
-  maxQueueSize?: number
-  /** Partial-batch export interval in milliseconds. */
-  scheduledDelayMillis?: number
-  /** Exporter HTTP and retry deadline in milliseconds. */
-  timeoutMillis?: number
-  /** Processor batch export deadline in milliseconds. */
-  exportTimeoutMillis?: number
-  /** Outer wait for shutdown in milliseconds; expiry reports possible loss. */
-  shutdownTimeoutMillis?: number
-}
-```
-
-Source: [`packages/host/product-telemetry-otel/src/index.js`](../packages/host/product-telemetry-otel/src/index.js)
-
 <a id="freddie-host-webserver"></a>
 
 ## `@freddie/freddie-host-webserver`
@@ -836,57 +725,6 @@ export interface Config {
 ```
 
 Source: [`packages/host/webserver/src/index.js`](../packages/host/webserver/src/index.js)
-
-<a id="freddie-inspector"></a>
-
-## `@freddie/freddie-inspector`
-
-```ts config-catalog
-/**
- * Inspector configuration. There is deliberately no `host` field: the endpoint
- * binds loopback or it does not start.
- */
-export interface Config {
-  /**
-   * Opt-in gate. The CDP target executes arbitrary Host code, so a composition
-   * has to ask for it explicitly; a mounted-but-disabled plugin installs
-   * nothing and logs the refusal.
-   */
-  enabled?: boolean
-  /** First port the Worker tries; occupied ports advance upward, `0` asks the OS for one. */
-  port?: number
-  /** Whether to observe calls made through the current global fetch function. */
-  captureFetch?: boolean
-  /**
-   * Whether captured fetches retain request and response bodies. Bodies are the
-   * one capture surface redaction cannot make exhaustive, so they stay off
-   * until a composition accepts that.
-   */
-  captureBodies?: boolean
-  /** Byte ceiling for one captured body. */
-  maxBodyBytes?: number
-  /** Total request and response body bytes the Worker retains. */
-  maxJournalBytes?: number
-  /** Active and completed fetch requests the Worker retains. */
-  maxRetainedRequests?: number
-  /** Records waiting in one producer queue before the oldest is dropped. */
-  maxQueuedRecords?: number
-  /** Encoded bytes waiting in one producer queue before the oldest is dropped. */
-  maxQueuedBytes?: number
-  /** Encoded bytes accepted in one transport frame. */
-  maxFrameBytes?: number
-  /** Context and Fiber nodes admitted from one realm snapshot before truncation. */
-  maxCordisNodes?: number
-  /** How often the Host republishes its Cordis snapshot for the Elements panel. */
-  cordisIntervalMs?: number
-  /** Deadline for the Worker to become ready. */
-  startupTimeoutMs?: number
-  /** Grace period before a stopping Worker is terminated. */
-  stopTimeoutMs?: number
-}
-```
-
-Source: [`packages/runtime-diagnostics/inspector/src/index.js`](../packages/runtime-diagnostics/inspector/src/index.js)
 
 <a id="freddie-jobs-local"></a>
 
@@ -988,102 +826,6 @@ Depends on: [`ModelModality`](../packages/llm/llm/src/index.js) · [`RetryPolicy
 
 Source: [`packages/llm/llm-deepseek/src/index.js`](../packages/llm/llm-deepseek/src/index.js)
 
-<a id="freddie-llm-pi-ai"></a>
-
-## `@freddie/freddie-llm-pi-ai`
-
-Requires: `llm`
-
-```ts config-catalog
-/** Runtime schema for the plugin configuration: the provider routes it owns. */
-export interface Config {
-  /** Provider routes keyed by route name, so the composition base and a user-settings layer merge per provider and the route set is structural. */
-  providers?: Record<string, Profile>
-}
-```
-
-Depends on: `Profile` (package-local)
-
-```ts config-catalog
-/**
- * One provider route. A route naming an installed pi-ai provider inherits that
- * provider's endpoint, protocol, and model catalog as defaults and the profile
- * overrides them field by field; a route pi-ai does not ship is declared
- * outright.
- */
-export interface Profile {
-  /** Environment-variable name holding the route's API key. */
-  apiKeyEnv?: string
-  /** Display name; defaults to the route key, which never renames itself on a configuration surface. */
-  displayName?: string
-  /** Wire protocol; defaults to the installed provider's. */
-  api?: string
-  /** Endpoint base URL; empty is refused. */
-  baseURL?: string
-  /** Declared models. */
-  models?: ModelProfile[]
-  /** Per-model overrides keyed by model id. */
-  modelOverrides?: Record<string, ModelOverride>
-  /** Protocol capability overrides. */
-  compat?: CompatProfile
-  /** Context capacity assumed for a model neither configuration nor the catalog sizes. */
-  defaultContextWindow?: number
-  /** Output capability assumed for a model neither configuration nor the catalog sizes. */
-  defaultMaxTokens?: number
-  /** Modalities assumed for a model neither configuration nor the catalog declares; text is the floor, so under-claiming refuses an image before it is attached. Must name at least one. */
-  defaultInput?: Modality[]
-  /** Extra request headers; each must be a valid Fetch field name and a single-line value representable as bytes. */
-  headers?: Record<string, string>
-  /** Default reasoning level. */
-  reasoning?: ThinkingLevel
-  /** Per-level thinking token budgets. */
-  thinkingBudgets?: ThinkingBudgets
-  /** Prompt-cache retention. */
-  cacheRetention?: 'none' | 'short' | 'long'
-  /** Transport selection. */
-  transport?: 'sse' | 'websocket' | 'websocket-cached' | 'auto'
-  /** Per-request deadline. */
-  timeoutMs?: number
-  /** Deadline for establishing the websocket. */
-  websocketConnectTimeoutMs?: number
-  /** Maximum idle interval while an adapter stream read is outstanding. */
-  streamIdleTimeoutMs?: number
-  /** Request-level bound on base64-encoded image payload; every image in history is re-encoded into every request body. */
-  maxRequestImageBytes?: number
-  /** Total-pixel budget preserving the complete 2048px normalized attachment. */
-  requestImagePixelBudget?: number
-  /** Raw encoded-byte target before inline base64 expansion. */
-  requestImageMaxBytes?: number
-  /** Retry policy captured at registration; changing it re-registers the adapter in place. */
-  retryPolicy?: RetryPolicy
-}
-
-/** The fields a `models` entry and a `modelOverrides` value share; only the id's home differs. */
-export interface ModelFields {
-  name?: string
-  contextWindow?: number
-  maxTokens?: number
-  /** Absent means "no answer here", so the route's `defaultInput` still applies. */
-  input?: Modality[]
-  /** `false` disables reasoning; absent inherits the installed catalog's capability. Absent must stay distinguishable from `{}`. */
-  reasoningEfforts?: false | Record<string, string | null>
-  compat?: CompatProfile
-}
-
-export interface ModelProfile extends ModelFields {
-  id: string
-}
-
-/** A `ModelProfile` whose id lives in the `modelOverrides` dict key. */
-export type ModelOverride = ModelFields
-```
-
-Depends on: `RetryPolicy` (`@freddie/freddie-llm`). `CompatProfile` is the per-protocol capability table declared in the same file (`packages/llm/llm-pi-ai/src/config.js`).
-
-A changed route set — or a route's registration-captured retry policy — re-registers the same adapter instance in place; every other fact resolves per request over the optional `llm-pi-ai` user-settings section, so a changed key, endpoint, model, or knob reaches the next request without a restart.
-
-Source: [`packages/llm/llm-pi-ai/src/config.js`](../packages/llm/llm-pi-ai/src/config.js)
-
 <a id="freddie-llm-retry"></a>
 
 ## `@freddie/freddie-llm-retry`
@@ -1096,79 +838,6 @@ export type Config = Readonly<Record<string, never>>
 ```
 
 Source: [`packages/llm/llm-retry/src/index.js`](../packages/llm/llm-retry/src/index.js)
-
-<a id="freddie-mcp-client"></a>
-
-## `@freddie/freddie-mcp-client`
-
-Requires: `tools`
-
-```ts config-catalog
-/** Configuration for one stdio or Streamable HTTP MCP server. */
-export type Config = StdioConfig | StreamableHttpConfig
-
-/** Config for connecting to an MCP server via a spawned child process over stdio. */
-export interface StdioConfig {
-  /** Selects child-process stdio transport. */
-  transport: 'stdio'
-  /**
-   * Stable local namespace for this server's model-facing tool names
-   * (`mcp__<serverName>__<rawName>`). Must match `[A-Za-z0-9_-]{1,32}` and be
-   * unique across live mcp-client instances.
-   */
-  serverName: string
-  /** Executable used to start the server. */
-  command: string
-  /** Arguments passed directly, without shell interpolation. */
-  args: string[]
-  /** Extra env vars merged on top of scrubbed ambient env. */
-  env: Record<string, string>
-  /** Working directory for the child process. */
-  cwd: string
-  /** Per-tool-call timeout in milliseconds. */
-  toolCallTimeoutMs: number
-  /** Fail plugin activation when the initial connection or tool synchronization fails. */
-  failOnStartupError: boolean
-  /** Automatic reconnect policy after a lost connection; omission uses the defaults. */
-  reconnect?: ReconnectConfig
-}
-
-/** Config for connecting to an MCP server over Streamable HTTP (SSE). */
-export interface StreamableHttpConfig {
-  /** Selects Streamable HTTP transport. */
-  transport: 'streamable-http'
-  /**
-   * Stable local namespace for this server's model-facing tool names
-   * (`mcp__<serverName>__<rawName>`). Must match `[A-Za-z0-9_-]{1,32}` and be
-   * unique across live mcp-client instances.
-   */
-  serverName: string
-  /** MCP endpoint URL. */
-  url: string
-  /** Additional headers attached to MCP requests. */
-  headers: Record<string, string>
-  /** Per-tool-call timeout in milliseconds. */
-  toolCallTimeoutMs: number
-  /** Fail plugin activation when the initial connection or tool synchronization fails. */
-  failOnStartupError: boolean
-  /** Automatic reconnect policy after a lost connection; omission uses the defaults. */
-  reconnect?: ReconnectConfig
-}
-
-/** Automatic reconnect policy for one MCP server connection. */
-export interface ReconnectConfig {
-  /** Reconnect automatically after a lost connection (default true). */
-  enabled?: boolean
-  /** First reconnect delay in milliseconds; doubles per consecutive failed attempt (default 500). */
-  initialDelayMs?: number
-  /** Backoff ceiling in milliseconds; also the uptime after which the attempt budget resets (default 30000). */
-  maxDelayMs?: number
-  /** Consecutive failed attempts per outage before giving up for good (default 10). */
-  maxAttempts?: number
-}
-```
-
-Source: [`packages/mcp/mcp-client/src/index.js`](../packages/mcp/mcp-client/src/index.js)
 
 <a id="freddie-message-feedback"></a>
 
@@ -1571,21 +1240,6 @@ export interface Config {
 ```
 
 Source: [`packages/session/session-title/src/index.js`](../packages/session/session-title/src/index.js)
-
-<a id="freddie-session-title-all-prompts-llm"></a>
-
-## `@freddie/freddie-session-title-all-prompts-llm`
-
-Requires: `sessionTitle` · `llm` · `sessions`
-
-```ts config-catalog
-/** Required LLM policy; this plugin adds no defaults. */
-export type Config = SessionTitleLlmConfig
-```
-
-Depends on: [`SessionTitleLlmConfig`](../packages/session/session-title-llm/src/index.js)
-
-Source: [`packages/session/session-title-all-prompts-llm/src/index.js`](../packages/session/session-title-all-prompts-llm/src/index.js)
 
 <a id="freddie-session-title-first-prompt-llm"></a>
 
@@ -2517,7 +2171,6 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 - `@freddie/freddie-session-log-export` — requires `commands` ([`packages/session-query/session-log-export/src/index.js`](../packages/session-query/session-log-export/src/index.js))
 - `@freddie/freddie-session-projection` ([`packages/session/session-projection/src/index.js`](../packages/session/session-projection/src/index.js))
 - `@freddie/freddie-session-stats` — requires `sessionProjections` ([`packages/session/session-stats/src/index.js`](../packages/session/session-stats/src/index.js))
-- `@freddie/freddie-skill-badge` — requires `skills` ([`packages/skill/skill-badge/src/index.js`](../packages/skill/skill-badge/src/index.js))
 - `@freddie/freddie-storage` ([`packages/storage/storage/src/index.js`](../packages/storage/storage/src/index.js))
 - `@freddie/freddie-subagent` ([`packages/subagent/subagent/src/index.js`](../packages/subagent/subagent/src/index.js))
 - `@freddie/freddie-subprocess-local` ([`packages/subprocess/subprocess-local/src/index.js`](../packages/subprocess/subprocess-local/src/index.js))

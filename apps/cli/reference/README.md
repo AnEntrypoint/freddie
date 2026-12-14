@@ -78,7 +78,7 @@ The base bundle mounts the native DeepSeek adapter, settings and credential prov
 
 Session telemetry stays local by default. `FREDDIE_TELEMETRY_MODE=FULL` streams every projected session event as OTLP/HTTP logs, while `FREDDIE_TELEMETRY_MODE=FEEDBACK_ONLY` uploads a session-log suffix only when feedback is recorded. `FREDDIE_TELEMETRY_OTLP_URL` names the collector (there is no default host, so an uploading mode without it stays disabled and logs why), and any non-empty `FREDDIE_TELEMETRY_DISABLED` remains an authoritative hard opt-out. The shipped base has no telemetry redaction rule, so explicitly enabled exports can contain message text, tool arguments and results, and workspace paths; the [default-off Agent Note](../../../.agents/notes/implemented/feature/2026-08-10-telemetry-default-off.md) owns that deployment decision.
 
-Install external plugin bundles through `freddie plugin --profile <name> add <package-or-git-spec>`. The installed package owns its dependencies and contributes its declared `cordis.patch.yml` layer. The CLI also ships `@freddie/freddie-mcp-client` as a dependency for patch layers, but no MCP server is enabled by default because each server command is trusted executable code outside the agent sandbox.
+Install external plugin bundles through `freddie plugin --profile <name> add <package-or-git-spec>`. The installed package owns its dependencies and contributes its declared `cordis.patch.yml` layer.
 
 ## Source execution
 

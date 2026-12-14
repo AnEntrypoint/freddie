@@ -2,7 +2,6 @@
 
 ## Rationale
 
-- `product-telemetry-otel` (disabled): `endpoint`, `serviceName`, `serviceVersion` are required with no default so no default collector receives every deployment's events; enabling sends events off this machine. Enable only in a profile layer supplying all three; collector credentials go in env-sourced `headers`, never a committed patch.
 - `tools`: `mode` is `FREDDIE_TOOLS_MODE` (native|code|both), a temporary process-wide Code Mode opt-in until the web UI owns it per session.
 - Agent plane: the base keeps agent rows for the single-session TUI; this bundle disables them (not deletes, so a base reorder cannot resurrect them) and presets mount them per session. Host-plane rows that stay: `shell-env` (web-app registers FREDDIE_WEB_URL through it; a preset realm would hide it from the shell), `jobs` registry (only `tool-jobs` moves), skill registry (only `tool-skill`/`skill-filesystem` move), `goal`/`goal-round-driver`/`command-goal` (Remote endpoints resolve `goals` on the host), `token-meter` (process-wide projection units), subagent registry and providers, and `tool-subagent-report` (registers a continuable setup on the singleton). Reasoning: .agents/notes/implemented/architecture/2026-08-10-host-plane-ownership-after-presets.md.
 - `agent-presets`: the shipped `config/agent-presets/` root (system trust) is patched in by apps/cli composeProfile; `$FREDDIE_HOME/.agent-presets` is the package default and carries shell-access trust, since a preset is a composition.

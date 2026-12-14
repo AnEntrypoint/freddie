@@ -1056,16 +1056,6 @@
         "src/summarizer.js"
       ]
     },
-    "packages/compaction/compaction-image-offload": {
-      "entries": {
-        ".": "src/index.js",
-        "./projection": "src/projection.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/*.js"
-      ]
-    },
     "packages/compaction/compaction-tool-result-pruner": {
       "entries": {
         ".": "src/index.js"
@@ -1286,34 +1276,6 @@
     "packages/experimental/agent-team": {
       "entries": {
         ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/**/*.js"
-      ]
-    },
-    "packages/experimental/browser-use-browserskill": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/**/*.js"
-      ]
-    },
-    "packages/experimental/browser-use-chrome-devtools-mcp": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/**/*.js"
-      ]
-    },
-    "packages/experimental/browser-use-runtime": {
-      "entries": {
-        ".": "src/index.js",
-        "./mcp": "src/mcp.js"
       },
       "srcWildcard": true,
       "files": [
@@ -1633,16 +1595,6 @@
         "src/typert.remote-client.js"
       ]
     },
-    "packages/host/product-telemetry-otel": {
-      "entries": {
-        ".": "src/index.js",
-        "./types": "src/types.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/*.js"
-      ]
-    },
     "packages/host/webserver": {
       "entries": {
         ".": "src/index.js"
@@ -1779,15 +1731,6 @@
         "src/*.js"
       ]
     },
-    "packages/llm/llm-pi-ai": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/*.js"
-      ]
-    },
     "packages/llm/llm-retry": {
       "entries": {
         ".": "src/index.js"
@@ -1801,15 +1744,6 @@
       "entries": {
         ".": "src/index.js",
         "./client": "src/client.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/*.js"
-      ]
-    },
-    "packages/mcp/mcp-client": {
-      "entries": {
-        ".": "src/index.js"
       },
       "srcWildcard": true,
       "files": [
@@ -1846,24 +1780,6 @@
       "srcWildcard": true,
       "files": [
         "src/index.js"
-      ]
-    },
-    "packages/runtime-diagnostics/inspector": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/index.js",
-        "src/shared.js",
-        "src/options.js",
-        "src/redact.js",
-        "src/host-source.js",
-        "src/fetch-capture.js",
-        "src/cordis-tree.js",
-        "src/worker.js",
-        "src/ws.js",
-        "src/cdp.js"
       ]
     },
     "packages/sandbox/sandbox": {
@@ -2047,14 +1963,6 @@
         "src/normalize.js"
       ]
     },
-    "packages/session/session-title-all-prompts-llm": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "files": [
-        "src/index.js"
-      ]
-    },
     "packages/session/session-title-first-prompt-llm": {
       "entries": {
         ".": "src/index.js"
@@ -2169,15 +2077,6 @@
       "srcWildcard": true,
       "files": [
         "src/index.js"
-      ]
-    },
-    "packages/skill/skill-badge": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "files": [
-        "src/index.js",
-        "assets"
       ]
     },
     "packages/skill/skill-filesystem": {

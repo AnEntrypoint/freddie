@@ -50,10 +50,8 @@ Groups hold `packages/<group>/<pkg>/`; names stay `@freddie/freddie-<pkg>`. **Gr
 | [`host/`](host/README.md) | Web-GUI host half: API gateway + HTTP route server | Product — stable API |
 | [`client/`](client/README.md) | Web-GUI browser half: shell, wire, object services, slots, `ui-*` plugins | Product — stable API |
 | [`util/`](util/README.md) | Zero-dependency utilities shared across groups | Support — small, stable, harness-dep-free |
-| [`mcp/`](mcp/README.md) | Model Context Protocol client bridge: external MCP tools as native model tools | Product — stable API |
 | [`browser-use/`](browser-use/README.md) | Exclusive named browser-use provider registration (runtime and Chrome DevTools MCP provider in [experimental/](experimental/README.md)) | Product — stable API |
 | [`computer-use/`](computer-use/README.md) | Exclusive named computer-use provider registration | Product — stable API |
-| [`runtime-diagnostics/`](runtime-diagnostics/README.md) | Runtime observation of a live Host: invariant-check registry + opt-in loopback-only DevTools inspector | Product — stable API |
 
 New packages join existing groups; new groups update their README and this table.
 

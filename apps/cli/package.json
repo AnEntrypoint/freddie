@@ -43,7 +43,6 @@
     "@freddie/freddie-launch-environment": "*",
     "@freddie/freddie-fs-local": "*",
     "@freddie/freddie-headless": "*",
-    "@freddie/freddie-mcp-client": "*",
     "@freddie/freddie-home-paths": "*",
     "@freddie/freddie-http-proxy": "*",
     "@freddie/freddie-persona": "*",

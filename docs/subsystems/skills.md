@@ -1,8 +1,8 @@
 # Skills
 
-The [skill capability family](../../packages/skill) includes the Service Definition ([@freddie/freddie-skill](../../packages/skill/skill), `ctx.skills`), the local Service Provider ([@freddie/freddie-skill-filesystem](../../packages/skill/skill-filesystem)), the optional packaged badge provider ([@freddie/freddie-skill-badge](../../packages/skill/skill-badge)), and the Consumer ([@freddie/freddie-tool-skill](../../packages/skill/tool-skill)). The registry merges provider catalogs across its host and per-scope layers; providers contribute local or packaged skills; the Consumer owns the initial and replacement catalogs plus the model-facing `skill` tool. Skills are optional instructions, not session events, so their vocabulary lives here rather than in [core.md](core.md).
+The [skill capability family](../../packages/skill) includes the Service Definition ([@freddie/freddie-skill](../../packages/skill/skill), `ctx.skills`), the local Service Provider ([@freddie/freddie-skill-filesystem](../../packages/skill/skill-filesystem)) and the Consumer ([@freddie/freddie-tool-skill](../../packages/skill/tool-skill)). The registry merges provider catalogs across its host and per-scope layers; providers contribute local or packaged skills; the Consumer owns the initial and replacement catalogs plus the model-facing `skill` tool. Skills are optional instructions, not session events, so their vocabulary lives here rather than in [core.md](core.md).
 
-Source: [`packages/skill/skill/src/index.js`](../../packages/skill/skill/src/index.js), [`packages/skill/skill-filesystem/src/index.js`](../../packages/skill/skill-filesystem/src/index.js), [`packages/skill/skill-badge/src/index.js`](../../packages/skill/skill-badge/src/index.js), and [`packages/skill/tool-skill/src/index.js`](../../packages/skill/tool-skill/src/index.js).
+Source: [`packages/skill/skill/src/index.js`](../../packages/skill/skill/src/index.js), [`packages/skill/skill-filesystem/src/index.js`](../../packages/skill/skill-filesystem/src/index.js) and [`packages/skill/tool-skill/src/index.js`](../../packages/skill/tool-skill/src/index.js).
 
 ## Provider registry
 
@@ -73,8 +73,6 @@ The shipped local provider scans roots in rank order:
 | 600 | `bundled` | `Config.bundledSkillDir` when configured |
 
 The project root is the nearest ancestor containing `.git`; without one, the current cwd is used. When `ctx.fs` is available, the git-root walk probes `.git` through the filesystem service so remote or sandboxed workspaces do not fall back to the host filesystem boundary. The user FREDDIE root skips its `.system` child. The local provider does not synthesize built-in system skills; deployments supply packaged skills through configured bundled roots or dedicated providers.
-
-`@freddie/freddie-skill-badge` registers one immutable `bundled` candidate at `BUNDLED_SKILL_RANK` and exposes its packaged asset directory through `resourceBase`. The shipped CLI declares the plugin disabled, so enabling its composition row is an explicit opt-in.
 
 Chokidar watches existing roots for direct bundle/flat-entry additions and removals plus direct skill-entry changes. A missing root is followed one absent path segment at a time from its nearest existing ancestor until Chokidar can attach. Resource files below a bundle are not catalog changes. Model-facing `write` and `edit` observations synchronously invalidate the provider when their target is catalog-relevant, while the host watcher covers IDE, Git, shell, and external-process mutations. Watcher failures make the current observation incomplete without hiding readable candidates from direct loads; project-scoped watchers use a configured bounded LRU.
 

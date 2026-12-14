@@ -70,7 +70,6 @@
     "@freddie/freddie-session-title-first-prompt-llm": "*",
     "@freddie/freddie-settings-file": "*",
     "@freddie/freddie-skill": "*",
-    "@freddie/freddie-skill-badge": "*",
     "@freddie/freddie-skill-filesystem": "*",
     "@freddie/freddie-spill-local": "*",
     "@freddie/freddie-spill-policy": "*",
@@ -108,19 +107,13 @@
     "@freddie/freddie-workflow-worker-thread": "*",
     "@freddie/freddie-agent-instructions": "*",
     "@freddie/freddie-authorization": "*",
-    "@freddie/freddie-session-title-all-prompts-llm": "*",
     "@freddie/freddie-session-turn-outline": "*",
     "@freddie/freddie-auto-review": "*",
-    "@freddie/freddie-inspector": "*",
     "@freddie/freddie-computer-use": "*",
     "@freddie/freddie-browser-use": "*",
-    "@freddie/freddie-experimental-browser-use-browserskill": "*",
-    "@freddie/freddie-experimental-browser-use-chrome-devtools-mcp": "*",
-    "@freddie/freddie-compaction-image-offload": "*",
     "@freddie/freddie-time-context": "*",
     "@freddie/freddie-tmux-context": "*",
-    "@freddie/freddie-tool-session-query": "*",
-    "@freddie/freddie-llm-pi-ai": "*"
+    "@freddie/freddie-tool-session-query": "*"
   },
   "peerDependencies": {
     "@freddie/cordis": "*"
