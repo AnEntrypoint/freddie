@@ -80,7 +80,6 @@ export const cssManifest = [
   { id: "client-ui-settings-plugins-src-client-settings-card", path: "packages/client/ui-settings-plugins/src/client/settings-card.css" },
   { id: "client-ui-sidebar-src-client-SidebarRoot", path: "packages/client/ui-sidebar/src/client/SidebarRoot.css" },
   { id: "client-ui-skill-src-client-SkillRow", path: "packages/client/ui-skill/src/client/SkillRow.css" },
-  { id: "client-ui-subagent-src-client-SubagentHeaderLineage", path: "packages/client/ui-subagent/src/client/SubagentHeaderLineage.css" },
   { id: "client-ui-subagent-src-client-SubagentReadOnlyComposer", path: "packages/client/ui-subagent/src/client/SubagentReadOnlyComposer.css" },
   { id: "client-ui-theme-src-client-AppearanceRow", path: "packages/client/ui-theme/src/client/AppearanceRow.css" },
   { id: "client-ui-theme-src-styles-base", path: "packages/client/ui-theme/src/styles/base.css" },

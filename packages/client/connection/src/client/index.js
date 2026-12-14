@@ -11,13 +11,11 @@ export {
 
 export const inject = []
 
-export async function apply(ctx) {
+export function apply(ctx) {
   const pageLocation = typeof location === 'undefined' ? undefined : location
-  const fixture = pageLocation !== undefined && new URLSearchParams(pageLocation.search).has('fixture')
-  const fixtureClient = fixture ? new (await import('./fixture.js')).FixtureApiClient() : undefined
   const transport = globalThis.__FREDDIE_TRANSPORT__
-  const api = fixtureClient ?? transport?.createApiClient() ?? new WebApiClient()
-  const rpc = fixtureClient?.rpc ?? createWebConnectionRpc(transport?.fetch)
+  const api = transport?.createApiClient() ?? new WebApiClient()
+  const rpc = createWebConnectionRpc(transport?.fetch)
   let started = false
   let description
   let state = 'connecting'

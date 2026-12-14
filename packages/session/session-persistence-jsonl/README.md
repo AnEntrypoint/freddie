@@ -52,7 +52,7 @@ The plugin copies frozen session events into one controller per live session. Th
 
 ## Conformance
 
-`node test/conformance.js` runs the shared session-persistence suite from `@freddie/freddie-session-persistence/src/conformance.js` against this backend (raw `.jsonl`, one temporary root per case). Its harness abandons a backend by removing the writer lock, tears a tail by cutting the last 12 bytes of the log, and kills a child process (`test/conformance-child.js`) with SIGKILL right after its last append resolves. It installs the Node runtime from `@freddie/freddie-runtime-node`, a dev dependency here and transitional.
+`node test/conformance.js` runs the session-persistence suite in `test/conformance-suite.js` against this backend (raw `.jsonl`, one temporary root per case). Its harness abandons a backend by removing the writer lock, tears a tail by cutting the last 12 bytes of the log, and kills a child process (`test/conformance-child.js`) with SIGKILL right after its last append resolves. It installs the Node runtime from `@freddie/freddie-runtime-node`, a dev dependency here and transitional.
 
 ## Model Experience
 

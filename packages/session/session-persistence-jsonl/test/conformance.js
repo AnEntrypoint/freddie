@@ -4,7 +4,7 @@ import { spawnSync } from '@freddie/freddie-runtime/child-process'
 import { tmpdir } from '@freddie/freddie-runtime/os'
 import { join } from '@freddie/freddie-runtime/path'
 import { process } from '@freddie/freddie-runtime/process'
-import { runConformance } from '@freddie/freddie-session-persistence/src/conformance.js'
+import { runConformance } from './conformance-suite.js'
 import { JsonlSessionPersistence } from '../src/index.js'
 
 const TORN_BYTES = 12
