@@ -47,7 +47,7 @@ The catalog is a fixed whitelist: editors and IDEs (Cursor, VS Code and Insiders
 - **macOS** checks the known application directories (`/Applications`, `~/Applications`) for the entry's bundle spellings and launches `open -a <resolved bundle>`; Xcode follows `xcode-select -p`, so Beta or renamed installs are found, and launches through `xed` with `open -a <bundle>` only as the fallback. No Launch Services query and no disk scan runs.
 - **Linux CLI names** resolve in-process against this host's `PATH` — deliberately not through the `ctx.subprocess` seam, which resolves inside a provider's execution world and would search a remote sandbox instead of the operator's desktop. Zed, Ghostty, kitty, GNOME Terminal, and Konsole fall back, when their CLI is off PATH, to their XDG desktop entry's verified `TryExec`/`Exec` (VS Code, VS Code Insiders, Sublime Text, and Sublime Merge read their desktop entry for the icon only), and the `xdg-open` entry appears only when the host announces a display server.
 
-Application launches spawn detached on `scrubbedParentEnv()`, so an editor never inherits a provider key; the file managers' `shell-open` launches instead run the OS open verb (`open`, `xdg-open`) through `freddie-native-command` on the inherited environment, watched by the same `launchWatchMs` window.
+Application launches spawn detached on `scrubbedParentEnv()`, so an editor never inherits a provider key; the file managers' `shell-open` launches instead run the OS open verb (`open`, `xdg-open`) through `freddie-native-command` on the inherited environment, watched by the same `launchWatchMs` window. Application launches leave `windowsHide` unset on purpose: on Windows it would start the editor with a hidden window.
 
 ## SSH launches
 

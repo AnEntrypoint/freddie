@@ -103,6 +103,7 @@ function spawnBrowserLauncher(url) {
   ], {
     env: scrubbedParentEnv(),
     stdio: ['ignore', 'inherit', 'pipe'],
+    windowsHide: true,
   })
 }
 
