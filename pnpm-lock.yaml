@@ -3649,12 +3649,12 @@ importers:
 
   packages/core/tools:
     dependencies:
-      '@freddie/freddie-values':
-        specifier: '*'
-        version: link:../../util/values
       '@freddie/schemastery':
         specifier: link:../../../framework/schemastery
         version: link:../../../framework/schemastery
+      gm-lib:
+        specifier: github:AnEntrypoint/gm-lib#b1baeabadc73e5e5220e575ed2b3c6dcd9d5befd
+        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/b1baeabadc73e5e5220e575ed2b3c6dcd9d5befd
     devDependencies:
       '@freddie/cordis':
         specifier: '*'

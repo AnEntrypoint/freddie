@@ -5,8 +5,7 @@ import { assertNever, deepFreeze, HarnessError } from '@freddie/freddie-llm'
 import { snapshotJsonValue } from '@freddie/freddie-session'
 import { assertSupportedJsonSchema, validateJsonSchemaValue } from './json-schema.js'
 import { createRunCodeTool, RUN_CODE_NAME, SDK_SECTION_ORDER } from './code-mode.js'
-import { renderToolsSdk } from './ts-types.js'
-import { renderToolsSdkPy } from './py-types.js'
+import { renderToolsSdk, renderToolsSdkPy } from 'gm-lib/schema'
 
 const COLLAPSE_SECTION_ORDER = 99
 
@@ -33,8 +32,7 @@ export {
 } from './json-schema.js'
 
 export { CodeRunFailedError, RUN_CODE_NAME } from './code-mode.js'
-export { jsonSchemaToTs, renderToolsSdk } from './ts-types.js'
-export { jsonSchemaToPy, renderToolsSdkPy } from './py-types.js'
+export { jsonSchemaToTs, jsonSchemaToPy, renderToolsSdk, renderToolsSdkPy } from 'gm-lib/schema'
 export { defineContentToolFixture } from './testing.js'
 
 function projectionError(toolName, projector, error) {

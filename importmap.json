@@ -5,6 +5,7 @@
     "@freddie/freddie-runtime/buffer": "packages/util/runtime/src/buffer.js",
     "@freddie/freddie-runtime/module": "packages/util/runtime/src/module.js",
     "@freddie/freddie-runtime/path": "packages/util/runtime/src/path.js",
+    "gm-lib/schema": "node_modules/.pnpm/gm-lib@https+++codeload.github.com+AnEntrypoint+gm-lib+tar.gz+b1baeabadc73e5e5220e575ed_a744966d6f3a66792f630495b613a6b7/node_modules/gm-lib/src/core/schema-entry.js",
     "@freddie/freddie-runtime/fs": "packages/util/runtime/src/fs.js",
     "@freddie/freddie-runtime/url": "packages/util/runtime/src/url.js",
     "zod": "node_modules/.pnpm/zod@4.4.3/node_modules/zod/index.js",
