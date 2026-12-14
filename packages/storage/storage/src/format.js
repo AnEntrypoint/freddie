@@ -10,7 +10,7 @@ export function serialize(name, state) {
     global: state.global,
     tables,
   }
-  return `${JSON.stringify(document, null, 2)}\n`
+  return `${JSON.stringify(document)}\n`
 }
 
 export function parse(text, descriptor) {

@@ -2041,6 +2041,7 @@
         "src/backend.js",
         "src/error.js",
         "src/json-backend.js",
+        "src/journal.js",
         "src/unit.js",
         "src/atomic.js",
         "src/format.js",
