@@ -59,9 +59,6 @@ importers:
       '@freddie/cordis-plugin-timer':
         specifier: '*'
         version: link:../../framework/timer
-      '@freddie/freddie-acp-app':
-        specifier: '*'
-        version: link:../../packages/bundle/acp-app
       '@freddie/freddie-agent-gm':
         specifier: '*'
         version: link:../../packages/core/agent-gm
@@ -140,9 +137,6 @@ importers:
       '@freddie/freddie-runtime-node':
         specifier: '*'
         version: link:../../packages/util/runtime-node
-      '@freddie/freddie-sdk-app':
-        specifier: '*'
-        version: link:../../packages/bundle/sdk-app
       '@freddie/freddie-session-projection':
         specifier: '*'
         version: link:../../packages/session/session-projection
@@ -414,43 +408,6 @@ importers:
   native/landlock-run/packages/linux-arm64: {}
 
   native/landlock-run/packages/linux-x64: {}
-
-  packages/acp/acp:
-    dependencies:
-      '@agentclientprotocol/sdk':
-        specifier: 0.25.1
-        version: 0.25.1(zod@4.4.3)
-      '@freddie/freddie-runtime':
-        specifier: '*'
-        version: link:../../util/runtime
-      '@freddie/schemastery':
-        specifier: link:../../../framework/schemastery
-        version: link:../../../framework/schemastery
-    devDependencies:
-      '@freddie/cordis':
-        specifier: '*'
-        version: link:../../../framework/cordis
-      '@freddie/freddie-agent':
-        specifier: '*'
-        version: link:../../core/agent
-      '@freddie/freddie-agent-loop':
-        specifier: '*'
-        version: link:../../core/agent-loop
-      '@freddie/freddie-attachment':
-        specifier: '*'
-        version: link:../../attachment/attachment
-      '@freddie/freddie-llm':
-        specifier: '*'
-        version: link:../../llm/llm
-      '@freddie/freddie-session':
-        specifier: '*'
-        version: link:../../core/session
-      '@freddie/freddie-tools':
-        specifier: '*'
-        version: link:../../core/tools
-      '@freddie/freddie-user-approval':
-        specifier: '*'
-        version: link:../../interaction/user-approval
 
   packages/api/gateway:
     dependencies:
@@ -887,34 +844,6 @@ importers:
         specifier: '*'
         version: link:../../../framework/cordis
 
-  packages/bundle/acp-app:
-    dependencies:
-      '@freddie/freddie-acp':
-        specifier: '*'
-        version: link:../../acp/acp
-      '@freddie/freddie-cmdline':
-        specifier: '*'
-        version: link:../../boot/cmdline
-      commander:
-        specifier: ^15.0.0
-        version: 15.0.0
-    devDependencies:
-      '@freddie/cordis':
-        specifier: '*'
-        version: link:../../../framework/cordis
-      '@freddie/freddie-agent':
-        specifier: '*'
-        version: link:../../core/agent
-      '@freddie/freddie-llm':
-        specifier: '*'
-        version: link:../../llm/llm
-      '@freddie/freddie-session':
-        specifier: '*'
-        version: link:../../core/session
-      '@freddie/freddie-user-approval':
-        specifier: '*'
-        version: link:../../interaction/user-approval
-
   packages/bundle/agent-team-profile:
     dependencies:
       '@freddie/freddie-experimental-agent-team':
@@ -1214,34 +1143,6 @@ importers:
       '@freddie/freddie-agent-default-model':
         specifier: '*'
         version: link:../../core/agent-default-model
-      '@freddie/freddie-llm':
-        specifier: '*'
-        version: link:../../llm/llm
-      '@freddie/freddie-session':
-        specifier: '*'
-        version: link:../../core/session
-
-  packages/bundle/sdk-app:
-    dependencies:
-      '@freddie/freddie-cmdline':
-        specifier: '*'
-        version: link:../../boot/cmdline
-      '@freddie/freddie-sdk-jsonrpc-server':
-        specifier: '*'
-        version: link:../../sdk/server
-      '@freddie/schemastery':
-        specifier: link:../../../framework/schemastery
-        version: link:../../../framework/schemastery
-      commander:
-        specifier: ^15.0.0
-        version: 15.0.0
-    devDependencies:
-      '@freddie/cordis':
-        specifier: '*'
-        version: link:../../../framework/cordis
-      '@freddie/freddie-agent':
-        specifier: '*'
-        version: link:../../core/agent
       '@freddie/freddie-llm':
         specifier: '*'
         version: link:../../llm/llm
@@ -5270,65 +5171,6 @@ importers:
         specifier: '*'
         version: link:../../core/system-prompt
 
-  packages/sdk/protocol:
-    dependencies:
-      '@freddie/freddie-runtime':
-        specifier: '*'
-        version: link:../../util/runtime
-    devDependencies:
-      '@freddie/cordis':
-        specifier: '*'
-        version: link:../../../framework/cordis
-      '@freddie/freddie-llm':
-        specifier: '*'
-        version: link:../../llm/llm
-      '@freddie/freddie-session':
-        specifier: '*'
-        version: link:../../core/session
-      '@freddie/freddie-subagent':
-        specifier: '*'
-        version: link:../../subagent/subagent
-
-  packages/sdk/server:
-    dependencies:
-      '@freddie/freddie-runtime':
-        specifier: '*'
-        version: link:../../util/runtime
-      '@freddie/schemastery':
-        specifier: link:../../../framework/schemastery
-        version: link:../../../framework/schemastery
-    devDependencies:
-      '@freddie/cordis':
-        specifier: '*'
-        version: link:../../../framework/cordis
-      '@freddie/cordis-plugin-loader':
-        specifier: '*'
-        version: link:../../../framework/loader
-      '@freddie/freddie-agent':
-        specifier: '*'
-        version: link:../../core/agent
-      '@freddie/freddie-llm':
-        specifier: '*'
-        version: link:../../llm/llm
-      '@freddie/freddie-llm-deepseek':
-        specifier: '*'
-        version: link:../../llm/llm-deepseek
-      '@freddie/freddie-scope':
-        specifier: '*'
-        version: link:../../core/scope
-      '@freddie/freddie-sdk-protocol':
-        specifier: '*'
-        version: link:../protocol
-      '@freddie/freddie-session':
-        specifier: '*'
-        version: link:../../core/session
-      '@freddie/freddie-session-persistence-jsonl':
-        specifier: '*'
-        version: link:../../session/session-persistence-jsonl
-      '@freddie/freddie-subagent':
-        specifier: '*'
-        version: link:../../subagent/subagent
-
   packages/session-query/session-log-export:
     devDependencies:
       '@freddie/cordis':
@@ -7010,11 +6852,6 @@ importers:
 
 packages:
 
-  '@agentclientprotocol/sdk@0.25.1':
-    resolution: {integrity: sha512-jx2rF3bdpGwZ75Q/meyEDLLbYmbtxk82Uh9hDCdxDvcEedBnNSF5hZAnL/kJR5VNz56JqwOmqnAqasC84MwwkQ==}
-    peerDependencies:
-      zod: ^3.25.0 || ^4.0.0
-
   '@babel/code-frame@7.29.7':
     resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
     engines: {node: '>=6.9.0'}
@@ -8100,10 +7937,6 @@ packages:
     resolution: {integrity: sha512-bXE4cR/kVZhKZX/RjPEflHaKVhUVl85noU3v6b8apfQEc1x4A+zBxjZ4lN8LqGd6WZ3dl98pY4o717VFmoPp+A==}
 
 snapshots:
-
-  '@agentclientprotocol/sdk@0.25.1(zod@4.4.3)':
-    dependencies:
-      zod: 4.4.3
 
   '@babel/code-frame@7.29.7':
     dependencies:

@@ -1,6 +1,6 @@
 # @freddie/freddie-time-context
 
-Durable context with the current zoned time, the browser zone attached to the open request, and elapsed time sampled during model-request preparation. Mounted by default: a host row in the base bundle (`refreshIntervalMs: 60000`) for the acp, sdk and headless surfaces, and a row in the Web `standard`, `code` and `cordis` agent presets (the Web bundle disables the host row); the `minimal` preset omits it so its request stays a fixed prompt. The model can interpret otherwise-unqualified dates and times in the user's browser zone. Decision record: [the durable time-context Agent Note](../../../.agents/notes/implemented/feature/2026-07-16-durable-per-step-time-context.md).
+Durable context with the current zoned time, the browser zone attached to the open request, and elapsed time sampled during model-request preparation. Mounted by default: a host row in the base bundle (`refreshIntervalMs: 60000`) for the headless surface, and a row in the Web `standard`, `code` and `cordis` agent presets (the Web bundle disables the host row); the `minimal` preset omits it so its request stays a fixed prompt. The model can interpret otherwise-unqualified dates and times in the user's browser zone. Decision record: [the durable time-context Agent Note](../../../.agents/notes/implemented/feature/2026-07-16-durable-per-step-time-context.md).
 
 ## Config
 

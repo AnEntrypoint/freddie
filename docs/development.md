@@ -8,7 +8,7 @@ The setup tutorial takes a new contributor from prerequisites to a checked check
 
 - Node.js 24+ is required: the source uses `using` declarations, which Node 22 cannot parse. See the [Node 24 floor Agent Note](../.agents/notes/implemented/process/2026-12-14-node-24-floor.md).
 - Corepack-enabled pnpm. The repo pins `pnpm@11.7.0` in `package.json`; run `corepack enable` if `pnpm --version` does not resolve through Corepack.
-- Optional: a DeepSeek API key for the Web, headless, and ACP automation demos.
+- Optional: a DeepSeek API key for the Web and headless demos.
 
 ### First-time setup
 
@@ -53,12 +53,6 @@ The one-shot Headless coding agent needs `DEEPSEEK_API_KEY` in the environment o
 
 ```sh
 pnpm freddie --profile headless "summarize this workspace"
-```
-
-The ACP automation server exposes fresh agent sessions over JSON-RPC stdio and also needs `DEEPSEEK_API_KEY`:
-
-```sh
-pnpm freddie --profile acp
 ```
 
 ### TODO markers

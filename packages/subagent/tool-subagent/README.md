@@ -16,7 +16,7 @@ A foreground call passes the execution signal through startup and execution, awa
 
 | Key | Meaning |
 |---|---|
-| `provider` (required) | Provider name (`spawn`, `fork`, `acp`, ...). |
+| `provider` (required) | Provider name (`spawn`, `fork`, ...). |
 | `toolName` | Model-facing name, default `subagent`; distinct for every loaded instance. |
 | `enableRunInBackground` | Exposes background mode, default `true`; disabling also rejects forced background calls. |
 | `backgroundMode` | Background lifecycle policy, default `one-shot`. `one-shot` defaults calls to foreground; `continuable` defaults them to background, requires the provider's `prepareContinuable` capability, and returns a durable child id without requiring the follow-up tool. |

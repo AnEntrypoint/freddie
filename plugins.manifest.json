@@ -101,18 +101,6 @@
         "src"
       ]
     },
-    "packages/acp/acp": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/index.js",
-        "src/codec.js",
-        "src/content.js",
-        "src/tool-updates.js"
-      ]
-    },
     "packages/api/gateway": {
       "entries": {
         ".": "src/index.js",
@@ -302,21 +290,6 @@
         "src/brand.js"
       ]
     },
-    "packages/bundle/acp-app": {
-      "entries": {
-        ".": "src/index.js",
-        "./startup": "src/startup.js"
-      },
-      "raw": {
-        "./cordis.patch.yml": "./cordis.patch.yml"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/index.js",
-        "src/startup.js",
-        "cordis.patch.yml"
-      ]
-    },
     "packages/bundle/agent-team-profile": {
       "entries": {
         ".": "src/index.js"
@@ -344,21 +317,6 @@
       ]
     },
     "packages/bundle/headless": {
-      "entries": {
-        ".": "src/index.js",
-        "./startup": "src/startup.js"
-      },
-      "raw": {
-        "./cordis.patch.yml": "./cordis.patch.yml"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/index.js",
-        "src/startup.js",
-        "cordis.patch.yml"
-      ]
-    },
-    "packages/bundle/sdk-app": {
       "entries": {
         ".": "src/index.js",
         "./startup": "src/startup.js"
@@ -1789,24 +1747,6 @@
       "srcWildcard": true,
       "files": [
         "src/*.js"
-      ]
-    },
-    "packages/sdk/protocol": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "files": [
-        "src/index.js",
-        "src/transport.js"
-      ]
-    },
-    "packages/sdk/server": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/**/*.js"
       ]
     },
     "packages/session-query/session-log-export": {

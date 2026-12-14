@@ -7,7 +7,7 @@ kind: "package-bundle"
 
 ## Summary
 
-The [Agent Teams](../../experimental/agent-team/README.md) profile as a `freddie` patch layer over [`freddie-base`](../base/README.md). One bundle mounts the Team service and the Team-scoped model tools and turns the legacy global continuable-child delegation surface off, because [Team-scoped definitions shadow same-named legacy ones](../../experimental/tool-agent-team/README.md) and a composition that mounts both is ambiguous. Every shipped profile template (`web`, `headless`, `acp`, `sdk`) lists it after its app bundle; a profile opts out by dropping it from a user-owned bundle list or by disabling its two rows in the profile patch.
+The [Agent Teams](../../experimental/agent-team/README.md) profile as a `freddie` patch layer over [`freddie-base`](../base/README.md). One bundle mounts the Team service and the Team-scoped model tools and turns the legacy global continuable-child delegation surface off, because [Team-scoped definitions shadow same-named legacy ones](../../experimental/tool-agent-team/README.md) and a composition that mounts both is ambiguous. Every shipped profile template (`web`, `headless`) lists it after its app bundle; a profile opts out by dropping it from a user-owned bundle list or by disabling its two rows in the profile patch.
 
 ## Table of Contents
 

@@ -10,25 +10,6 @@ export const internals = {
   stderr: process.stderr,
 }
 
-export const stdio = {
-  stdin: process.stdin,
-}
-
-export function exitOnStdinEnd(ctx, label) {
-  const exit = ctx.get('appExit')
-  if (exit === undefined) {
-    throw new Error(`${label}: the launcher must provide ctx.appExit before the tree mounts`)
-  }
-  let ended = false
-  const requestExit = () => {
-    if (ended) return
-    ended = true
-    exit(0)
-  }
-  stdio.stdin.on('end', requestExit)
-  ctx.effect(() => () => void stdio.stdin.off('end', requestExit), label)
-}
-
 export function parseCmdline(ctx, program) {
   const args = ctx.get('cmdlineArgs')
   const exit = ctx.get('appExit')

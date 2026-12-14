@@ -9,8 +9,6 @@ The manifest declaration, not this directory, defines Bundle identity. Domain pa
 | [`base/`](base/README.md) | The shared freddie core every profile applies first | — (patch only) |
 | [`web-app/`](web-app/README.md) | Browser surface: web patch layer + runtime glue plugin | mounts rows |
 | [`headless/`](headless/README.md) | Direct one-shot task mode over base, with no Host or Web layer | mounts `headless-runner` |
-| [`acp-app/`](acp-app/README.md) | ACP automation stdio over base: zero-option app command + the ACP bridge | mounts `acpStartup` |
-| [`sdk-app/`](sdk-app/README.md) | SDK JSON-RPC stdio over base: zero-option app command + the SDK server | mounts `sdkStartup` |
 | [`agent-team-profile/`](agent-team-profile/README.md) | Agent Teams over base, in every shipped profile template: Team service + Team-scoped tools, legacy global subagent delegation off | mounts `agentTeams` |
 
 In-box bundles resolve from the freddie installation; out-of-tree bundles install into a profile through `freddie plugin --profile <name> add <package>`.

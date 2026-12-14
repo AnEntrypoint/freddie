@@ -6,28 +6,6 @@ This file was originally generated from source by `scripts/gen-config-catalog.ts
 
 A `Requires:` line lists the service keys the plugin `inject`s: its `cordis.yml` tree must also load providers for those services. Scope is the harness tier (`packages/`); the framework cordis plugins a config tree may also load (`hmr`, the console logger, …) are first-party source under [framework/](../framework/README.md) and not catalogued here.
 
-<a id="freddie-acp"></a>
-
-## `@freddie/freddie-acp`
-
-Requires: `agents`
-
-```ts config-catalog
-/** Plugin config: the provider/model selection used for each ACP-created agent. */
-export interface AcpConfig {
-  /** Provider route for created agents. */
-  provider?: string
-  /** Model name for created agents. */
-  model?: string
-  /** Runtime-only transport override; production uses stdio. */
-  stream?: Stream
-}
-```
-
-Depends on: `Stream` (`@agentclientprotocol/sdk`)
-
-Source: [`packages/acp/acp/src/index.js`](../packages/acp/acp/src/index.js)
-
 <a id="freddie-auto-review"></a>
 
 ## `@freddie/freddie-auto-review`
@@ -1007,46 +985,6 @@ Depends on: [`SandboxMode`](subsystems/sandbox.md)
 
 Source: [`packages/sandbox/sandbox/src/index.js`](../packages/sandbox/sandbox/src/index.js)
 
-<a id="freddie-sdk-app"></a>
-
-## `@freddie/freddie-sdk-app`
-
-Requires: `cmdlineArgs`
-
-```ts config-catalog
-/** App config: the swappable per-deployment values. */
-export interface Config {
-  /** Profile name this app's command dispatches under; rendered into the command grammar and its help text. */
-  profile?: string
-}
-```
-
-Source: [`packages/bundle/sdk-app/src/startup.js`](../packages/bundle/sdk-app/src/startup.js)
-
-<a id="freddie-sdk-jsonrpc-server"></a>
-
-## `@freddie/freddie-sdk-jsonrpc-server`
-
-Requires: `agents`
-
-```ts config-catalog
-/** JSON-RPC deployment config plus runtime-only test hooks. */
-export interface JsonRpcConfig {
-  /** Report max-token turn/subagent termination as a successful SDK result. */
-  maxTokensAsSuccess?: boolean
-  /** Transport input override; production uses `process.stdin`. */
-  input?: Readable
-  /** Transport output override; production uses `process.stdout`. */
-  output?: Writable
-  /** Process-exit override; production uses `process.exit`. */
-  exit?: (code: number) => void
-}
-```
-
-Depends on: `Readable` (`node:stream`) · `Writable` (`node:stream`)
-
-Source: [`packages/sdk/server/src/index.js`](../packages/sdk/server/src/index.js)
-
 <a id="freddie-session-persistence-jsonl"></a>
 
 ## `@freddie/freddie-session-persistence-jsonl`
@@ -1776,7 +1714,7 @@ Requires: `tools` · `subagents` · `systemPrompt`
 ```ts config-catalog
 /** Config: which registered provider this tool delegates to, plus child defaults. */
 export interface Config {
-  /** The `ctx.subagents` provider name to start runs on (e.g. `spawn`, `acp`). */
+  /** The `ctx.subagents` provider name to start runs on (e.g. `spawn`). */
   provider: string
   /**
    * Model-facing tool name (default `subagent`). Each loaded instance must use
@@ -2220,7 +2158,6 @@ Imported as libraries by other packages; a `cordis.yml` cannot load them.
 - `@freddie/freddie-native-command` ([`packages/util/native-command/src/index.js`](../packages/util/native-command/src/index.js))
 - `@freddie/freddie-output-retention` ([`packages/util/output-retention/src/index.js`](../packages/util/output-retention/src/index.js))
 - `@freddie/freddie-scope` ([`packages/core/scope/src/index.js`](../packages/core/scope/src/index.js))
-- `@freddie/freddie-sdk-protocol` ([`packages/sdk/protocol/src/index.js`](../packages/sdk/protocol/src/index.js))
 - `@freddie/freddie-session-telemetry` ([`packages/session/session-telemetry/src/index.js`](../packages/session/session-telemetry/src/index.js))
 - `@freddie/freddie-session-title-llm` ([`packages/session/session-title-llm/src/index.js`](../packages/session/session-title-llm/src/index.js))
 - `@freddie/freddie-subagent-in-process-driver` ([`packages/subagent/subagent-in-process-driver/src/index.js`](../packages/subagent/subagent-in-process-driver/src/index.js))

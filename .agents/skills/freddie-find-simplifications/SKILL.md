@@ -35,7 +35,7 @@ Thin candidates are usually not enough for an Agent Note: deleting one typo, a s
 Use parallel subagents when the user asks for breadth or many candidates. Give each agent a domain and require evidence, not guesses. Useful domains:
 
 - Agent loop and session log: turn/step boundaries, steering, abort/cancel, durable events, replay, load/resume.
-- ACP automation and human UI APIs: prompt settlement and teardown on the protocol side; transcript rendering and interaction state on the UI side.
+- Human UI APIs: transcript rendering and interaction state on the UI side.
 - LLM/tools/system prompt: stream/generate APIs, assemblers, registries, tool schema defaults, presentation hooks.
 - Bash and tool execution: foreground/background split, job ownership, output spill files, executor methods.
 - Packages/examples/scripts/tests: package splits, static inventories, redundant snapshot expected outputs, support packages.

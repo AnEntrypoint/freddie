@@ -23,8 +23,6 @@ const DEFAULT_ON_BUNDLES = ['@freddie/freddie-agent-team-profile']
 export const PROFILE_TEMPLATES = {
   web: ['@freddie/freddie-base', '@freddie/freddie-web-app', ...DEFAULT_ON_BUNDLES],
   headless: ['@freddie/freddie-base', '@freddie/freddie-headless', ...DEFAULT_ON_BUNDLES],
-  acp: ['@freddie/freddie-base', '@freddie/freddie-acp-app', ...DEFAULT_ON_BUNDLES],
-  sdk: ['@freddie/freddie-base', '@freddie/freddie-sdk-app', ...DEFAULT_ON_BUNDLES],
 }
 
 const INSTALLATION_OWNED_PROFILE_TUPLES = {
@@ -33,8 +31,6 @@ const INSTALLATION_OWNED_PROFILE_TUPLES = {
     ['@freddie/freddie-base', '@freddie/freddie-web-app', '@freddie/freddie-headless'],
     ['@freddie/freddie-base', '@freddie/freddie-headless'],
   ],
-  acp: [['@freddie/freddie-base', '@freddie/freddie-acp-app']],
-  sdk: [['@freddie/freddie-base', '@freddie/freddie-sdk-app']],
 }
 
 export const DEFAULT_PROFILE_BUNDLES = ['@freddie/freddie-base']

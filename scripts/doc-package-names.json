@@ -46,5 +46,9 @@
   {
     "name": "@freddie/node-addon-landlock-run-linux-",
     "reason": "Open naming question: the platform packages named in native/landlock-run/docs are not in the workspace; owner decision with the landlock prefix above."
+  },
+  {
+    "name": "@freddie/freddie-acp",
+    "reason": "Historical: docs/postmortem/0001 records a bug in the removed ACP package; the package lives in git history."
   }
 ]
