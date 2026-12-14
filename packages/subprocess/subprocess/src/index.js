@@ -1,17 +1,12 @@
 import { Service } from '@freddie/cordis'
+import { scrubbedParentEnv as scrubParentEnv } from 'gm-lib/env'
 import { FREDDIE_ENV_PREFIX } from './types.js'
 import { process } from '@freddie/freddie-runtime/process'
 
 export { FREDDIE_ENV_PREFIX } from './types.js'
 
-const SENSITIVE_ENV_PATTERN = /KEY|PASSWORD|SECRET|TOKEN/i
-
 export function scrubbedParentEnv() {
-  const env = {}
-  for (const [key, value] of Object.entries(process.env)) {
-    if (value !== undefined && !SENSITIVE_ENV_PATTERN.test(key) && !key.toUpperCase().startsWith(FREDDIE_ENV_PREFIX)) env[key] = value
-  }
-  return env
+  return scrubParentEnv(process.env, { dropPrefixes: [FREDDIE_ENV_PREFIX] })
 }
 
 export class SubprocessRuntime extends Service {

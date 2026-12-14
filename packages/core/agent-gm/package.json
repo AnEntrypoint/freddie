@@ -27,11 +27,12 @@
     "@freddie/cordis": "*",
     "@freddie/freddie-agent-loop": "*",
     "@freddie/freddie-credentials": "*",
-    "@freddie/freddie-llm": "*"
+    "@freddie/freddie-llm": "*",
+    "@freddie/freddie-session": "*"
   },
   "dependencies": {
     "@freddie/schemastery": "*",
-    "gm-lib": "github:AnEntrypoint/gm-lib#bcb68038907222b7d93792ad57b8ca730414982e"
+    "gm-lib": "github:AnEntrypoint/gm-lib#8d3205599d2ced8d0cc78bf379cad4d927fb613e"
   },
   "devDependencies": {
     "@freddie/cordis": "*",

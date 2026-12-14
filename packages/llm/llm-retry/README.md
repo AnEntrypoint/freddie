@@ -12,7 +12,7 @@ Before waiting, the plugin appends a non-surface `llm/retry` event with the shar
 - name: '@freddie/freddie-llm-retry'
 ```
 
-The executor has no policy config. An adapter supplies a policy through `providerRetryPolicy(provider)`; `llm-gm` supplies none, so every route resolves to the default (normal mode, five retries), and only `LlmError` failures thrown by the agent engine reach this waterfall (gm-lib errors are plain `Error` values that gm-lib retries itself).
+The executor has no policy config. An adapter supplies a policy through `providerRetryPolicy(provider)`; `llm-gm` supplies none, so every route resolves to the default (normal mode, five retries), and only `LlmError` failures thrown by the agent engine reach this waterfall. `agent-gm` sets gm-lib's `retry: { attempts: 1 }` on the first model request of a step and classifies a 429, 5xx or network failure as `RATE_LIMIT`, `SERVER` or `TRANSPORT` ([agent-gm](../../core/agent-gm/README.md)), so this plugin is the only retry owner there.
 
 ## Model Experience
 

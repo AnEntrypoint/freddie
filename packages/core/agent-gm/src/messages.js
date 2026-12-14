@@ -7,15 +7,24 @@ const resultContentOf = (content) => {
   return content.map(block => (block.type === 'image' ? { type: 'image', mediaType: block.mediaType ?? block.media_type, data: block.data } : { type: 'text', text: String(block.text ?? '') }))
 }
 
-export function toGmMessages(messages) {
+export function toGmMessages(messages, { annotate = false } = {}) {
   const out = []
+  const names = new Map()
   for (const message of messages) {
     if (message.role === 'user') {
       const results = message.content.filter(block => block.type === 'tool-result')
       if (results.length === 0) out.push({ role: 'user', content: textOf(message.content) })
-      for (const result of results) out.push({ role: 'tool', id: result.toolCallId, content: resultContentOf(result.content) })
+      for (const result of results) {
+        out.push({
+          role: 'tool',
+          id: result.toolCallId,
+          ...annotate ? { name: names.get(result.toolCallId), isError: result.isError === true } : {},
+          content: resultContentOf(result.content),
+        })
+      }
     } else if (message.role === 'assistant') {
       const calls = message.content.filter(block => block.type === 'tool-call')
+      for (const call of calls) names.set(call.id, call.name)
       out.push({
         role: 'assistant',
         text: textOf(message.content),

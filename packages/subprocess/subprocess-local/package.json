@@ -29,17 +29,16 @@
   "license": "MIT",
   "peerDependencies": {
     "@freddie/freddie-subprocess": "*",
-    "@freddie/freddie-timeout": "*",
     "@freddie/cordis": "*"
   },
   "dependencies": {
     "@freddie/freddie-runtime": "*",
+    "gm-lib": "github:AnEntrypoint/gm-lib#8d3205599d2ced8d0cc78bf379cad4d927fb613e",
     "node-pty": "1.2.0-beta.15"
   },
   "devDependencies": {
     "@freddie/cordis": "*",
     "@freddie/freddie-runtime-node": "*",
-    "@freddie/freddie-subprocess": "*",
-    "@freddie/freddie-timeout": "*"
+    "@freddie/freddie-subprocess": "*"
   }
 }

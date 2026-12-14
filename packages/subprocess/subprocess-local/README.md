@@ -28,6 +28,6 @@ No direct invalidation; the named consumers own any request-prefix changes.
 - **The credential scrub is a name heuristic** — `*KEY*`/`*PASSWORD*`/`*SECRET*`/`*TOKEN*` only; differently-named secrets (e.g. `*PASSPHRASE*`) pass through, and a whitelist for over-scrubbed vars is noted future work.
 - **Completed spill files are not deleted** — bounded full-output recovery files (and the private per-process spill dir) accumulate under the OS tmpdir until something external cleans them; oversize incomplete spills are discarded and deletion is attempted immediately, but a cleanup failure can leave a bounded file behind.
 
-The raw process handling lives in `src/spawn.js`; `src/index.js` is the service wiring.
+The raw process handling is `spawnSubprocess` from [`gm-lib/node/subprocess`](https://github.com/AnEntrypoint/gm-lib), pinned with the rest of the gm-lib consumers; `src/index.js` is the service wiring and `src/terminal.js` the PTY handle over gm-lib's `createProcessInspector`.
 
 `test/edge-surface.js` runs under Node or edge.js and checks the host surface the product leans on: an https server answering a verified request, HTTP keep-alive socket reuse, `close()` completing after `closeAllConnections()`, `node-pty` `resize` and `kill`, and recursive `fs.watch`. Each check was shown to fail when its property is broken.
