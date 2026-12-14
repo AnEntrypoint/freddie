@@ -34,6 +34,10 @@ A backend subclasses `FileSystem` and implements twelve primitives.
 
 The mutation runs inside the backend's per-target lock either way, so an unconditional write/edit is still atomic — "unconditional" drops the *version* precondition, not the atomicity.
 
+## Shared mutation policy
+
+`src/text-edit.js` holds the pure part of `writeText` and `editText` so every provider refuses the same way: `assertWritable(existing, expected, displayPath)` and `assertEditable(existing, expected, displayPath)` throw the `FsError` for a non-file target, a stale or missing guard version and `createIfAbsent` onto an existing file; `applyLiteralEdit(content, oldString, newString, replaceAll, displayPath)` returns `{ content, replacements }` or throws `FS_EDIT_NOT_FOUND` / `FS_AMBIGUOUS_EDIT`; `normalizeLineEndings`, `detectLineEndings` and `restoreLineEndings` keep an edit's basis LF-normalized and re-apply the file's style on write-back. `existing` is `{ type, version }` as `stat` returns it, or `undefined`.
+
 ## The `fs/*` policy events
 
 This package declares three events (see the generated region of [filesystem.md](../../../docs/subsystems/filesystem.md#cordis-surface)) so the emitter (`@freddie/freddie-tool-fs`) and the policy listener (`@freddie/freddie-fs-observation-policy`) share a vocabulary without the emitter depending on the policy plugin. `fs/write-intent` and `fs/edit-intent` are single-slot decision waterfalls (the listener fully decides, never calling `next()`); `fs/observed` is a fire-and-forget recording event carrying an `FsObservation` discriminated union: present with a version or confirmed absent. They carry only `freddie-fs` vocabulary plus an opaque `object` actor — no model-facing concepts and no agent/session owner structure.

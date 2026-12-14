@@ -12,7 +12,7 @@ Freddie is a plugin-based agent harness on the Cordis framework layer (`framewor
 
 ## Commands
 
-`pnpm install` (node `^22.19 || >=24`); `pnpm run publint` (publish shape); `pnpm freddie --profile headless "task"` needs `DEEPSEEK_API_KEY`. Buildless: packages ship `src/**/*.js` with no `build`, `clean` or `typecheck` step ([development.md](docs/development.md)).
+`pnpm install` (node `>=24`: the source uses `using` declarations); `pnpm run publint` (publish shape); `pnpm freddie --profile headless "task"` needs `DEEPSEEK_API_KEY`. Buildless: packages ship `src/**/*.js` with no `build`, `clean` or `typecheck` step ([development.md](docs/development.md)).
 
 ### Host sandbox failures
 

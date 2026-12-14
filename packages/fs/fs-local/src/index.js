@@ -2,11 +2,9 @@ import { constants as bufferConstants } from '@freddie/freddie-runtime/buffer'
 import { isAbsolute, relative, resolve, sep } from '@freddie/freddie-runtime/path'
 import { pathToFileURL } from '@freddie/freddie-runtime/url'
 import z from '@freddie/schemastery'
-import { FileSystem, FsError, FsVersion } from '@freddie/freddie-fs'
+import { FileSystem, FsError, FsVersion, applyLiteralEdit, assertEditable, assertWritable, normalizeLineEndings, restoreLineEndings } from '@freddie/freddie-fs'
 import {
-  applyLiteralEdit,
   listDirectory,
-  normalizeLineEndings,
   probe,
   probeNoFollow,
   readForEdit,
@@ -14,7 +12,6 @@ import {
   readWholeBytes,
   readWholeText,
   resolveLocalTarget,
-  restoreLineEndings,
   streamWholeText,
   writeFileAtomic,
 } from './fsio.js'
@@ -126,18 +123,7 @@ export class LocalFileSystem extends FileSystem {
   async writeText(target, content, expected, signal) {
     return this.withLock(target.targetKey, async () => {
       const existing = await probe(target.targetKey)
-      if (existing && existing.type !== 'file') {
-        throw new FsError(`cannot write "${target.displayPath}": not a regular file`, 'FS_NOT_REGULAR_FILE')
-      }
-
-      if (expected?.kind === 'replaceIfVersion') {
-        if (!existing) throw new FsError(`cannot write "${target.displayPath}": file no longer exists`, 'FS_STALE_VERSION')
-        if (existing.version !== expected.version) {
-          throw new FsError(`cannot write "${target.displayPath}": file changed since it was read`, 'FS_STALE_VERSION')
-        }
-      } else if (expected?.kind === 'createIfAbsent' && existing) {
-        throw new FsError(`cannot overwrite existing "${target.displayPath}" without reading it first`, 'FS_NOT_OBSERVED')
-      }
+      assertWritable(existing, expected, target.displayPath)
 
       const diffable = existing !== null
         && Buffer.byteLength(content, 'utf8') < this.config.diffBasisMaxBytes
@@ -165,11 +151,7 @@ export class LocalFileSystem extends FileSystem {
   async editText(target, edit, expected, signal) {
     return this.withLock(target.targetKey, async () => {
       const existing = await probe(target.targetKey)
-      if (!existing) throw new FsError(`cannot edit "${target.displayPath}": file changed since it was read`, 'FS_STALE_VERSION')
-      if (existing.type !== 'file') throw new FsError(`cannot edit "${target.displayPath}": not a regular file`, 'FS_NOT_REGULAR_FILE')
-      if (expected && existing.version !== expected.version) {
-        throw new FsError(`cannot edit "${target.displayPath}": file changed since it was read`, 'FS_STALE_VERSION')
-      }
+      assertEditable(existing, expected, target.displayPath)
 
       const original = await readForEdit(target.targetKey, target.displayPath, signal)
       const edited = applyLiteralEdit(original.content, edit.oldString, edit.newString, edit.replaceAll, target.displayPath)

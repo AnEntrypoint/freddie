@@ -3,7 +3,7 @@ import { createReadStream } from '@freddie/freddie-runtime/fs'
 import { chmod, link, lstat, mkdir, open, readFile, realpath, readdir, rename, rm, stat } from '@freddie/freddie-runtime/fs-promises'
 import { basename, dirname, join, resolve } from '@freddie/freddie-runtime/path'
 import { TextDecoder } from '@freddie/freddie-runtime/util'
-import { FsError, FsTargetKey, FsVersion } from '@freddie/freddie-fs'
+import { FsError, FsTargetKey, FsVersion, detectLineEndings, normalizeLineEndings } from '@freddie/freddie-fs'
 import { process } from '@freddie/freddie-runtime/process'
 import { Buffer } from '@freddie/freddie-runtime/buffer'
 
@@ -378,32 +378,6 @@ export async function writeFileAtomic(absolutePath, content, mode, signal, inter
 
 
 
-function normalizeLineEndings(content) {
-  return content.replaceAll('\r\n', '\n')
-}
-
-function detectLineEndings(raw) {
-  const sample = raw.slice(0, 4096)
-  const crlfCount = sample.split('\r\n').length - 1
-  const lfCount = sample.split('\n').length - 1 - crlfCount
-  return crlfCount > lfCount ? 'CRLF' : 'LF'
-}
-
-function restoreLineEndings(content, lineEndings) {
-  return lineEndings === 'LF' ? content : normalizeLineEndings(content).split('\n').join('\r\n')
-}
-
-function countOccurrences(content, needle) {
-  let count = 0
-  let index = 0
-  while (true) {
-    const found = content.indexOf(needle, index)
-    if (found === -1) return count
-    count += 1
-    index = found + needle.length
-  }
-}
-
 export async function readForEdit(absolutePath, displayPath, signal) {
   throwIfAborted(signal, 'edit')
   const buffer = await readFileAbortable(absolutePath, 'edit', signal)
@@ -454,21 +428,3 @@ export async function readTextForDiff(absolutePath, maxBytes, signal) {
     throw error
   }
 }
-
-export function applyLiteralEdit(content, oldString, newString, replaceAll, displayPath) {
-  const oldNorm = normalizeLineEndings(oldString)
-  if (oldNorm.length === 0) {
-    throw new FsError('old_string must be a non-empty string', 'FS_EDIT_NOT_FOUND')
-  }
-  const newNorm = normalizeLineEndings(newString)
-  const replacements = countOccurrences(content, oldNorm)
-  if (replacements === 0) {
-    throw new FsError(`old_string was not found in "${displayPath}"`, 'FS_EDIT_NOT_FOUND')
-  }
-  if (!replaceAll && replacements > 1) {
-    throw new FsError(`old_string matched ${replacements} times in "${displayPath}"; provide a more specific old_string or set replace_all to true`, 'FS_AMBIGUOUS_EDIT')
-  }
-  return { content: content.split(oldNorm).join(newNorm), replacements }
-}
-
-export { normalizeLineEndings, restoreLineEndings }

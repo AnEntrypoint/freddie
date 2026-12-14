@@ -1428,6 +1428,7 @@
       "srcWildcard": true,
       "files": [
         "src/index.js",
+        "src/text-edit.js",
         "src/types.js"
       ]
     },
