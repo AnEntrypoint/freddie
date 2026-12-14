@@ -1,5 +1,5 @@
 import { Service } from '@freddie/cordis'
-import { scrubbedParentEnv as scrubParentEnv } from 'gm-lib/node/subprocess'
+import { scrubbedParentEnv as scrubParentEnv } from 'gm-lib/env'
 import { FREDDIE_ENV_PREFIX } from './types.js'
 import { process } from '@freddie/freddie-runtime/process'
 
