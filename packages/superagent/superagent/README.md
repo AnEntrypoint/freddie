@@ -21,7 +21,7 @@ The first event after the header is `superagent/peer` (`{version: 1, root, name,
 | Method | Behavior |
 |---|---|
 | `list()` | `{peers: [name], projects: [folder]}`: this root's peers, the registered workspace folders and git or `AGENTS.md` folders beside the root's cwd. |
-| `start(name, dir)` | Registers a peer: creates the session through `apiProxy.openSession`, appends `superagent/peer`, renames it. Name must match `PEER_NAME`. Returns `{name, dir, session}`. |
+| `start(name, dir)` | Registers a peer: creates the session through `apiProxy.openSession`, appends `superagent/peer`, renames it. Name must match `PEER_NAME`; a relative `dir` resolves against the root's cwd and must be a directory. Returns `{name, dir, session}`. |
 | `instruct(name, prompt)` | Appends the prompt to the peer as a `user/message` with source `{kind: 'coordinator', form: 'relay', senderSessionId: <root>}` through `agent.followup`, waits for the peer to go idle, and returns `{name, exitCode, text, stderr}` from the events after the send: `exitCode` 0 only when the turn completed, `text` the final assistant output. A running peer is refused with `BUSY` (the user may be typing in it). An aborted root call cancels the peer's turn. A peer that is not live resumes from its saved session; a missing saved session fails `SESSION_MISSING` instead of starting fresh. |
 | `status(name?)` | `{peers: [{name, dir, session, sessionSaved, busy, turns, lastTurn?, subagents: {total, running}}]}`. |
 | `stop(name)` | Cancels the peer's running turn; `{name, stopped}`. |
@@ -37,6 +37,12 @@ When `ctx.sessionProjections` is mounted, the package registers the `superagent`
 ## Export shape
 
 A service package: the default export is the `Superagent` class; `name` is `superagent`. It injects `agents`, `sessions`, `apiProxy` and `workspaceRegistry`, optionally reads `sessionPersistence`, `sessionTitle` and `subagents`, and is mounted by the web-app bundle because it needs the host API gateway.
+
+## Runtimes
+
+The service reaches the file system, paths and host figures only through `@freddie/freddie-runtime` (`fs-promises` `opendir` and `stat`, `path`, `os`), so it runs unchanged where that seam is installed by something other than Node. The thebird page host mounts it over the page's virtual file system: project folders are listed with `opendir`, and `cycle.host` carries whatever the installed runtime's `os` reports (the page engine's fixed shim values, not measured ones).
+
+A root chat only exists on a session composed from an agent preset that carries [`tool-superagent`](../tool-superagent/README.md): the bundled `superagent` directory preset under Node, or the in-process `superagent` preset the page host declares ([Agent Note](../../../.agents/notes/implemented/feature/2026-12-14-superagent-root-chats-in-the-page-host.md)).
 
 ## Model Experience
 
