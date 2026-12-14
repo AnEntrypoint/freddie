@@ -72,13 +72,23 @@ export async function buildWindow(chunks, request, displayPath) {
   return finish(acc, request, displayPath)
 }
 
+export function windowEntries(names, request) {
+  const lines = names
+    .map((text, index) => ({ number: index + 1, text }))
+    .filter(line => line.number >= request.offset)
+    .slice(0, request.limit)
+  return { lines, totalLines: names.length }
+}
+
 export function formatReadOutput(displayPath, outcome) {
   const endLine = outcome.lines.at(-1)?.number ?? Math.max(0, outcome.offset - 1)
   let footer
   if (outcome.truncatedByBytes) {
     footer = `(Output capped. Showing lines ${outcome.offset}-${endLine}. Use offset=${endLine + 1} to continue.)`
   } else if (endLine < outcome.totalLines) {
-    footer = `(Showing lines ${outcome.offset}-${endLine} of ${outcome.totalLines}. Use offset=${endLine + 1} to continue.)`
+    footer = `(Showing ${outcome.directory ? 'entries' : 'lines'} ${outcome.offset}-${endLine} of ${outcome.totalLines}. Use offset=${endLine + 1} to continue.)`
+  } else if (outcome.directory) {
+    footer = `(End of directory - total ${outcome.totalLines} entries)`
   } else {
     footer = `(End of file - total ${outcome.totalLines} lines)`
   }
@@ -86,7 +96,7 @@ export function formatReadOutput(displayPath, outcome) {
     ? `${outcome.lines.map(line => `${line.number}: ${line.text}`).join('\n')}\n\n${footer}`
     : footer
   return `<path>${displayPath}</path>
-<type>file</type>
+<type>${outcome.directory ? 'directory' : 'file'}</type>
 <content>
 ${body}
 </content>`

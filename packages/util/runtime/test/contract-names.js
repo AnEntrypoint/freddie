@@ -10,7 +10,7 @@ export const contract = {
   "util-types": ['isPromise'],
   "module": ['createRequire', 'stripTypeScriptTypes'],
   "child-process": ['exec', 'execFile', 'execFileSync', 'spawn', 'spawnSync'],
-  "os": ['availableParallelism', 'constants', 'homedir', 'networkInterfaces', 'platform', 'release', 'tmpdir'],
+  "os": ['availableParallelism', 'constants', 'cpus', 'freemem', 'homedir', 'loadavg', 'networkInterfaces', 'platform', 'release', 'tmpdir', 'totalmem'],
   "worker-threads": ['MessageChannel', 'Worker', 'parentPort', 'workerData'],
   "async-hooks": ['AsyncLocalStorage'],
   "vm": ['Script', 'createContext', 'runInContext', 'runInNewContext'],

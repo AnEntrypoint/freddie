@@ -63,17 +63,8 @@ async function assertImageCapableRoute(ctx, exec, requestedPath) {
   }
 }
 
-function unavailableNote(model) {
-  return ` UNAVAILABLE in this session: the current model "${model}" does not declare image input, so every call fails; do not call read_image, and tell the user an image-capable model is needed to look at images.`
-}
-
-function markReadImageUnavailable(assembly, model) {
-  return {
-    ...assembly,
-    tools: assembly.tools.map(tool => tool.name === 'read_image'
-      ? { ...tool, description: tool.description + unavailableNote(model) }
-      : tool),
-  }
+function hideReadImage(assembly) {
+  return { ...assembly, tools: assembly.tools.filter(tool => tool.name !== 'read_image') }
 }
 
 function imageRefFromValue(image) {
@@ -124,7 +115,7 @@ export function applyReadImageTool(ctx) {
     } catch (_modelInfoLookupFailure) {
       return assembled
     }
-    return support.resolved && !support.accepts ? markReadImageUnavailable(assembled, support.model) : assembled
+    return support.resolved && !support.accepts ? hideReadImage(assembled) : assembled
   })
   ctx.tools.register(defineTool({
     name: 'read_image',

@@ -1,6 +1,6 @@
-import { readdir, stat } from 'node:fs/promises'
-import { cpus, freemem, loadavg, totalmem } from 'node:os'
-import { join, resolve } from 'node:path'
+import { opendir, stat } from '@freddie/freddie-runtime/fs-promises'
+import { cpus, freemem, loadavg, totalmem } from '@freddie/freddie-runtime/os'
+import { join, resolve } from '@freddie/freddie-runtime/path'
 import { randomUUID } from '@freddie/freddie-runtime/crypto'
 import { Service } from '@freddie/cordis'
 import { foldConsumedWork } from '@freddie/freddie-agent'
@@ -37,10 +37,15 @@ async function isDirectory(path) {
 
 async function projectFolders(root) {
   const found = []
-  for (const entry of await readdir(root, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue
-    const folder = join(root, entry.name)
-    if (await isDirectory(join(folder, '.git')) || await statOrUndefined(join(folder, 'AGENTS.md')) !== undefined) found.push(folder)
+  const dir = await opendir(root)
+  try {
+    for (let entry = await dir.read(); entry !== null; entry = await dir.read()) {
+      if (!entry.isDirectory()) continue
+      const folder = join(root, entry.name)
+      if (await isDirectory(join(folder, '.git')) || await statOrUndefined(join(folder, 'AGENTS.md')) !== undefined) found.push(folder)
+    }
+  } finally {
+    await dir.close()
   }
   return found
 }
@@ -113,7 +118,7 @@ export default class Superagent extends Service {
 
   async start(root, name, dir) {
     if (!PEER_NAME.test(name)) throw new SuperagentError(`peer name must be lowercase letters, digits and dashes: ${name}`, 'BAD_NAME')
-    const folder = resolve(dir)
+    const folder = resolve(root.session.header.cwd, dir)
     if (!await isDirectory(folder)) throw new SuperagentError(`not a directory: ${folder}`, 'NO_DIR')
     const peers = await this.peersOf(root)
     if (peers.has(name)) throw new SuperagentError(`peer ${name} already exists`, 'EXISTS')
