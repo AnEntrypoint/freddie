@@ -22,13 +22,17 @@ export class SuperagentError extends Error {
   }
 }
 
-async function isDirectory(path) {
+async function statOrUndefined(path) {
   try {
-    return (await stat(path)).isDirectory()
+    return await stat(path)
   } catch (error) {
-    if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return false
+    if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return undefined
     throw error
   }
+}
+
+async function isDirectory(path) {
+  return (await statOrUndefined(path))?.isDirectory() === true
 }
 
 async function projectFolders(root) {
@@ -36,7 +40,7 @@ async function projectFolders(root) {
   for (const entry of await readdir(root, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue
     const folder = join(root, entry.name)
-    if (await isDirectory(join(folder, '.git')) || await stat(join(folder, 'AGENTS.md')).then(() => true, () => false)) found.push(folder)
+    if (await isDirectory(join(folder, '.git')) || await statOrUndefined(join(folder, 'AGENTS.md')) !== undefined) found.push(folder)
   }
   return found
 }
