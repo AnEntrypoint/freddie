@@ -5,8 +5,8 @@ import { toGmMessages, toGmTools } from './messages.js'
 const usageOf = (raw) => {
   const cacheRead = raw.cacheReadTokens
   return {
-    inputTokens: raw.inputTokens,
-    outputTokens: raw.outputTokens,
+    inputTokens: raw.inputTokens ?? 0,
+    outputTokens: raw.outputTokens ?? 0,
     ...cacheRead === undefined ? {} : { cacheReadTokens: cacheRead },
     ...raw.cacheWriteTokens === undefined ? {} : { cacheWriteTokens: raw.cacheWriteTokens },
     ...raw.reasoningTokens === undefined ? {} : { reasoningTokens: raw.reasoningTokens },

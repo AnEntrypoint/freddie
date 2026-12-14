@@ -1,6 +1,6 @@
-import { createRequire } from '@freddie/freddie-runtime/module'
+import manifest from '../package.json' with { type: 'json' }
 
-const { version } = createRequire(import.meta.url)('../package.json')
+const { version } = manifest
 
 export const APP_IDENTITY = {
   product: 'freddie',
