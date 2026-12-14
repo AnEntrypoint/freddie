@@ -1,6 +1,6 @@
 import { defineTool } from '@freddie/freddie-tools'
-import { buildWindow, formatReadOutput, langFromPath, readMetaFromMeta } from './read-render.js'
-import { resolveRegularReadTarget } from './read-target.js'
+import { buildWindow, formatReadOutput, langFromPath, readMetaFromMeta, windowEntries } from './read-render.js'
+import { directoryEntryNames, resolveRegularReadTarget } from './read-target.js'
 
 export const READ_LIMIT = 2000
 
@@ -30,7 +30,7 @@ export function applyReadTool(ctx, caps) {
 
   ctx.tools.register(defineTool({
     name: 'read',
-    description: 'Read a UTF-8 text file and return line-numbered content. `file_path` naming a directory instead of a file returns that directory\'s listing (as an error result) rather than file content.',
+    description: 'Read a UTF-8 text file and return line-numbered content. `file_path` naming a directory returns its entries, one per line with directories marked by a trailing `/`; `offset` and `limit` page through them.',
     parameters: {
       file_path: { type: 'string', required: true, description: 'Path to read, resolved by the filesystem backend.' },
       offset: { type: 'number', description: '1-based first line to return. Defaults to 1.' },
@@ -56,6 +56,7 @@ export function applyReadTool(ctx, caps) {
             },
           },
           totalLines: { type: 'integer', required: true },
+          directory: { type: 'boolean' },
         },
       },
       render: (args, value) => {
@@ -68,6 +69,7 @@ export function applyReadTool(ctx, caps) {
             offset: value.offset,
             lines: value.lines,
             totalLines: value.totalLines,
+            ...value.directory ? { directory: true } : {},
             ...truncatedByBytes ? { truncatedByBytes: true } : {},
           }),
         }]
@@ -86,7 +88,12 @@ export function applyReadTool(ctx, caps) {
     isConcurrencySafe: () => true,
     async execute(args, exec) {
       const input = parseReadArgs(args, caps.limit)
-      const { target, info } = await resolveRegularReadTarget(ctx, exec, input.filePath)
+      const { target, info } = await resolveRegularReadTarget(ctx, exec, input.filePath, { allowDirectory: true })
+
+      if (info.type === 'directory') {
+        const names = await directoryEntryNames(ctx, target, exec)
+        return { path: target.displayPath, offset: input.offset, ...windowEntries(names, input), directory: true }
+      }
 
       const chunks = info.size === undefined || info.size >= caps.streamMinSize
         ? await ctx.fs.streamText(target, exec.signal)
