@@ -16,6 +16,8 @@ import {
 import { resolveFreddieHome } from '@freddie/freddie-home-paths'
 import { ModuleLoader } from '@freddie/cordis-plugin-loader'
 
+const reloadsModules = internal => internal !== undefined && internal.hot !== false
+
 const FiberState = { PENDING: 0, LOADING: 1, ACTIVE: 2, FAILED: 3, DISPOSED: 4, UNLOADING: 5 }
 
 const SHIPPED_PRESET_ROOT = fileURLToPath(new URL('../config/agent-presets/', import.meta.url))
@@ -102,7 +104,7 @@ function composeProfile(name, patchFiles) {
     })
   }
   const hmrRow = rows.get('hmr') ?? findComposedRow(bundlePatches, 'hmr')
-  if (hmrRow !== undefined && hmrRow.disabled !== true && ModuleLoader.fromInternal() === undefined) {
+  if (hmrRow !== undefined && hmrRow.disabled !== true && !reloadsModules(ModuleLoader.fromInternal())) {
     composedOverlays.push({ id: 'hmr', disabled: true })
   } else if (hmrRow !== undefined && hmrRow.disabled !== true && existsSync(WORKSPACE_PACKAGES_DIR)) {
     const srcDirs = [
@@ -163,7 +165,7 @@ export async function runProfile(options) {
   if (!signalShutdown.signal.aborted
     && ctx.fiber.state === FiberState.ACTIVE
     && ctx.get('loader') !== undefined
-    && ctx.loader.internal !== undefined) {
+    && reloadsModules(ctx.loader.internal)) {
     try {
       if (ctx.get('hmr') === undefined) {
         if (ctx.get('timer') === undefined) {
