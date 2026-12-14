@@ -32,6 +32,6 @@
   },
   "dependencies": {
     "@freddie/freddie-runtime": "*",
-    "gm-lib": "github:AnEntrypoint/gm-lib#d067309072b23b6b69e3676c215c6c5c8d4ad853"
+    "gm-lib": "github:AnEntrypoint/gm-lib#ddce0e50d7b9084eadc70b0e206af893f4fef23f"
   }
 }
