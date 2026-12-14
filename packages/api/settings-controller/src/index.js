@@ -1,6 +1,7 @@
 import { credentialRef } from '@freddie/freddie-credentials'
 import { SettingsConflictError, settingsNamespace } from '@freddie/freddie-settings'
 import { Remote, TypertRemoteService } from '@freddie/freddie-typert-protocol'
+import { messageOf } from '@freddie/freddie-values'
 
 const MAX_DESCRIBE_REFS = 64
 
@@ -10,10 +11,6 @@ function success(value) {
 
 function rejected(code, message, details = {}) {
   return Object.freeze({ ok: false, error: Object.freeze({ code, message, ...details }) })
-}
-
-function messageOf(error) {
-  return error instanceof Error ? error.message : String(error)
 }
 
 function settingsUnavailable() {

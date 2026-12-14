@@ -20,7 +20,7 @@ A **bundle** is a distribution format for Cordis config rows and the code they m
 
 Each declares itself in its own `package.json` under a `freddie` field: `freddie.profile` lists a profile's bundles, and `freddie.bundle` points at a bundle's patch file.
 
-[`@freddie/freddie-base`](../packages/bundle/base/README.md) is the first layer of every profile: model adapters, tools, persistence, sandbox and approval policy, settings, credentials, telemetry. [`@freddie/freddie-web-app`](../packages/bundle/web-app/README.md) adds the browser application; [`@freddie/freddie-headless`](../packages/bundle/headless/README.md) adds a one-shot runner with no server at all.
+[`@freddie/freddie-base`](../packages/bundle/base/README.md) is the first layer of every profile: model adapters, tools, persistence, sandbox and approval policy, settings, credentials. [`@freddie/freddie-web-app`](../packages/bundle/web-app/README.md) adds the browser application; [`@freddie/freddie-headless`](../packages/bundle/headless/README.md) adds a one-shot runner with no server at all.
 
 Layers apply to an empty entry list in this order: each bundle in the profile's listed order, then the profile's `cordis.patch.yml`, then the home-level one, then any `--patch` overlay. A patch targets a row by id and replaces its whole config, or inserts new rows.
 
@@ -45,9 +45,10 @@ Here are some core packages that contribute to the Cordis tree.
 | [`core/tools`](subsystems/tools.md) | The scoped tool registry and guarded execution pipeline | `ctx.tools` |
 | [`core/agent`](subsystems/core.md) | The `Agent` interface, live registry, and `agent/*` events | `ctx.agents` |
 | [`core/agent-loop`](subsystems/core.md) | The default driver implementing that interface | `ctx.agentLoop` |
-| [`core/agent-gm`](../packages/core/agent-gm/README.md) | Optional engine: when loaded, the loop hands each step to gm-lib's engine instead of streaming from `ctx.llm` | `ctx.agentEngine` |
+| [`core/agent-gm`](../packages/core/agent-gm/README.md) | The engine every step is handed to: gm-lib's provider client with the freddie tools, the route table and the session-log recorder. The loop requires it | `ctx.agentEngine` |
 | [`core/scope`](subsystems/scope.md) | The per-agent scoped-registration primitive | library, no key |
-| [`llm/llm`](subsystems/llm-streaming.md) | Message and stream vocabulary plus the adapter seam | `ctx.llm` |
+| [`llm/llm`](subsystems/llm-streaming.md) | Message and stream vocabulary plus the adapter seam: model metadata for the request header, and the side-call stream (titles, compaction, review) | `ctx.llm` |
+| [`llm/llm-gm`](../packages/llm/llm-gm/README.md) | The `ctx.llm` provider over the agent-gm route (catalog, settings section, discovery, side-call stream) | registers on `ctx.llm` |
 
 ## Events
 
@@ -55,7 +56,7 @@ Events are the extension points, and picking the right domain is the first decis
 
 - **Session events** are durable facts appended to the log and broadcast through `session/event`. Use one when the fact must survive a reload.
 - **Agent events** (`agent/*`) carry a live `Agent`: inbox, step, status, request, validation, continuation. Use one to observe or intercept work in flight.
-- **Capability events** attach policy and adapters to a seam (`fs/*`, `tools/*`, `telemetry/*`) without importing the loop.
+- **Capability events** attach policy and adapters to a seam (`fs/*`, `tools/*`) without importing the loop.
 
 The [event map](event-producer-consumer.md) lists every event's producers and consumers.
 
@@ -72,7 +73,7 @@ turn/start
      step/start
      append entered messages as user/message
      derive model history from the log
-     agent/request -> llm/stream -> assistant/chunk* -> assistant/message
+     agent/request -> agentEngine.step -> assistant/chunk* -> assistant/message
      tool/call* -> tools/pre-execute -> tools/execute -> tools/post-execute -> tool/result*
      step/end
      tools owe another request, or next-step input arrived -> claim -> next step
@@ -80,7 +81,7 @@ turn/start
 turn/end
 ```
 
-`turn/*`, `step/*`, `user/message`, `assistant/*`, and `tool/*` are durable session events; the rest are live extension points across three domains. `agent/pre-step`, `agent/request`, `llm/stream`, and the three `tools/*` events are waterfalls, whose listeners must call `next()` to delegate; `agent/turn-stopping` is serial and has no `next()`.
+`turn/*`, `step/*`, `user/message`, `assistant/*`, and `tool/*` are durable session events; the rest are live extension points across three domains. `agent/pre-step`, `agent/request`, `llm/stream` (side calls only), and the three `tools/*` events are waterfalls, whose listeners must call `next()` to delegate; `agent/turn-stopping` is serial and has no `next()`.
 
 Input reaches the driver through one inbox. Some messages wake it immediately; injected context waits in the inbox until another message does.
 
@@ -90,7 +91,7 @@ Details: the [sequence diagram](agent-lifecycle.md), the [tool pipeline](tool-ex
 
 ## Session log
 
-The session log is the source of the context the model sees. `deriveMessages()` projects model history from it, and raw `assistant/chunk` events preserve replay and UI fidelity. Fork, resume, transcripts, telemetry, and persistence all derive from this stream.
+The session log is the source of the context the model sees. `deriveMessages()` projects model history from it, and raw `assistant/chunk` events preserve replay and UI fidelity. Fork, resume, transcripts, and persistence all derive from this stream.
 
 Content-bearing per-conversation records that are not model context use a domain-storage sidecar. Its owner commits the sidecar before it appends a metadata-only session event; the resulting projection makes the committed state observable through replay and realtime transport without turning the session log into a blob store.
 
@@ -110,7 +111,7 @@ New behavior attaches to a documented extension point. Changing the loop itself 
 
 | Goal | Mechanism |
 |---|---|
-| Add a model provider | register its adapter on `ctx.llm` |
+| Add a model provider | add an `agent-gm` route (endpoint, protocol, credential reference) and register its metadata adapter on `ctx.llm` |
 | Add a model-facing capability | register on `ctx.tools`; its schema joins prompt assembly |
 | Give one session a different capability set | compose an agent preset; a service row there needs an `isolate` realm |
 | Add shell execution | register a `ctx.shell` backend; the local one spawns through `ctx.subprocess` |

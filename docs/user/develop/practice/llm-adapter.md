@@ -1,6 +1,6 @@
 # LLM adapters
 
-This guide connects a new LLM provider to Harness.
+This guide connects a new LLM provider to Harness. Agent turns run through `ctx.agentEngine` (`agent-gm`), not through an adapter: an adapter supplies model metadata and serves the side calls that stream through `ctx.llm` directly (session titles, compaction summaries, auto-review).
 
 ## Overview
 
@@ -108,7 +108,7 @@ async function* exampleChunks(): AsyncIterable<StreamChunk> {
 
 ## GenerateOptions
 
-`stream()` receives the fully assembled request options. They include the model, adapter-owned reasoning-effort id, conversation history, system prompt, tool schemas, generation parameters, stop sequences, and abort signal. No type declaration ships for them; [`serialize.js`](../../../../packages/llm/llm-deepseek/src/serialize.js) in `llm-deepseek` shows how an adapter reads each field. Map supported fields to the provider API. If the provider cannot honor a field, throw `LlmError` with a stable code instead of silently dropping it.
+`stream()` receives the fully assembled request options. They include the model, adapter-owned reasoning-effort id, conversation history, system prompt, tool schemas, generation parameters, stop sequences, and abort signal. No type declaration ships for them; [`adapter.js`](../../../../packages/llm/llm-gm/src/adapter.js) in `llm-gm` shows how an adapter reads each field. Map supported fields to the provider API. If the provider cannot honor a field, throw `LlmError` with a stable code instead of silently dropping it.
 
 Override `resolveModel(provider, model, signal?)` to return exact provider/model identity plus optional `context` and `reasoning` metadata in one lookup. Reasoning metadata contains ordered opaque ids and display names plus an optional configured default; preserve the adapter's authoritative selectable list, including `off` when its upstream capability API returns it, instead of promoting those values into a core enum. Honor the optional signal for asynchronous lookup so cancellation and disposal reach quiescence. The service validates the aggregate and rejects unsupported explicit efforts before `stream()`; omitting `reasoning` means that model has no selectable reasoning-effort capability.
 
@@ -141,7 +141,7 @@ The first argument lists provider routes handled by the adapter. `GenerateOption
 
 ## Reference implementation
 
-The repository contains a complete implementation: `packages/llm/llm-deepseek/` — a DeepSeek API adapter using the OpenAI-compatible format.
+The repository contains a complete implementation: `packages/llm/llm-gm/` — an adapter over gm-lib's provider client (OpenAI-compatible chat or Anthropic messages).
 
 ## Error handling
 

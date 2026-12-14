@@ -4,7 +4,7 @@ Services support direct calls; **events** let a plugin announce something withou
 
 ## Declare, emit, listen
 
-Create `stats.ts` in `packages/llm/llm-retry/.scratch-<name>/` (see the [setup resolution note](index.md#setup)), not `examples/cordis-tutorial` — a service that counts things and announces each change:
+Create `stats.ts` in the tutorial scratch directory — a service that counts things and announces each change:
 
 ```ts
 import { Service, type Context } from '@freddie/cordis'

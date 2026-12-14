@@ -12,9 +12,7 @@ Groups hold `packages/<group>/<pkg>/`; names stay `@freddie/freddie-<pkg>`. **Gr
 | [`api/`](api/README.md) | Remote BFF assembly and Typert RPC gateway | Product — stable API |
 | [`typert/`](typert/README.md) | Type graph generation, artifact loading, and runtime registry | Product — stable API |
 | [`goal/`](goal/README.md) | Same-session goal persistence and lifecycle | Product — stable API |
-| [`schedule/`](schedule/README.md) | Session-local scheduled follow-ups | Product — stable API |
 | [`feedback/`](feedback/README.md) | Human feedback | Product — stable API |
-| [`identity/`](identity/README.md) | Shared anonymous identity | Product — stable API |
 | [`llm/`](llm/README.md) | LLM capability family: the abstract service + provider adapters | Product — stable API |
 | [`subprocess/`](subprocess/README.md) | Subprocess capability family: Service Definition, local process-tree provider | Product — stable API |
 | [`shell/`](shell/README.md) | Bash capability family: executor seam, local impl, model-facing tool | Product — stable API |
@@ -44,17 +42,13 @@ Groups hold `packages/<group>/<pkg>/`; names stay `@freddie/freddie-<pkg>`. **Gr
 | [`credentials/`](credentials/README.md) | Credential reference/record seam, env-over-`.env` provider, authorization flows | Product — stable API |
 | [`storage/`](storage/README.md) | Non-session domain-record storage and its JSON backend | Product — stable API |
 | [`workspace/`](workspace/README.md) | Workspace entity | Product — stable API |
-| [`sdk/`](sdk/README.md) | Out-of-process runtime SDK: JSON-RPC protocol and server plugin | Product — stable API |
-| [`acp/`](acp/README.md) | Automation-only Agent Client Protocol server | Product — stable API |
 | [`interaction/`](interaction/README.md) | Human-collaboration plane: approvals, permission presets, auto review, commands, ask-user tool | Product — stable API |
 | [`boot/`](boot/README.md) | Shared app-bin boot glue | Product — stable API |
 | [`host/`](host/README.md) | Web-GUI host half: API gateway + HTTP route server | Product — stable API |
 | [`client/`](client/README.md) | Web-GUI browser half: shell, wire, object services, slots, `ui-*` plugins | Product — stable API |
 | [`util/`](util/README.md) | Zero-dependency utilities shared across groups | Support — small, stable, harness-dep-free |
-| [`mcp/`](mcp/README.md) | Model Context Protocol client bridge: external MCP tools as native model tools | Product — stable API |
-| [`browser-use/`](browser-use/README.md) | Exclusive named browser-use provider registration (runtime and Chrome DevTools MCP provider in [experimental/](experimental/README.md)) | Product — stable API |
+| [`browser-use/`](browser-use/README.md) | Exclusive named browser-use provider registration | Product — stable API |
 | [`computer-use/`](computer-use/README.md) | Exclusive named computer-use provider registration | Product — stable API |
-| [`runtime-diagnostics/`](runtime-diagnostics/README.md) | Runtime observation of a live Host: invariant-check registry + opt-in loopback-only DevTools inspector | Product — stable API |
 
 New packages join existing groups; new groups update their README and this table.
 

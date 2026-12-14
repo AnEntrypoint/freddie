@@ -2,6 +2,7 @@ import { Buffer } from '@freddie/freddie-runtime/buffer'
 import z from '@freddie/schemastery'
 import { FsError } from '@freddie/freddie-fs'
 import { Remote, TypertRemoteService } from '@freddie/freddie-typert-protocol'
+import { messageOf } from '@freddie/freddie-values'
 
 const MEBIBYTE = 1024 * 1024
 const UTF8 = new TextDecoder('utf-8', { fatal: true })
@@ -20,10 +21,6 @@ function success(value) {
 
 function rejected(code, message, details = {}) {
   return Object.freeze({ ok: false, error: Object.freeze({ code, message, ...details }) })
-}
-
-function messageOf(error) {
-  return error instanceof Error ? error.message : String(error)
 }
 
 function fsFailure(error, path, limit) {

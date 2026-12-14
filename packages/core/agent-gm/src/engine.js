@@ -1,8 +1,9 @@
 import { callModel } from 'gm-lib'
+import { CONTEXT_WINDOW_EXCEEDED_CODE, LlmError, isContextWindowExceededError } from '@freddie/freddie-llm'
 import { MessageRecorder, FINISH_KINDS } from './recorder.js'
 import { toGmMessages, toGmTools } from './messages.js'
 
-const usageOf = (raw) => {
+export const usageOf = (raw) => {
   const cacheRead = raw.cacheReadTokens
   return {
     inputTokens: raw.inputTokens ?? 0,
@@ -21,6 +22,17 @@ export class GmEngine {
     this.transport = transport
   }
 
+  async call(params) {
+    try {
+      return await callModel({ fetch: this.transport, ...params })
+    } catch (error) {
+      if (error.status === 400 && !params.signal?.aborted && isContextWindowExceededError(error.message)) {
+        throw new LlmError(error.message, CONTEXT_WINDOW_EXCEEDED_CODE, { status: 400, cause: error })
+      }
+      throw error
+    }
+  }
+
   async step({ request, turn, step, session, signal, runToolCall, compact, headerFor }) {
     const source = { provider: request.provider, model: request.model }
     const { provider, apiKey } = await this.routeFor(request.provider, request.model)
@@ -36,14 +48,13 @@ export class GmEngine {
         recorder = new MessageRecorder(session, turn, step + modelStep, source)
         if (replace !== undefined) messages.splice(0, messages.length, ...toGmMessages(replace))
       }
-      const reply = await callModel({
+      const reply = await this.call({
         provider,
         apiKey,
         system: request.system,
         messages,
         tools,
         effort: request.reasoningEffort,
-        fetch: this.transport,
         signal,
         onDelta: (delta) => {
           if (delta.type === 'reasoning_delta') recorder.text('reasoning', delta.delta)

@@ -1,5 +1,6 @@
 import z from '@freddie/schemastery'
 import { defineTool } from '@freddie/freddie-tools'
+import { isRecord } from '@freddie/freddie-values'
 
 export const name = 'tool-ralph'
 export const inject = ['tools', 'workflowEngine', 'subagents', 'systemPrompt']
@@ -156,10 +157,6 @@ function requireFreshProvider(ctx, name) {
     throw new Error(`Ralph subagent provider "${name}" inherits parent context; Ralph requires a fresh provider`)
   }
   return provider
-}
-
-function isRecord(value) {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function normalizedText(value) {

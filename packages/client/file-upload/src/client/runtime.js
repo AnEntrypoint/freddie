@@ -2,6 +2,7 @@ import { Service } from '@freddie/cordis'
 import { progressStream } from './progress.js'
 import { FILE_UPLOAD_ROUTE, displayName } from '../shared.js'
 import { fileUploadWorker } from './worker.js'
+import { isRecord } from '@freddie/freddie-values'
 
 const FILE_UPLOAD_HOOK = '__FREDDIE_FILE_UPLOAD__'
 
@@ -176,6 +177,3 @@ function parseFileUploadResult(text) {
   }
 }
 
-function isRecord(value) {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}

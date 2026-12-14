@@ -2,6 +2,7 @@ import { Service } from '@freddie/cordis'
 import z from '@freddie/schemastery'
 import { assertNever, deepFreeze, isAgentLoopRequest } from '@freddie/freddie-llm'
 import { fallbackSessionTitle, normalizeSessionTitle } from './normalize.js'
+import { assertPositiveInteger } from '@freddie/freddie-values'
 
 const FiberState = { PENDING: 0, LOADING: 1, ACTIVE: 2, FAILED: 3, DISPOSED: 4, UNLOADING: 5 }
 
@@ -56,12 +57,6 @@ function copySessionTitleSource(source) {
   }
 }
 
-function assertPositiveInteger(name, value) {
-  if (!Number.isInteger(value) || value <= 0) {
-    throw new Error(`session-title: ${name} must be a positive integer`)
-  }
-}
-
 export class SessionTitleService extends Service {
   static inject = ['sessions']
   static Config = z.object({
@@ -85,9 +80,9 @@ export class SessionTitleService extends Service {
       throw new Error('session-title: configuration is required')
     }
     const value = candidate
-    assertPositiveInteger('fallbackMaxWords', value.fallbackMaxWords)
-    assertPositiveInteger('fallbackMaxBytes', value.fallbackMaxBytes)
-    assertPositiveInteger('maxTitleBytes', value.maxTitleBytes)
+    assertPositiveInteger('session-title', 'fallbackMaxWords', value.fallbackMaxWords)
+    assertPositiveInteger('session-title', 'fallbackMaxBytes', value.fallbackMaxBytes)
+    assertPositiveInteger('session-title', 'maxTitleBytes', value.maxTitleBytes)
     if (value.fallbackMaxBytes > value.maxTitleBytes) {
       throw new Error('session-title: fallbackMaxBytes must not exceed maxTitleBytes')
     }

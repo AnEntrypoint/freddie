@@ -39,7 +39,6 @@
     "@freddie/freddie-bash-local": "*",
     "@freddie/freddie-subprocess-local": "*",
     "@freddie/freddie-llm": "*",
-    "@freddie/freddie-llm-deepseek": "*",
     "@freddie/freddie-session": "*",
     "@freddie/freddie-subagent": "*",
     "@freddie/freddie-subagent-in-process-driver": "*",

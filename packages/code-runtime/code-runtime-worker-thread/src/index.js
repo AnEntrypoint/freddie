@@ -9,6 +9,7 @@ import { CodeRuntime, DUNDER_MEMBER, PORTABLE_RESERVED_WORDS, RESERVED_BINDING_G
 import { snapshotJsonValue } from '@freddie/freddie-session'
 import { EMPTY_JSON_ARRAY_BYTES, JSON_STRING_QUOTES_BYTES, jsonStringBytesUpTo, jsonValueBytesUpTo, truncateJsonStringBytes } from './output-json.js'
 import { decodeWorkerJson, encodeWorkerJson } from './worker-json.js'
+import { messageOf } from '@freddie/freddie-values'
 
 const ELU_POLL_INTERVAL_MS = 25
 
@@ -19,10 +20,6 @@ const IDENTIFIER = /^[A-Za-z_][A-Za-z0-9_]*$/
 const STRIP_WRAP = { prefix: 'async function __dsh_program__() {\n', suffix: '\n}' }
 
 const WORKER_PATH = fileURLToPath(new URL('./worker.js', import.meta.url))
-
-function messageOf(error) {
-  return error instanceof Error ? error.message : String(error)
-}
 
 function yieldToPollPhase() {
   return new Promise((resume) => { setImmediate(resume) })

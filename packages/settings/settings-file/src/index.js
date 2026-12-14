@@ -7,6 +7,7 @@ import { Document, parseDocument } from 'yaml'
 import { withFileLock, writeFileAtomic } from '@freddie/freddie-atomic-write'
 import { canonicalizeWatchPath, resolveFreddieHome } from '@freddie/freddie-home-paths'
 import { SettingsProvider, deepEqualJson } from '@freddie/freddie-settings'
+import { isENOENT } from '@freddie/freddie-values'
 
 const FORMATS = {
   '.yaml': 'yaml',
@@ -43,10 +44,6 @@ function patchNode(document, path, current, next) {
     return
   }
   if (!deepEqualJson(current, next)) document.setIn([...path], next)
-}
-
-function isENOENT(error) {
-  return (error)?.code === 'ENOENT'
 }
 
 function isEEXIST(error) {

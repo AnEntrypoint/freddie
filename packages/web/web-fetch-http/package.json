@@ -30,7 +30,8 @@
   "peerDependencies": {
     "@freddie/freddie-timeout": "*",
     "@freddie/freddie-web": "*",
-    "@freddie/cordis": "*"
+    "@freddie/cordis": "*",
+    "@freddie/freddie-values": "*"
   },
   "dependencies": {
     "@freddie/freddie-runtime": "*",
@@ -39,6 +40,7 @@
   "devDependencies": {
     "@freddie/freddie-timeout": "*",
     "@freddie/freddie-web": "*",
-    "@freddie/cordis": "*"
+    "@freddie/cordis": "*",
+    "@freddie/freddie-values": "*"
   }
 }

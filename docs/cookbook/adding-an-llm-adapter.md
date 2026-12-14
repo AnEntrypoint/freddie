@@ -1,6 +1,6 @@
 # Cookbook: adding an LLM adapter
 
-How to connect a new model provider. Reference implementation: `packages/llm/llm-deepseek` (direct HTTP, SSE framed by `eventsource-parser`). Read the chunk vocabulary in [`packages/llm/llm/src/message.js`](../../packages/llm/llm/src/message.js) and the assembler that consumes it, [`assembler.js`](../../packages/llm/llm/src/assembler.js), first — they record the protocol conventions the adapter was verified against.
+How to connect a new model provider to the `ctx.llm` seam. Reference implementation: `packages/llm/llm-gm` (a provider over gm-lib's `callModel`). Model turns do not run through an adapter: the agent loop hands each step to `ctx.agentEngine` (`agent-gm`), so an adapter supplies model metadata (catalog, context window, reasoning efforts, modalities) that the loop logs in `request/header`, and serves the side calls that call `ctx.llm.stream` directly (session titles, compaction summaries, auto-review). Read the chunk vocabulary in [`packages/llm/llm/src/message.js`](../../packages/llm/llm/src/message.js) and the assembler that consumes it, [`assembler.js`](../../packages/llm/llm/src/assembler.js), first — they record the protocol conventions the adapter was verified against.
 
 ## The shape
 
@@ -34,7 +34,7 @@ Provider-specific thinking-mode toggles remain in the adapter's Config. Exact mo
 
 ## Implementation structure
 
-Keep wire types, request serialization, transport parsing, chunk translation, and the adapter class as separate responsibilities; [`llm-deepseek`](../../packages/llm/llm-deepseek/README.md) is the reference layout.
+Keep wire types, request serialization, transport parsing, chunk translation, and the adapter class as separate responsibilities when the adapter owns a wire client; [`llm-gm`](../../packages/llm/llm-gm/README.md) owns none, because gm-lib is the wire client and the adapter only translates its reply into chunks.
 
 ## Verification
 

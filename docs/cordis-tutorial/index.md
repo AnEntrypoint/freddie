@@ -18,24 +18,36 @@ cd freddie
 pnpm install
 ```
 
-Create the scratch directory the chapters work in. It sits under `examples/` because a plugin's imports resolve by walking up from its own file to `examples/node_modules`; `examples/cordis-tutorial/` is gitignored, so nothing you write there touches version control:
+Create the scratch directory the chapters work in. It sits inside `packages/llm/llm-retry/` because a plugin's imports resolve by walking up from its own file, and that package's dependencies resolve `@freddie/cordis`, `@freddie/schemastery`, `@freddie/cordis-plugin-loader` and `@freddie/cordis-plugin-include`; `packages/*/*/.scratch-*/` is gitignored, so nothing you write there touches version control:
 
 ```sh
-mkdir -p examples/cordis-tutorial
-cd examples/cordis-tutorial
+mkdir -p packages/llm/llm-retry/.scratch-tutorial
+cd packages/llm/llm-retry/.scratch-tutorial
+```
+
+Create `launch.js`, the launcher every chapter runs. It installs the Node runtime, creates a root `Context`, prints the Cordis logger's messages to the console, mounts the Loader plugin, and tells it to load `./cordis.yml` from the current directory:
+
+```js
+import '../../../util/runtime-node/src/install-node.js'
+import { Context, Logger } from '@freddie/cordis'
+import Loader from '@freddie/cordis-plugin-loader'
+import { pathToFileURL } from 'node:url'
+
+const ctx = new Context()
+ctx.baseUrl = pathToFileURL(process.cwd()).href + '/'
+ctx.logger.exporter({ export: message => console.log(`[${message.type[0].toUpperCase()}] ${message.name}: ${Logger.format({}, message)}`) })
+
+await ctx.plugin(Loader)
+await ctx.loader.create({ name: '@freddie/cordis-plugin-include', config: { path: './cordis.yml' } })
 ```
 
 Every chapter runs the same command from this directory:
 
 ```sh
-node ../../framework/cordis-cli/bin.js
+node launch.js
 ```
 
-That one-file launcher (see [framework/cordis-cli/bin.js](../../framework/cordis-cli/bin.js)) creates a root `Context`, mounts the Loader plugin, and tells it to load `./cordis.yml` from the current directory. Everything else — which plugins exist, how they are configured — comes from that YAML file, which you will write in a moment. Node (24 or newer) strips the type annotations itself, so the TypeScript files the config points at run under plain `node` with no build step and no loader flag; only erasable syntax works, so no `enum` and no constructor parameter properties.
-
-> **Resolution limit.** From `examples/cordis-tutorial`, `@freddie/cordis-plugin-*` and `@freddie/freddie-*` resolve, but `@freddie/cordis` and `@freddie/schemastery` do not. A chapter file that imports either as a runtime value fails with `Cannot find package` until the scratch directory can resolve it: `Service` in chapters 3 and 4, `Schema` in chapter 5, and `FiberState` in chapter 6's `diagnose.ts`. `import type` lines are erased and work everywhere, so chapters 1, 2, and 7 run as written — as does chapter 6's HMR reload demo, whose files only `import type` from `@freddie/cordis`.
->
-> **Verified fix.** For chapters 3, 4, 5, and chapter 6's `diagnose.ts`/`needs-timer.ts` pair, create the scratch directory under `packages/llm/llm-retry/.scratch-<name>/` instead (gitignored by the repo's `packages/*/*/.scratch-*/` rule; that package's own dependencies resolve both `@freddie/cordis` and `@freddie/schemastery`, plus `@freddie/cordis-plugin-include`) and run `node ../../../../framework/cordis-cli/bin.js` from it. This does not cover chapter 6's HMR reload demo (`@freddie/cordis-plugin-logger-console` and `@freddie/cordis-plugin-timer` are not dependencies of `llm-retry` or of any other in-repo package outside the `examples` workspace member itself), so keep running that one part from `examples/cordis-tutorial` as shown below.
+Everything else — which plugins exist, how they are configured — comes from the YAML file, which you will write in a moment. Node (24 or newer) strips the type annotations itself, so the TypeScript files the config points at run under plain `node` with no build step and no loader flag; only erasable syntax works, so no `enum` and no constructor parameter properties.
 
 ## Chapters
 

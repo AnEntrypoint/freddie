@@ -49,7 +49,8 @@
     "@freddie/freddie-client-ui-settings": "*",
     "@freddie/freddie-client-ui-sidebar": "*",
     "@freddie/cordis": "*",
-    "@freddie/freddie-settings": "*"
+    "@freddie/freddie-settings": "*",
+    "@freddie/freddie-values": "*"
   },
   "devDependencies": {
     "@freddie/freddie-api-remotes": "*",
@@ -61,7 +62,8 @@
     "@freddie/freddie-client-ui-sidebar": "*",
     "@freddie/freddie-client-ui-slots": "*",
     "@freddie/cordis": "*",
-    "@freddie/freddie-settings": "*"
+    "@freddie/freddie-settings": "*",
+    "@freddie/freddie-values": "*"
   },
   "files": [
     "src/*.js",

@@ -11,7 +11,6 @@ import { snapshotSubagentDescriptor } from './descriptor.js'
 import { subagentIdentityProjectionDefinition, subagentTimingProjectionDefinition } from './projection.js'
 import { process } from '@freddie/freddie-runtime/process'
 
-export * from './out-of-process.js'
 export { AssistantOutputFold, finalAssistantOutput } from './assistant-output.js'
 export { SubagentRunId } from './types.js'
 export {

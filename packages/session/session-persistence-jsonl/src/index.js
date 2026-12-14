@@ -18,6 +18,7 @@ import {
 } from './zstd.js'
 import { process } from '@freddie/freddie-runtime/process'
 import { Buffer } from '@freddie/freddie-runtime/buffer'
+import { isENOENT } from '@freddie/freddie-values'
 
 export { logSuffix } from './format.js'
 
@@ -44,10 +45,6 @@ function fileRevision(identity) {
     identity.mtimeNs,
     identity.ctimeNs,
   ].join(':'))
-}
-
-function isENOENT(error) {
-  return error?.code === 'ENOENT'
 }
 
 async function processStartTicks(pid) {

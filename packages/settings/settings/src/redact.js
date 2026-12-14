@@ -1,6 +1,4 @@
-function isRecord(value) {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
+import { isRecord } from '@freddie/freddie-values'
 
 function canReachSecret(node, seen) {
   if (node === undefined || seen.has(node)) return false

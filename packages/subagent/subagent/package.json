@@ -40,7 +40,8 @@
     "@freddie/freddie-jobs": "*",
     "@freddie/freddie-tools": "*",
     "@freddie/freddie-user-approval": "*",
-    "@freddie/cordis": "*"
+    "@freddie/cordis": "*",
+    "@freddie/freddie-values": "*"
   },
   "peerDependenciesMeta": {
     "@freddie/freddie-agent-presets": {
@@ -80,7 +81,8 @@
     "@freddie/freddie-jobs": "*",
     "@freddie/freddie-tools": "*",
     "@freddie/freddie-user-approval": "*",
-    "@freddie/cordis": "*"
+    "@freddie/cordis": "*",
+    "@freddie/freddie-values": "*"
   },
   "dependencies": {
     "@freddie/freddie-runtime": "*"

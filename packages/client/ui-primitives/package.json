@@ -41,13 +41,15 @@
     "@freddie/webjsx": "*"
   },
   "devDependencies": {
-    "@freddie/cordis": "*"
+    "@freddie/cordis": "*",
+    "@freddie/freddie-values": "*"
   },
   "files": [
     "src/**/*.js",
     "src/**/*.css"
   ],
   "peerDependencies": {
-    "@freddie/cordis": "*"
+    "@freddie/cordis": "*",
+    "@freddie/freddie-values": "*"
   }
 }

@@ -5,6 +5,7 @@ import z from '@freddie/schemastery'
 import {
   DirectoryPicker, DirectoryPickerError,
 } from '@freddie/freddie-host-directory-picker'
+import { messageOf } from '@freddie/freddie-values'
 
 function ancestryCrumbs(target) {
   const crumbs = []
@@ -67,10 +68,6 @@ function asError(reason) {
 }
 
 function swallowCloseFailure() {}
-
-function messageOf(error) {
-  return error instanceof Error ? error.message : String(error)
-}
 
 async function directoryRow(
   parent, name, isDirectory, isSymbolicLink, signal,

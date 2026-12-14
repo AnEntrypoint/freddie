@@ -6,6 +6,7 @@ import { TextDecoder } from '@freddie/freddie-runtime/util'
 import { FsError, FsTargetKey, FsVersion, detectLineEndings, normalizeLineEndings } from '@freddie/freddie-fs'
 import { process } from '@freddie/freddie-runtime/process'
 import { Buffer } from '@freddie/freddie-runtime/buffer'
+import { messageOf } from '@freddie/freddie-values'
 
 const BINARY_SAMPLE_BYTES = 8192
 const DIFF_BASIS_READ_CHUNK_BYTES = 64 * 1024
@@ -24,10 +25,6 @@ function isENOTDIR(error) {
 
 function isAbortError(error) {
   return error instanceof Error && error.name === 'AbortError'
-}
-
-function errorMessage(error) {
-  return error instanceof Error ? error.message : String(error)
 }
 
 function isPermissionError(error) {
@@ -129,7 +126,7 @@ function listingIoError(displayPath, error) {
   if (error instanceof FsError) return error
   if (isENOENT(error) || isENOTDIR(error)) return new FsError(`cannot list "${displayPath}": not found`, 'FS_NOT_FOUND', { cause: error })
   if (isPermissionError(error)) return new FsError(`cannot list "${displayPath}": permission denied`, 'FS_PERMISSION_DENIED', { cause: error })
-  return new FsError(`cannot list "${displayPath}": ${errorMessage(error)}`, 'FS_IO_ERROR', { cause: error })
+  return new FsError(`cannot list "${displayPath}": ${messageOf(error)}`, 'FS_IO_ERROR', { cause: error })
 }
 
 async function resolveListedChildTarget(parent, name) {
@@ -282,7 +279,7 @@ async function removeStagingDirOrThrow(stagingDir, originalError, removeStagingD
   try {
     await removeStagingDir(stagingDir)
   } catch (cleanupError) {
-    throw new FsError(`write failed (${errorMessage(originalError)}) and temp cleanup failed (${errorMessage(cleanupError)})`, 'FS_NOT_FOUND', { cause: originalError })
+    throw new FsError(`write failed (${messageOf(originalError)}) and temp cleanup failed (${messageOf(cleanupError)})`, 'FS_NOT_FOUND', { cause: originalError })
   }
   throw originalError
 }
@@ -293,7 +290,7 @@ async function throwGuardedCreateFailure(error, absolutePath, displayPath, inspe
     existing = await inspectPublicationTarget(absolutePath)
   } catch (metadataError) {
     if (!isENOENT(metadataError) && !isENOTDIR(metadataError)) {
-      throw new FsError(`cannot write "${displayPath}": ${errorMessage(metadataError)}`, 'FS_IO_ERROR', { cause: metadataError })
+      throw new FsError(`cannot write "${displayPath}": ${messageOf(metadataError)}`, 'FS_IO_ERROR', { cause: metadataError })
     }
   }
 
@@ -314,7 +311,7 @@ async function throwGuardedCreateFailure(error, absolutePath, displayPath, inspe
       { cause: error },
     )
   }
-  throw new FsError(`cannot write "${displayPath}": ${errorMessage(error)}`, 'FS_IO_ERROR', { cause: error })
+  throw new FsError(`cannot write "${displayPath}": ${messageOf(error)}`, 'FS_IO_ERROR', { cause: error })
 }
 
 export async function writeFileAtomic(absolutePath, content, mode, signal, internals = {}, createIfAbsent) {
@@ -368,7 +365,7 @@ export async function writeFileAtomic(absolutePath, content, mode, signal, inter
       try {
         await handle.close()
       } catch (closeError) {
-        failure = new FsError(`write failed (${errorMessage(failure)}) and temp close failed (${errorMessage(closeError)})`, 'FS_NOT_FOUND', { cause: failure })
+        failure = new FsError(`write failed (${messageOf(failure)}) and temp close failed (${messageOf(closeError)})`, 'FS_NOT_FOUND', { cause: failure })
       }
     }
     if (!stagingCreated) throw failure

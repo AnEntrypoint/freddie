@@ -6,6 +6,7 @@ import {
   SessionTitleProviderId,
 } from '@freddie/freddie-session-title'
 import { Buffer } from '@freddie/freddie-runtime/buffer'
+import { assertPositiveInteger } from '@freddie/freddie-values'
 
 const SESSION_TITLE_TIMEOUT_CODE = 'SESSION_TITLE_TIMEOUT'
 
@@ -29,12 +30,6 @@ const CONFIG_KEYS = new Set([
   'model',
 ])
 
-function assertPositiveInteger(name, value) {
-  if (!Number.isInteger(value) || value <= 0) {
-    throw new Error(`session-title-llm: ${name} must be a positive integer`)
-  }
-}
-
 function resolveSessionTitleLlmConfig(config) {
   const candidate = config
   if (candidate === null || typeof candidate !== 'object') {
@@ -44,10 +39,10 @@ function resolveSessionTitleLlmConfig(config) {
   for (const key of Object.keys(value)) {
     if (!CONFIG_KEYS.has(key)) throw new Error(`session-title-llm: unknown config key "${key}"`)
   }
-  assertPositiveInteger('targetWords', value.targetWords)
-  assertPositiveInteger('maxInputBytes', value.maxInputBytes)
-  assertPositiveInteger('maxOutputTokens', value.maxOutputTokens)
-  assertPositiveInteger('timeoutMs', value.timeoutMs)
+  assertPositiveInteger('session-title-llm', 'targetWords', value.targetWords)
+  assertPositiveInteger('session-title-llm', 'maxInputBytes', value.maxInputBytes)
+  assertPositiveInteger('session-title-llm', 'maxOutputTokens', value.maxOutputTokens)
+  assertPositiveInteger('session-title-llm', 'timeoutMs', value.timeoutMs)
   if (value.timeoutMs > MAX_TIMER_DELAY_MS) {
     throw new Error(`session-title-llm: timeoutMs must not exceed ${MAX_TIMER_DELAY_MS}`)
   }

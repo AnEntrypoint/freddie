@@ -10,5 +10,3 @@ These rules supplement the [package rules](../AGENTS.md). The [experimental Agen
 
 ## Rationale
 
-- browser-use-runtime `SessionResources.run`: a `disposed` abort closes the entry immediately because Agent disposal cancels, waits for idle, then disposes its scope (agent-loop `dispose`), so close must interrupt the owned operation first.
-- browser-use-runtime mcp.js `system-prompt/assemble`: `agent/created` is announced without awaiting its listeners (core/agent `announce`), so this waterfall is the first point a model request can observe the catalog. It awaits discovery, which never rejects (failure becomes state `failed`), and proceeds even when no tools were registered in that Agent's scope.

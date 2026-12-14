@@ -196,7 +196,7 @@ function continueIfInterrupted(agent) {
 }
 
 export class AgentLoop extends Service {
-  static inject = ['agents', 'sessions', 'llm', 'tools', 'systemPrompt']
+  static inject = ['agents', 'sessions', 'llm', 'agentEngine', 'tools', 'systemPrompt']
 
   static Config = z.object({
     maxParallelToolCalls: z.number().step(1).min(1).default(DEFAULT_MAX_PARALLEL_TOOL_CALLS),

@@ -17,7 +17,6 @@ function consumerEnvironment(consumerRoot) {
   delete environment.NODE_PATH
   environment.FREDDIE_HOME = resolve(consumerRoot, '.freddie')
   environment.FREDDIE_AGENTS_HOME = resolve(consumerRoot, '.agents')
-  environment.FREDDIE_TELEMETRY_DISABLED = '1'
   return environment
 }
 

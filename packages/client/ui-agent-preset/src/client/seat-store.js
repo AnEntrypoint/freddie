@@ -1,6 +1,7 @@
 
 import { createSnapshotStore, singleFlight } from '@freddie/freddie-client-runtime/client'
-import { messageOf, presetOptions } from './settings-store.js'
+import { messageOf } from '@freddie/freddie-values'
+import { presetOptions } from './settings-store.js'
 
 const INITIAL = {
   options: [], current: '', error: null, busy: false, introduce: false,

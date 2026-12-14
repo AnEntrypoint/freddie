@@ -27,7 +27,8 @@
     "@freddie/freddie-atomic-write": "*",
     "@freddie/freddie-home-paths": "*",
     "@freddie/freddie-settings": "*",
-    "@freddie/cordis": "*"
+    "@freddie/cordis": "*",
+    "@freddie/freddie-values": "*"
   },
   "dependencies": {
     "@freddie/freddie-runtime": "*",
@@ -39,6 +40,7 @@
     "@freddie/freddie-atomic-write": "*",
     "@freddie/freddie-home-paths": "*",
     "@freddie/freddie-settings": "*",
-    "@freddie/cordis": "*"
+    "@freddie/cordis": "*",
+    "@freddie/freddie-values": "*"
   }
 }

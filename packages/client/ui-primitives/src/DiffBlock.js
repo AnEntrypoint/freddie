@@ -3,7 +3,7 @@ import clsx from 'clsx'
 import { createCopyFeedback } from './use-copy-feedback.js'
 import css from './DiffBlock.css.js'
 import { defineElement } from './define-element.js'
-import { assertNever } from './assert-never.js'
+import { assertNever } from '@freddie/freddie-values'
 import { headTailCap } from './head-tail-cap.js'
 
 export const DEFAULT_DIFF_MAX_LINES = 16

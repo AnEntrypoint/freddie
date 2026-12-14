@@ -120,7 +120,6 @@
     "@freddie/freddie-api-workspace-files": "*",
     "@freddie/freddie-client-file-upload": "*",
     "@freddie/freddie-host-open-in-app": "*",
-    "@freddie/freddie-host-product-telemetry-otel": "*",
     "@freddie/freddie-config-editor": "*",
     "@freddie/freddie-plugin-manager": "*",
     "@freddie/freddie-api-plugin-manager-controller": "*",

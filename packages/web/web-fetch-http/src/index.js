@@ -1,5 +1,6 @@
 import z from '@freddie/schemastery'
 import { HttpFetchProvider } from './provider.js'
+import { assertPositiveFinite } from '@freddie/freddie-values'
 
 const MAX_NODE_TIMER_DELAY_MS = 2_147_483_647
 
@@ -23,14 +24,8 @@ export const Config = z.object({
   userAgent: z.string().default(DEFAULT_USER_AGENT),
 })
 
-function assertPositiveFinite(name, value) {
-  if (!Number.isFinite(value) || value <= 0) {
-    throw new Error(`web-fetch-http: ${name} must be a positive finite number`)
-  }
-}
-
 function assertTimeoutMs(value) {
-  assertPositiveFinite('timeoutMs', value)
+  assertPositiveFinite('web-fetch-http', 'timeoutMs', value)
   if (value > MAX_NODE_TIMER_DELAY_MS) {
     throw new Error(`web-fetch-http: timeoutMs must be no greater than ${MAX_NODE_TIMER_DELAY_MS}`)
   }
@@ -44,9 +39,9 @@ function assertNonNegativeInteger(name, value) {
 
 export function apply(ctx, config) {
   const resolved = config
-  assertPositiveFinite('maxUrlLength', resolved.maxUrlLength)
-  assertPositiveFinite('maxResponseBytes', resolved.maxResponseBytes)
-  assertPositiveFinite('maxBodyChars', resolved.maxBodyChars)
+  assertPositiveFinite('web-fetch-http', 'maxUrlLength', resolved.maxUrlLength)
+  assertPositiveFinite('web-fetch-http', 'maxResponseBytes', resolved.maxResponseBytes)
+  assertPositiveFinite('web-fetch-http', 'maxBodyChars', resolved.maxBodyChars)
   assertTimeoutMs(resolved.timeoutMs)
   assertNonNegativeInteger('maxRedirects', resolved.maxRedirects)
   const limits = {

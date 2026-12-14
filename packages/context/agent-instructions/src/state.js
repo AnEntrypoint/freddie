@@ -18,6 +18,7 @@ import {
   USER_GLOBAL_FILE,
 } from './render.js'
 import { process } from '@freddie/freddie-runtime/process'
+import { isRecord } from '@freddie/freddie-values'
 
 export const name = 'agent-instructions'
 
@@ -41,10 +42,6 @@ function isWorkspaceContextSource(
   return typeof source === 'object' && source !== null
     && 'kind' in source && source.kind === 'agent-instructions'
     && 'changes' in source && Array.isArray(source.changes)
-}
-
-function isRecord(value) {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function workspaceInstructionChanges(source) {

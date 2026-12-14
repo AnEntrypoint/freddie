@@ -26,7 +26,8 @@
   "license": "MIT",
   "peerDependencies": {
     "@freddie/freddie-fs": "*",
-    "@freddie/cordis": "*"
+    "@freddie/cordis": "*",
+    "@freddie/freddie-values": "*"
   },
   "dependencies": {
     "@freddie/freddie-runtime": "*",
@@ -35,6 +36,7 @@
   "devDependencies": {
     "@freddie/freddie-fs": "*",
     "@freddie/freddie-llm": "*",
-    "@freddie/cordis": "*"
+    "@freddie/cordis": "*",
+    "@freddie/freddie-values": "*"
   }
 }

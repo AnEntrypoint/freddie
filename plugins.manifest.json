@@ -27,12 +27,6 @@
         "src"
       ]
     },
-    "framework/cordis-cli": {
-      "entries": {},
-      "files": [
-        "bin.js"
-      ]
-    },
     "framework/cosmokit": {
       "entries": {
         ".": "src/index.js"
@@ -78,20 +72,6 @@
         "src"
       ]
     },
-    "framework/logger-console": {
-      "entries": {},
-      "raw": {
-        ".": {
-          "node": "./src/index.js",
-          "default": "./src/browser.js"
-        }
-      },
-      "srcWildcard": true,
-      "main": "src/index.js",
-      "files": [
-        "src"
-      ]
-    },
     "framework/schemastery": {
       "entries": {
         ".": "src/index.js"
@@ -119,18 +99,6 @@
       "srcWildcard": true,
       "files": [
         "src"
-      ]
-    },
-    "packages/acp/acp": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/index.js",
-        "src/codec.js",
-        "src/content.js",
-        "src/tool-updates.js"
       ]
     },
     "packages/api/gateway": {
@@ -322,21 +290,6 @@
         "src/brand.js"
       ]
     },
-    "packages/bundle/acp-app": {
-      "entries": {
-        ".": "src/index.js",
-        "./startup": "src/startup.js"
-      },
-      "raw": {
-        "./cordis.patch.yml": "./cordis.patch.yml"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/index.js",
-        "src/startup.js",
-        "cordis.patch.yml"
-      ]
-    },
     "packages/bundle/agent-team-profile": {
       "entries": {
         ".": "src/index.js"
@@ -364,21 +317,6 @@
       ]
     },
     "packages/bundle/headless": {
-      "entries": {
-        ".": "src/index.js",
-        "./startup": "src/startup.js"
-      },
-      "raw": {
-        "./cordis.patch.yml": "./cordis.patch.yml"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/index.js",
-        "src/startup.js",
-        "cordis.patch.yml"
-      ]
-    },
-    "packages/bundle/sdk-app": {
       "entries": {
         ".": "src/index.js",
         "./startup": "src/startup.js"
@@ -1076,16 +1014,6 @@
         "src/summarizer.js"
       ]
     },
-    "packages/compaction/compaction-image-offload": {
-      "entries": {
-        ".": "src/index.js",
-        "./projection": "src/projection.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/*.js"
-      ]
-    },
     "packages/compaction/compaction-tool-result-pruner": {
       "entries": {
         ".": "src/index.js"
@@ -1312,34 +1240,6 @@
         "src/**/*.js"
       ]
     },
-    "packages/experimental/browser-use-browserskill": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/**/*.js"
-      ]
-    },
-    "packages/experimental/browser-use-chrome-devtools-mcp": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/**/*.js"
-      ]
-    },
-    "packages/experimental/browser-use-runtime": {
-      "entries": {
-        ".": "src/index.js",
-        "./mcp": "src/mcp.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/**/*.js"
-      ]
-    },
     "packages/experimental/tool-agent-team": {
       "entries": {
         ".": "src/index.js"
@@ -1394,15 +1294,6 @@
       "srcWildcard": true,
       "files": [
         "src/**/*.js"
-      ]
-    },
-    "packages/feedback/command-feedback": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/index.js"
       ]
     },
     "packages/feedback/message-feedback": {
@@ -1653,16 +1544,6 @@
         "src/typert.remote-client.js"
       ]
     },
-    "packages/host/product-telemetry-otel": {
-      "entries": {
-        ".": "src/index.js",
-        "./types": "src/types.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/*.js"
-      ]
-    },
     "packages/host/webserver": {
       "entries": {
         ".": "src/index.js"
@@ -1670,15 +1551,6 @@
       "srcWildcard": true,
       "files": [
         "src/*.js"
-      ]
-    },
-    "packages/identity/anonymous-user-id": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/index.js"
       ]
     },
     "packages/interaction/auto-review": {
@@ -1790,16 +1662,7 @@
         "src/**/*.js"
       ]
     },
-    "packages/llm/llm-deepseek": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/*.js"
-      ]
-    },
-    "packages/llm/llm-pi-ai": {
+    "packages/llm/llm-gm": {
       "entries": {
         ".": "src/index.js"
       },
@@ -1821,15 +1684,6 @@
       "entries": {
         ".": "src/index.js",
         "./client": "src/client.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/*.js"
-      ]
-    },
-    "packages/mcp/mcp-client": {
-      "entries": {
-        ".": "src/index.js"
       },
       "srcWildcard": true,
       "files": [
@@ -1868,24 +1722,6 @@
         "src/index.js"
       ]
     },
-    "packages/runtime-diagnostics/inspector": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/index.js",
-        "src/shared.js",
-        "src/options.js",
-        "src/redact.js",
-        "src/host-source.js",
-        "src/fetch-capture.js",
-        "src/cordis-tree.js",
-        "src/worker.js",
-        "src/ws.js",
-        "src/cdp.js"
-      ]
-    },
     "packages/sandbox/sandbox": {
       "entries": {
         ".": "src/index.js"
@@ -1893,33 +1729,6 @@
       "srcWildcard": true,
       "files": [
         "src/*.js"
-      ]
-    },
-    "packages/schedule/schedule": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/**/*.js"
-      ]
-    },
-    "packages/sdk/protocol": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "files": [
-        "src/index.js",
-        "src/transport.js"
-      ]
-    },
-    "packages/sdk/server": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/**/*.js"
       ]
     },
     "packages/session-query/session-log-export": {
@@ -2043,25 +1852,6 @@
         "src/projection.js"
       ]
     },
-    "packages/session/session-telemetry": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/index.js",
-        "src/coordinator.js"
-      ]
-    },
-    "packages/session/session-telemetry-otel": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/*.js"
-      ]
-    },
     "packages/session/session-title": {
       "entries": {
         ".": "src/index.js",
@@ -2074,14 +1864,6 @@
         "src/types.js",
         "src/client.js",
         "src/normalize.js"
-      ]
-    },
-    "packages/session/session-title-all-prompts-llm": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "files": [
-        "src/index.js"
       ]
     },
     "packages/session/session-title-first-prompt-llm": {
@@ -2198,15 +1980,6 @@
       "srcWildcard": true,
       "files": [
         "src/index.js"
-      ]
-    },
-    "packages/skill/skill-badge": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "files": [
-        "src/index.js",
-        "assets"
       ]
     },
     "packages/skill/skill-filesystem": {

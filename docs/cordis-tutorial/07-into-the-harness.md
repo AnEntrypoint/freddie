@@ -4,7 +4,7 @@ This chapter registers a model-callable tool with the harness's `tools` service,
 
 ## A tool plugin
 
-Create `greet-tool.ts` in `examples/cordis-tutorial`:
+Create `greet-tool.ts` in the tutorial scratch directory:
 
 ```ts
 import type { Context } from '@freddie/cordis'
@@ -81,7 +81,7 @@ The `import type {} from '@freddie/freddie-tools'` line imports nothing at runti
 `@freddie/freddie-tools` injects the `systemPrompt` service because tools contribute schemas to the system prompt, so the composition lists its provider too. Without it, the tools plugin remains PENDING as described in [chapter 6](06-composition-and-hmr.md).
 
 ```sh
-node ../../framework/cordis-cli/bin.js
+node launch.js
 ```
 
 ```

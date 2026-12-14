@@ -30,7 +30,8 @@
     "@freddie/freddie-system-prompt": "*",
     "@freddie/freddie-tools": "*",
     "@freddie/freddie-workflow": "*",
-    "@freddie/cordis": "*"
+    "@freddie/cordis": "*",
+    "@freddie/freddie-values": "*"
   },
   "dependencies": {
     "@freddie/schemastery": "*"
@@ -48,6 +49,7 @@
     "@freddie/freddie-tools": "*",
     "@freddie/freddie-workflow": "*",
     "@freddie/freddie-workflow-worker-thread": "*",
-    "@freddie/cordis": "*"
+    "@freddie/cordis": "*",
+    "@freddie/freddie-values": "*"
   }
 }

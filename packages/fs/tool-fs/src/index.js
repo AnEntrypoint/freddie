@@ -5,6 +5,7 @@ import { applyEditTool } from './edit.js'
 import { applyReadImageTool } from './read-image.js'
 import { READ_MAX_BYTES, READ_MAX_LINE_LENGTH } from './read-render.js'
 import { FsSandboxController } from './sandbox.js'
+import { assertPositiveInteger } from '@freddie/freddie-values'
 
 export const name = 'tool-fs'
 
@@ -17,18 +18,12 @@ export const Config = z.object({
   readStreamMinSize: z.number().default(STREAM_MIN_SIZE),
 })
 
-function assertPositiveInteger(name, value) {
-  if (!Number.isInteger(value) || value < 1) {
-    throw new Error(`tool-fs: ${name} must be a positive integer`)
-  }
-}
-
 export function apply(ctx, config) {
   const resolved = config
-  assertPositiveInteger('readLimit', resolved.readLimit)
-  assertPositiveInteger('readMaxLineLength', resolved.readMaxLineLength)
-  assertPositiveInteger('readMaxBytes', resolved.readMaxBytes)
-  assertPositiveInteger('readStreamMinSize', resolved.readStreamMinSize)
+  assertPositiveInteger('tool-fs', 'readLimit', resolved.readLimit)
+  assertPositiveInteger('tool-fs', 'readMaxLineLength', resolved.readMaxLineLength)
+  assertPositiveInteger('tool-fs', 'readMaxBytes', resolved.readMaxBytes)
+  assertPositiveInteger('tool-fs', 'readStreamMinSize', resolved.readStreamMinSize)
   applyReadTool(ctx, {
     limit: resolved.readLimit,
     maxLineLength: resolved.readMaxLineLength,

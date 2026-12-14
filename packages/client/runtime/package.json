@@ -52,7 +52,8 @@
     "@freddie/freddie-session": "*",
     "@freddie/freddie-session-projection": "*",
     "@freddie/freddie-session-title": "*",
-    "@freddie/freddie-tools": "*"
+    "@freddie/freddie-tools": "*",
+    "@freddie/freddie-values": "*"
   },
   "devDependencies": {
     "@freddie/cordis": "*",
@@ -70,7 +71,8 @@
     "@freddie/freddie-session": "*",
     "@freddie/freddie-session-projection": "*",
     "@freddie/freddie-session-title": "*",
-    "@freddie/freddie-tools": "*"
+    "@freddie/freddie-tools": "*",
+    "@freddie/freddie-values": "*"
   },
   "files": [
     "src/**/*.js"

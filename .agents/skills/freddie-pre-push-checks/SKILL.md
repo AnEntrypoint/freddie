@@ -30,7 +30,7 @@ There is no automated test suite and no universal local baseline beyond the whit
 
 - **Model-, editor-, CLI-, or terminal-visible output:** boot the real example or app that owns the output and drive it.
 - **Package manifests, public exports, or the published file set:** run `pnpm run publint`, which validates each package's real relative imports against its own `package.json` `files` array.
-- **Real provider or agent behavior:** run the relevant demo (`pnpm run demo:cordis`, `pnpm run demo:acp`, `pnpm freddie --profile headless "..."`) when credentials are available; never print secrets.
+- **Real provider or agent behavior:** run the relevant demo (`pnpm run demo:cordis`, `pnpm freddie --profile headless "..."`) when credentials are available; never print secrets.
 
 Do not manually repeat a passing check merely because commit or push follows.
 

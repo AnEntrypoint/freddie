@@ -1,4 +1,5 @@
 import { snapshotJsonValue } from '@freddie/freddie-session'
+import { isRecord } from '@freddie/freddie-values'
 
 export const SUBAGENT_DESCRIPTOR_VERSION = 2
 
@@ -25,10 +26,6 @@ const CONTINUABLE_DESCRIPTOR_KEYS = new Set([
   'toolFilter',
 ])
 const TOOL_FILTER_KEYS = new Set(['allow', 'deny'])
-
-function isRecord(value) {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
 
 function assertKnownKeys(value, keys, path) {
   const unknown = Object.keys(value).find(key => !keys.has(key))

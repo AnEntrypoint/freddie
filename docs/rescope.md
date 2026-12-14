@@ -14,7 +14,6 @@ The Cordis framework and its foundation libraries live under [`framework/`](../f
 | `framework/group/` | `@cordisjs/plugin-group` | `@freddie/cordis-plugin-group` | 1.0.0 | Nested plugin groups |
 | `framework/timer/` | `@cordisjs/plugin-timer` | `@freddie/cordis-plugin-timer` | 1.1.2 | Disposal-aware timers on `ctx` |
 | `framework/hmr/` | `@cordisjs/plugin-hmr` | `@freddie/cordis-plugin-hmr` | 1.0.15 | Hot module replacement for plugins and config |
-| `framework/logger-console/` | `@cordisjs/plugin-logger-console` | `@freddie/cordis-plugin-logger-console` | 1.0.0 | Console logger exporter |
 
 Subpath exports keep their path: `@cordisjs/plugin-loader/repository` becomes `@freddie/cordis-plugin-loader/repository`.
 

@@ -36,7 +36,6 @@
     "@freddie/cordis-plugin-include": "*",
     "@freddie/cordis-plugin-loader": "*",
     "@freddie/freddie-llm": "*",
-    "@freddie/freddie-llm-deepseek": "*",
     "@freddie/freddie-session": "*",
     "@freddie/freddie-session-title": "*",
     "@freddie/freddie-session-title-llm": "*",

@@ -27,7 +27,7 @@ If the source you are starting from is TypeScript (the normal case — every pac
 
 [framework/README.md](../../framework/README.md)'s divergence log entry 19 documents this conversion in full, with the exact patterns applied across the current framework set — reference it directly rather than re-deriving the rules.
 
-`package.json` invariants: `"private": true` (framework packages are never published outside this monorepo), rescope the `name` ([mapping](../rescope.md)) while keeping the origin's `version`/`type`, point `main`/`exports` at `src/index.js` (a package needing a browser-vs-node split, like `logger-console`, uses a conditional `exports` map pointing each condition at its own `src/*.js` file — no separate build config), and list its cordis deps in `peerDependencies`. Dependencies the new package needs must themselves be in this layer or already present — bringing one package in often means bringing its dependency tree with it.
+`package.json` invariants: `"private": true` (framework packages are never published outside this monorepo), rescope the `name` ([mapping](../rescope.md)) while keeping the origin's `version`/`type`, point `main`/`exports` at `src/index.js` (a package needing a browser-vs-node split uses a conditional `exports` map pointing each condition at its own `src/*.js` file — no separate build config), and list its cordis deps in `peerDependencies`. Dependencies the new package needs must themselves be in this layer or already present — bringing one package in often means bringing its dependency tree with it.
 
 Local relative imports/exports in the converted JS source use explicit `.js` specifiers (this repo's ESM convention for every workspace package, not something specific to this layer).
 

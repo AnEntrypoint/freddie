@@ -1,11 +1,8 @@
 
 import { createSnapshotStore } from '@freddie/freddie-client-runtime/client'
+import { messageOf } from '@freddie/freddie-values'
 
 export const AGENT_PRESET_SETTINGS_NS = 'agent-presets'
-
-export function messageOf(error) {
-  return error instanceof Error ? error.message : String(error)
-}
 
 export async function writeDefaultPreset(api, id) {
   let response

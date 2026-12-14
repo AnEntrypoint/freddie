@@ -62,7 +62,6 @@ export function apply(ctx: Context) {
 
 A *protocol driver* adapts a wire peer to `ctx.agents`; it may serve a UI or an automation client. A stdio driver owns stdout, creates or resumes agents through the factory, and maps protocol requests to `followup()` or `cancel()`. A low-level prompt request returns its durable enqueue receipt; it does not acquire a result by correlating `MessageId` with `turn/end`. Publish whole-agent status separately. An automation method may wait from its receipt through the next idle and summarize that explicitly owned interval, while a UI normally keeps observing the open-ended event stream. Tear agents down with `AgentHandle.dispose()` so disposal reaches quiescence.
 
-[`packages/acp/acp`](../../packages/acp/acp) is the automation-only worked example: it exposes fresh text sessions over Agent Client Protocol JSON-RPC stdio, emits committed assistant text, and registers a one-shot machine permission answerer for agents it owns. Its [README](../../packages/acp/acp/README.md) defines the exact methods, event order, and lifecycle contract.
 
 ```ts
 import type { Context } from '@freddie/cordis'
@@ -88,7 +87,7 @@ export function apply(ctx: Context) {
 
 ## Runnable wirings
 
-Runnable compositions load their plugin trees from the bundle patches under `packages/bundle/*/cordis.patch.yml` and the agent presets under `apps/cli/config/agent-presets/`. The product `freddie` launcher owns Web, ACP and one-shot headless execution.
+Runnable compositions load their plugin trees from the bundle patches under `packages/bundle/*/cordis.patch.yml` and the agent presets under `apps/cli/config/agent-presets/`. The product `freddie` launcher owns Web and one-shot headless execution.
 
 ## The feature → mechanism map
 
@@ -123,5 +122,5 @@ Every product feature maps to a listener on a documented extension point — the
 | UI (GUI; CLI emits JSONL) | listen `session/event` (assistant chunks, boundaries, tool activity); input → `followup()` |
 | Web Client Chat business node | register a `ConversationNodeDefinition` and `conversation.chat.node` keyed renderer |
 | SessionTelemetryBackend / replayable trace | `session/event` → JSONL; replay = `sessions.create(id, { seed })` |
-| Model adapters | `LlmAdapter` subclass via `registerAdapter` (`@freddie/freddie-llm-deepseek`) |
+| Model adapters | `LlmAdapter` subclass via `registerAdapter` (`@freddie/freddie-llm-gm`); turns run through `ctx.agentEngine` |
 | Plugin hot-reload | every registration is a `ctx.effect` → the framework's HMR just works |

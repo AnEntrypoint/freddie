@@ -23,7 +23,6 @@ The Cordis framework and its foundation libraries are maintained as first-party 
 | `@freddie/cordis-plugin-group` | `@cordisjs/plugin-group` | [github.com/lanmower/cordis](https://github.com/lanmower/cordis) | MIT |
 | `@freddie/cordis-plugin-timer` | `@cordisjs/plugin-timer` | [github.com/lanmower/cordis](https://github.com/lanmower/cordis) | MIT |
 | `@freddie/cordis-plugin-hmr` | `@cordisjs/plugin-hmr` | [github.com/lanmower/cordis](https://github.com/lanmower/cordis) | MIT |
-| `@freddie/cordis-plugin-logger-console` | `@cordisjs/plugin-logger-console` | [github.com/lanmower/cordis](https://github.com/lanmower/cordis) | MIT |
 | `@freddie/webjsx` | `webjsx` | [github.com/webjsx/webjsx](https://github.com/webjsx/webjsx) | MIT |
 
 ## Runtime npm dependencies
@@ -32,27 +31,17 @@ External packages that a workspace package resolves at runtime. The tier covers 
 
 | Package | License |
 | --- | --- |
-| [`@agentclientprotocol/sdk`](https://github.com/agentclientprotocol/typescript-sdk) | Apache-2.0 |
 | [`@babel/code-frame`](https://github.com/babel/babel) | MIT |
-| [`@earendil-works/pi-ai`](https://github.com/earendil-works/pi) | MIT |
 | [`@joplin/turndown-plugin-gfm`](https://github.com/laurent22/joplin-turndown-plugin-gfm) | MIT |
-| [`@modelcontextprotocol/sdk`](https://github.com/modelcontextprotocol/typescript-sdk) | MIT |
-| [`@opentelemetry/api`](https://github.com/open-telemetry/opentelemetry-js) | Apache-2.0 |
-| [`@opentelemetry/api-logs`](https://github.com/open-telemetry/opentelemetry-js) | Apache-2.0 |
-| [`@opentelemetry/exporter-logs-otlp-http`](https://github.com/open-telemetry/opentelemetry-js) | Apache-2.0 |
-| [`@opentelemetry/resources`](https://github.com/open-telemetry/opentelemetry-js) | Apache-2.0 |
-| [`@opentelemetry/sdk-logs`](https://github.com/open-telemetry/opentelemetry-js) | Apache-2.0 |
 | [`@shikijs/langs`](https://github.com/shikijs/shiki) | MIT |
 | [`@tanstack/virtual-core`](https://github.com/TanStack/virtual) | MIT |
 | [`@vscode/ripgrep`](https://github.com/microsoft/vscode-ripgrep) | MIT |
 | [`anser`](https://github.com/IonicaBizau/anser) | MIT |
 | [`chokidar`](https://github.com/paulmillr/chokidar) | MIT |
-| [`chrome-devtools-mcp`](https://github.com/ChromeDevTools/chrome-devtools-mcp) | Apache-2.0 |
 | [`clsx`](https://github.com/lukeed/clsx) | MIT |
 | [`commander`](https://github.com/tj/commander.js) | MIT |
 | [`diff`](https://github.com/kpdecker/jsdiff) | BSD-3-Clause |
 | [`es-module-lexer`](https://github.com/guybedford/es-module-lexer) | MIT |
-| [`eventsource-parser`](https://github.com/rexxars/eventsource-parser) | MIT |
 | [`fflate`](https://github.com/101arrowz/fflate) | MIT |
 | [`js-yaml`](https://github.com/nodeca/js-yaml) | MIT |
 | [`katex`](https://github.com/KaTeX/KaTeX) | MIT |
@@ -75,7 +64,6 @@ External packages that a workspace package resolves at runtime. The tier covers 
 | [`picomatch`](https://github.com/micromatch/picomatch) | MIT |
 | [`sharp`](https://github.com/lovell/sharp) | Apache-2.0 |
 | [`shiki`](https://github.com/shikijs/shiki) | MIT |
-| [`supports-color`](https://github.com/chalk/supports-color) | MIT |
 | [`turndown`](https://github.com/mixmark-io/turndown) | MIT |
 | [`undici`](https://github.com/nodejs/undici) | MIT |
 | [`ws`](https://github.com/websockets/ws) | MIT |

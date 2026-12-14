@@ -4,7 +4,7 @@ A **service** is a named capability one plugin provides and other plugins consum
 
 ## Provide a service
 
-Create `greeter.ts` in `examples/cordis-tutorial` — or, since this chapter imports `Service` as a runtime value, in `packages/llm/llm-retry/.scratch-<name>/` instead (see the [setup resolution note](index.md#setup)):
+Create `greeter.ts` in the tutorial scratch directory:
 
 ```ts
 import { Service, type Context } from '@freddie/cordis'

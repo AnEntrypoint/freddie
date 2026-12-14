@@ -14,8 +14,8 @@ separately.
   name: '@freddie/cordis-plugin-group'
   group: true
   config:
-    - id: logger
-      name: '@freddie/cordis-plugin-logger-console'
+    - id: timer
+      name: '@freddie/cordis-plugin-timer'
 ```
 
 Groups are always considered enabled themselves, but disabling a group entry

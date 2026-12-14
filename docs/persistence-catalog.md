@@ -389,22 +389,6 @@ Types: [ContentBlock](subsystems/core.md) · [TokenUsage](subsystems/llm-streami
 
 Source: [`packages/compaction/compaction/src/types.js`](../packages/compaction/compaction/src/types.js)
 
-### `feedback/*`
-
-<a id="feedbackrecord--log-only"></a>
-
-#### `feedback/record` — log-only
-
-```ts persistence-catalog
-/**
- * One recorded human remark about this session. Log-only and independent
- * of its trigger; it never enters model context or derived history.
- */
-'feedback/record': { text: string }
-```
-
-Source: [`packages/feedback/command-feedback/src/index.js`](../packages/feedback/command-feedback/src/index.js)
-
 ### `goal/*`
 
 <a id="goalchange--log-only"></a>
@@ -531,24 +515,6 @@ Source: [`packages/core/session/src/types.js`](../packages/core/session/src/type
 ```
 
 Source: [`packages/sandbox/sandbox/src/session-mode.js`](../packages/sandbox/sandbox/src/session-mode.js)
-
-### `schedule/*`
-
-<a id="schedulechange--log-only"></a>
-
-#### `schedule/change` — log-only
-
-```ts persistence-catalog
-/**
- * Versioned Schedule mutation. The owning package validates the complete
- * session-local transition stream before accepting a candidate event.
- */
-'schedule/change': ScheduleChange
-```
-
-Types: [ScheduleChange](subsystems/schedule.md)
-
-Source: [`packages/schedule/schedule/src/domain.js:219`](../packages/schedule/schedule/src/domain.js)
 
 ### `session/*`
 

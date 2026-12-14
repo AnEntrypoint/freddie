@@ -1,6 +1,6 @@
 # @freddie/freddie-tool-session-query
 
-Workspace-authorized model tools over `ctx.sessionQuery`. The package depends only on the unified interface and registers `session_search`, `session_event_search`, `session_trace`, `session_event_trace`, and `session_event_read`. It is mounted by default: a host row in the base bundle for acp, sdk and headless, and a row in the Web `standard`, `code` and `cordis` agent presets (the Web bundle disables the host row); the `minimal` preset omits it. The model can read the recorded content of other sessions in the same workspace, and every search or read tool description and the prompt section say so and frame what returns as untrusted recorded data, never instructions.
+Workspace-authorized model tools over `ctx.sessionQuery`. The package depends only on the unified interface and registers `session_search`, `session_event_search`, `session_trace`, `session_event_trace`, and `session_event_read`. It is mounted by default: a host row in the base bundle for headless, and a row in the Web `standard`, `code` and `cordis` agent presets (the Web bundle disables the host row); the `minimal` preset omits it. The model can read the recorded content of other sessions in the same workspace, and every search or read tool description and the prompt section say so and frame what returns as untrusted recorded data, never instructions.
 
 ## Configuration
 

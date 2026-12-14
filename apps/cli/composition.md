@@ -45,8 +45,6 @@ flowchart LR
   cfg --> plugin_freddie_base_session_query_sqlite
   plugin_freddie_base_session_projection["session-projection<br/>@freddie/freddie-session-projection"]
   cfg --> plugin_freddie_base_session_projection
-  plugin_freddie_base_session_telemetry_otel["session-telemetry-otel<br/>@freddie/freddie-session-telemetry-otel"]
-  cfg --> plugin_freddie_base_session_telemetry_otel
   plugin_freddie_base_subprocess["subprocess<br/>@freddie/freddie-subprocess-local"]
   cfg --> plugin_freddie_base_subprocess
   plugin_freddie_base_sandbox["sandbox<br/>@freddie/freddie-sandbox"]
@@ -75,14 +73,10 @@ flowchart LR
   cfg --> plugin_freddie_base_skill
   plugin_freddie_base_skill_filesystem["skill-filesystem<br/>@freddie/freddie-skill-filesystem"]
   cfg --> plugin_freddie_base_skill_filesystem
-  plugin_freddie_base_skill_badge["skill-badge<br/>@freddie/freddie-skill-badge"]
-  cfg --> plugin_freddie_base_skill_badge
   plugin_freddie_base_tool_skill["tool-skill<br/>@freddie/freddie-tool-skill"]
   cfg --> plugin_freddie_base_tool_skill
   plugin_freddie_base_commands["commands<br/>@freddie/freddie-commands"]
   cfg --> plugin_freddie_base_commands
-  plugin_freddie_base_command_feedback["command-feedback<br/>@freddie/freddie-command-feedback"]
-  cfg --> plugin_freddie_base_command_feedback
   plugin_freddie_base_goal["goal<br/>@freddie/freddie-goal"]
   cfg --> plugin_freddie_base_goal
   plugin_freddie_base_goal_round_driver["goal-round-driver<br/>@freddie/freddie-goal-round-driver"]
@@ -149,8 +143,10 @@ flowchart LR
   cfg --> plugin_freddie_base_agent_loop
   plugin_freddie_base_fs_sandbox["fs-sandbox<br/>@freddie/freddie-fs-sandbox"]
   cfg --> plugin_freddie_base_fs_sandbox
-  plugin_freddie_base_llm_deepseek["llm-deepseek<br/>@freddie/freddie-llm-deepseek"]
-  cfg --> plugin_freddie_base_llm_deepseek
+  plugin_freddie_base_agent_gm["agent-gm<br/>@freddie/freddie-agent-gm"]
+  cfg --> plugin_freddie_base_agent_gm
+  plugin_freddie_base_llm_gm["llm-gm<br/>@freddie/freddie-llm-gm"]
+  cfg --> plugin_freddie_base_llm_gm
 ```
 
 | Plugin id | Package / module |
@@ -175,7 +171,6 @@ flowchart LR
 | `attachment-local` | `@freddie/freddie-attachment-local` |
 | `session-query-sqlite` | `@freddie/freddie-session-query-sqlite` |
 | `session-projection` | `@freddie/freddie-session-projection` |
-| `session-telemetry-otel` | `@freddie/freddie-session-telemetry-otel` |
 | `subprocess` | `@freddie/freddie-subprocess-local` |
 | `sandbox` | `@freddie/freddie-sandbox` |
 | `bash-sandbox` | `@freddie/freddie-bash-sandbox` |
@@ -190,10 +185,8 @@ flowchart LR
 | `agent-instructions` | `@freddie/freddie-agent-instructions` |
 | `skill` | `@freddie/freddie-skill` |
 | `skill-filesystem` | `@freddie/freddie-skill-filesystem` |
-| `skill-badge` | `@freddie/freddie-skill-badge` |
 | `tool-skill` | `@freddie/freddie-tool-skill` |
 | `commands` | `@freddie/freddie-commands` |
-| `command-feedback` | `@freddie/freddie-command-feedback` |
 | `goal` | `@freddie/freddie-goal` |
 | `goal-round-driver` | `@freddie/freddie-goal-round-driver` |
 | `command-goal` | `@freddie/freddie-command-goal` |
@@ -227,7 +220,8 @@ flowchart LR
 | `system-prompt` | `@freddie/freddie-system-prompt` |
 | `agent-loop` | `@freddie/freddie-agent-loop` |
 | `fs-sandbox` | `@freddie/freddie-fs-sandbox` |
-| `llm-deepseek` | `@freddie/freddie-llm-deepseek` |
+| `agent-gm` | `@freddie/freddie-agent-gm` |
+| `llm-gm` | `@freddie/freddie-llm-gm` |
 
 Source config: [`packages/bundle/base/cordis.patch.yml`](../../packages/bundle/base/cordis.patch.yml).
 

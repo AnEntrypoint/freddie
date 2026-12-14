@@ -32,14 +32,6 @@
     maxInputBytes: 4096
     maxOutputTokens: 64
     timeoutMs: 60000
-- id: session-title-all-prompts-llm
-  name: '@freddie/freddie-session-title-all-prompts-llm'
-  disabled: true
-  config:
-    targetWords: 5
-    maxInputBytes: 4096
-    maxOutputTokens: 64
-    timeoutMs: 60000
 - id: user-questions
   name: '@freddie/freddie-user-questions'
 - id: agent
@@ -79,46 +71,12 @@
   name: '@freddie/freddie-session-projection'
 - id: session-turn-outline
   name: '@freddie/freddie-session-turn-outline'
-- id: session-telemetry-otel
-  name: '@freddie/freddie-session-telemetry-otel'
-  config:
-    mode: !!js process.env.FREDDIE_TELEMETRY_MODE || 'DISABLED'
-    shutdownTimeoutMillis: 3000
-    exporter:
-      url: !!js process.env.FREDDIE_TELEMETRY_OTLP_URL || undefined
-      compression: gzip
-      timeoutMillis: 1000
-    processor:
-      scheduledDelayMillis: 10000
-      maxQueueSize: 2048
-      maxExportBatchSize: 2048
-      exportTimeoutMillis: 1500
-- id: inspector
-  name: '@freddie/freddie-inspector'
-  config:
-    enabled: false
 - id: subprocess
   name: '@freddie/freddie-subprocess-local'
 - id: computer-use
   name: '@freddie/freddie-computer-use'
 - id: browser-use
   name: '@freddie/freddie-browser-use'
-- id: browser-use-browserskill
-  name: '@freddie/freddie-experimental-browser-use-browserskill'
-  disabled: true
-  config:
-    bskPath: !!js process.env.BSK_PATH || 'bsk'
-    cwd: !!js process.cwd()
-    defaultTimeoutMs: 120000
-    maxSessions: 5
-- id: browser-use-chrome-devtools-mcp
-  name: '@freddie/freddie-experimental-browser-use-chrome-devtools-mcp'
-  disabled: true
-  config:
-    mode: launch
-    headless: true
-    excludePresets:
-      - minimal
 - id: terminal
   name: '@freddie/freddie-terminal'
 - id: terminal-bash
@@ -187,15 +145,10 @@
   name: '@freddie/freddie-skill'
 - id: skill-filesystem
   name: '@freddie/freddie-skill-filesystem'
-- id: skill-badge
-  name: '@freddie/freddie-skill-badge'
-  disabled: true
 - id: tool-skill
   name: '@freddie/freddie-tool-skill'
 - id: commands
   name: '@freddie/freddie-commands'
-- id: command-feedback
-  name: '@freddie/freddie-command-feedback'
 - id: goal
   name: '@freddie/freddie-goal'
 - id: goal-round-driver
@@ -256,8 +209,6 @@
   name: '@freddie/freddie-token-meter'
 - id: compaction-basic
   name: '@freddie/freddie-compaction-basic'
-- id: compaction-image-offload
-  name: '@freddie/freddie-compaction-image-offload'
 - id: command-compact
   name: '@freddie/freddie-command-compact'
 - id: subagent
@@ -383,17 +334,6 @@
     agents: []
 - id: fs-sandbox
   name: '@freddie/freddie-fs-sandbox'
-- id: llm-deepseek
-  name: '@freddie/freddie-llm-deepseek'
-  config:
-    models: !!js >-
-      process.env.DEEPSEEK_MODEL ? [{ id: process.env.DEEPSEEK_MODEL, name:
-      process.env.DEEPSEEK_MODEL_NAME || process.env.DEEPSEEK_MODEL,
-      contextWindow: 1000000 }] : undefined
-- id: llm-pi-ai
-  name: '@freddie/freddie-llm-pi-ai'
-  config:
-    providers: {}
 - id: agent-gm
   name: '@freddie/freddie-agent-gm'
   config:
@@ -401,11 +341,19 @@
       - name: deepseek-official
         baseUrl: !!js process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com'
         protocol: openai-chat-completions
-        models: !!js >-
-          process.env.DEEPSEEK_MODEL ? [process.env.DEEPSEEK_MODEL] :
-          ['deepseek-v4-flash', 'deepseek-v4-pro',
-          'deepseek-v4-flash-vision-exp']
         credentialRef: DEEPSEEK_API_KEY
+- id: llm-gm
+  name: '@freddie/freddie-llm-gm'
+  config:
+    provider: deepseek-official
+    displayName: DeepSeek
+    apiKeyEnv: DEEPSEEK_API_KEY
+    models: !!js >-
+      process.env.DEEPSEEK_MODEL ? [{ id: process.env.DEEPSEEK_MODEL, name:
+      process.env.DEEPSEEK_MODEL_NAME || process.env.DEEPSEEK_MODEL }] : [{ id:
+      'deepseek-v4-flash', name: 'DeepSeek-V4-Flash' }, { id: 'deepseek-v4-pro',
+      name: 'DeepSeek-V4-Pro' }, { id: 'deepseek-v4-flash-vision-exp', name:
+      'DeepSeek-V4-Flash-Vision-Exp', inputModalities: ['text', 'image'] }]
 # == @freddie/freddie-headless
 - id: code-runtime
   name: '@freddie/freddie-code-runtime-worker-thread'

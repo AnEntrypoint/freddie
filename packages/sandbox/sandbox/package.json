@@ -28,7 +28,8 @@
     "@freddie/freddie-agent": "*",
     "@freddie/freddie-llm": "*",
     "@freddie/freddie-session": "*",
-    "@freddie/freddie-system-prompt": "*"
+    "@freddie/freddie-system-prompt": "*",
+    "@freddie/freddie-values": "*"
   },
   "dependencies": {
     "@freddie/freddie-runtime": "*",
@@ -41,6 +42,7 @@
     "@freddie/freddie-llm": "*",
     "@freddie/freddie-runtime-node": "*",
     "@freddie/freddie-session": "*",
-    "@freddie/freddie-system-prompt": "*"
+    "@freddie/freddie-system-prompt": "*",
+    "@freddie/freddie-values": "*"
   }
 }

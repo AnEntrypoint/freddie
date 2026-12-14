@@ -22,18 +22,18 @@ If a saved default names a provider that was deleted, the composer displays **Se
 
 - **`MISSING_CREDENTIAL`** — Store the provider key through the Models page or supply the referenced environment variable.
 - **`UNKNOWN_MODEL`** — Select a configured model.
-- **An image is refused before sending** — DeepSeek's chat-completions route is text-only and cannot be configured otherwise.
+- **An image is refused before sending** — the gm-lib chat route sends text only: image blocks reach side calls (titles, compaction, review) as text placeholders, and a model that declares image input still cannot receive them.
 
 ## Advanced configuration
 
-The generated [plugin configuration catalog](../../config-catalog.md) lists every supported field and default for every plugin; the [`@freddie/freddie-llm-deepseek`](../../../packages/llm/llm-deepseek/README.md) reference owns direct `settings.yaml` configuration, catalog resolution, reasoning controls, credentials, and adapter errors.
+The generated [plugin configuration catalog](../../config-catalog.md) lists every supported field and default for every plugin; the [`@freddie/freddie-llm-gm`](../../../packages/llm/llm-gm/README.md) reference owns direct `settings.yaml` configuration, catalog resolution, reasoning controls and model discovery, and [`@freddie/freddie-agent-gm`](../../../packages/core/agent-gm/README.md) owns the route (endpoint, protocol, credential reference) that every model request uses.
 
 ### Cross-provider fallback on a DeepSeek outage
 
-The `llm-deepseek` adapter is a single-provider OpenAI-compatible client: if `api.deepseek.com` itself is down or rate-limited, the harness has no built-in path to another provider and the turn fails with `All upstream providers are currently unavailable`. [acptoapi](https://github.com/AnEntrypoint/acptoapi) is the harness's designated multi-provider chain-fallback bridge (see its own `AGENTS.md`, "downstream consumers... must NOT reimplement these locally"); pointing this adapter's `baseURL` at a running acptoapi gateway gives every DeepSeek request an automatic fallback chain with no adapter code changes, since the adapter already speaks plain OpenAI-compatible HTTP against any configured endpoint:
+The `agent-gm` route is a single-provider OpenAI-compatible client: if `api.deepseek.com` itself is down or rate-limited, the harness has no built-in path to another provider and the turn fails with `All upstream providers are currently unavailable`. [acptoapi](https://github.com/AnEntrypoint/acptoapi) is the harness's designated multi-provider chain-fallback bridge (see its own `AGENTS.md`, "downstream consumers... must NOT reimplement these locally"); pointing the route's base URL at a running acptoapi gateway gives every DeepSeek request an automatic fallback chain with no adapter code changes, since gm-lib already speaks plain OpenAI-compatible HTTP against any configured endpoint:
 
 1. Run acptoapi as a local gateway: `cd path/to/acptoapi && node bin/acptoapi.js --port 8788` (needs its own provider credentials configured, e.g. `~/.acptoapi/.env` and, for xAI Grok, a device-code login via `node bin/acptoapi.js --xai-oauth-login`).
-2. Set `DEEPSEEK_BASE_URL=http://127.0.0.1:8788/v1` in the harness's launching environment (or the `baseURL` field in a `llm-deepseek:` settings-document section — no restart needed, per [Dynamic configuration](../../../packages/llm/llm-deepseek/README.md#dynamic-configuration-settings-credentials)).
+2. Set `DEEPSEEK_BASE_URL=http://127.0.0.1:8788/v1` in the harness's launching environment (or the `baseURL` field in a `llm-gm:` settings-document section, which also overrides the environment for model requests — no restart needed, per [Dynamic configuration](../../../packages/llm/llm-gm/README.md#dynamic-configuration)).
 3. Use a comma-separated chain string as the model id, e.g. `deepseek/deepseek-v4-flash, xai-oauth/grok-4.6` — acptoapi tries each link in order and only fails the whole request once every link is exhausted.
 
 Verified live (2026-09-06): a POST to a local acptoapi gateway with `model: 'deepseek/<bad-model>, xai-oauth/grok-4.6'` correctly fell through to grok-4.6 and returned a real completion (`X-Acptoapi-Chain-Attempts: 2`), after fixing a real defect in acptoapi's `/v1/chat/completions` handler that had been silently treating the whole comma string as one link (see acptoapi's own CHANGELOG).
