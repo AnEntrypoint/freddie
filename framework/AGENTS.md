@@ -1,6 +1,6 @@
 # AGENTS.md — Framework Packages
 
-This directory is the harness's own framework layer: the Cordis kernel, its loader/include/group/timer/hmr/logger-console plugins, and the cosmokit and schemastery foundation libraries. See `framework/README.md` for what each package is, what diverged from its upstream ancestor, and why.
+This directory is the harness's own framework layer: the Cordis kernel, its loader/include/group/timer/hmr plugins, and the cosmokit and schemastery foundation libraries. See `framework/README.md` for what each package is, what diverged from its upstream ancestor, and why.
 
 **These packages are ours. Edit them directly, like anything under `packages/`.** They descend from upstream projects but are not synced from one: every package was rewritten from TypeScript to plain JavaScript, and the kernel and plugins carry this project's own lifecycle hardening, transactional config reconciliation, durable writes, and watching behavior. There is no sync procedure to follow and no upstream branch to rebase onto. A bug here is a bug to fix here.
 

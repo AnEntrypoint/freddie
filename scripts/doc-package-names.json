@@ -36,10 +36,6 @@
     "reason": "Historical: removed in the 2026-11-22 YAGNI cut."
   },
   {
-    "name": "@freddie/freddie-sandbox-policy",
-    "reason": "Historical: docs/PENDING_VALIDATION.md records the merge of sandbox-policy into freddie-sandbox."
-  },
-  {
     "name": "@freddie/freddie-timeout-guard",
     "reason": "Open decision: packages/guard/timeout-guard/AGENTS.md proposes this name; the package is freddie-timeout-guard until the owner decides."
   },

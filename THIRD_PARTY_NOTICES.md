@@ -23,7 +23,6 @@ The Cordis framework and its foundation libraries are maintained as first-party 
 | `@freddie/cordis-plugin-group` | `@cordisjs/plugin-group` | [github.com/lanmower/cordis](https://github.com/lanmower/cordis) | MIT |
 | `@freddie/cordis-plugin-timer` | `@cordisjs/plugin-timer` | [github.com/lanmower/cordis](https://github.com/lanmower/cordis) | MIT |
 | `@freddie/cordis-plugin-hmr` | `@cordisjs/plugin-hmr` | [github.com/lanmower/cordis](https://github.com/lanmower/cordis) | MIT |
-| `@freddie/cordis-plugin-logger-console` | `@cordisjs/plugin-logger-console` | [github.com/lanmower/cordis](https://github.com/lanmower/cordis) | MIT |
 | `@freddie/webjsx` | `webjsx` | [github.com/webjsx/webjsx](https://github.com/webjsx/webjsx) | MIT |
 
 ## Runtime npm dependencies
@@ -75,7 +74,6 @@ External packages that a workspace package resolves at runtime. The tier covers 
 | [`picomatch`](https://github.com/micromatch/picomatch) | MIT |
 | [`sharp`](https://github.com/lovell/sharp) | Apache-2.0 |
 | [`shiki`](https://github.com/shikijs/shiki) | MIT |
-| [`supports-color`](https://github.com/chalk/supports-color) | MIT |
 | [`turndown`](https://github.com/mixmark-io/turndown) | MIT |
 | [`undici`](https://github.com/nodejs/undici) | MIT |
 | [`ws`](https://github.com/websockets/ws) | MIT |

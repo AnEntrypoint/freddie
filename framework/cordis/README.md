@@ -71,7 +71,6 @@ The important pieces are:
 | `@freddie/cordis-plugin-include` | YAML/JSON config-file include support for the loader. |
 | `@freddie/cordis-plugin-group` | Nested plugin groups for loader configs. |
 | `@freddie/cordis-plugin-hmr` | Hot module replacement for loader-managed plugins. |
-| `@freddie/cordis-plugin-logger-console` | Console exporter for the built-in logger. |
 | `@freddie/cordis-plugin-timer` | Disposal-aware timeout, interval, throttle, and debounce helpers. |
 | `@freddie/cosmokit` | Shared utilities used across the framework layer. |
 | `@freddie/schemastery` | Schema validator used for plugin config. |

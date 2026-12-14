@@ -4,7 +4,7 @@ Each `cordis.yml` entry can carry a `config` block, and the plugin declares a sc
 
 ## A configurable plugin
 
-Create `config-demo.ts` in `packages/llm/llm-retry/.scratch-<name>/`, not `examples/cordis-tutorial` — this chapter's `Schema` import needs `@freddie/schemastery` resolvable (see the [setup resolution note](index.md#setup)):
+Create `config-demo.ts` in the tutorial scratch directory:
 
 ```ts
 import type { Context } from '@freddie/cordis'

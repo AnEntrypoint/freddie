@@ -24,7 +24,6 @@ export const KNOWN_SESSION_EVENT_TYPES = new Set([
   'request/context',
   'request/header',
   'sandbox/mode',
-  'schedule/change',
   'session/end-seed',
   'session/title',
   'session/title-llm-request',

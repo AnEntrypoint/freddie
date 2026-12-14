@@ -69,7 +69,6 @@
     "@freddie/freddie-tool-fs-search": "*",
     "@freddie/freddie-tool-goal": "*",
     "@freddie/freddie-tool-ralph": "*",
-    "@freddie/freddie-schedule": "*",
     "@freddie/freddie-tool-skill": "*",
     "@freddie/freddie-tool-str-replace-editor": "*",
     "@freddie/freddie-tool-subagent": "*",

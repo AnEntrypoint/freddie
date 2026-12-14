@@ -2512,7 +2512,6 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 - `@freddie/freddie-host-directory-picker-native` ([`packages/host/directory-picker-native/src/index.js`](../packages/host/directory-picker-native/src/index.js))
 - `@freddie/freddie-host-plugin-inventory` — requires `loader` ([`packages/host/plugin-inventory/src/index.js`](../packages/host/plugin-inventory/src/index.js))
 - `@freddie/freddie-llm` ([`packages/llm/llm/src/index.js`](../packages/llm/llm/src/index.js))
-- `@freddie/freddie-schedule` — requires `agents` · `sessions` · `tools` · `sessionPersistence` ([`packages/schedule/schedule/src/index.js`](../packages/schedule/schedule/src/index.js))
 - `@freddie/freddie-session` ([`packages/core/session/src/index.js`](../packages/core/session/src/index.js))
 - `@freddie/freddie-session-checkpoint-policy` — requires `llm` · `sessionPersistence` · `sessions` · `tools` ([`packages/session/session-checkpoint-policy/src/index.js`](../packages/session/session-checkpoint-policy/src/index.js))
 - `@freddie/freddie-session-log-export` — requires `commands` ([`packages/session-query/session-log-export/src/index.js`](../packages/session-query/session-log-export/src/index.js))

@@ -14,7 +14,6 @@ const RENAMES = [
   { directory: 'group', upstream: '@cordisjs/plugin-group', scoped: '@freddie/cordis-plugin-group' },
   { directory: 'timer', upstream: '@cordisjs/plugin-timer', scoped: '@freddie/cordis-plugin-timer' },
   { directory: 'hmr', upstream: '@cordisjs/plugin-hmr', scoped: '@freddie/cordis-plugin-hmr' },
-  { directory: 'logger-console', upstream: '@cordisjs/plugin-logger-console', scoped: '@freddie/cordis-plugin-logger-console' },
 ]
 
 const EXTENSIONS = ['.ts', '.tsx', '.js', '.mjs', '.cjs', '.tpl', '.json', '.yml', '.yaml', '.md']

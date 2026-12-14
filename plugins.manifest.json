@@ -27,12 +27,6 @@
         "src"
       ]
     },
-    "framework/cordis-cli": {
-      "entries": {},
-      "files": [
-        "bin.js"
-      ]
-    },
     "framework/cosmokit": {
       "entries": {
         ".": "src/index.js"
@@ -74,20 +68,6 @@
         ".": "src/index.js"
       },
       "srcWildcard": true,
-      "files": [
-        "src"
-      ]
-    },
-    "framework/logger-console": {
-      "entries": {},
-      "raw": {
-        ".": {
-          "node": "./src/index.js",
-          "default": "./src/browser.js"
-        }
-      },
-      "srcWildcard": true,
-      "main": "src/index.js",
       "files": [
         "src"
       ]
@@ -1893,15 +1873,6 @@
       "srcWildcard": true,
       "files": [
         "src/*.js"
-      ]
-    },
-    "packages/schedule/schedule": {
-      "entries": {
-        ".": "src/index.js"
-      },
-      "srcWildcard": true,
-      "files": [
-        "src/**/*.js"
       ]
     },
     "packages/sdk/protocol": {

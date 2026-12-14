@@ -143,9 +143,6 @@ importers:
       '@freddie/freddie-runtime-node':
         specifier: '*'
         version: link:../../packages/util/runtime-node
-      '@freddie/freddie-schedule':
-        specifier: '*'
-        version: link:../../packages/schedule/schedule
       '@freddie/freddie-sdk-app':
         specifier: '*'
         version: link:../../packages/bundle/sdk-app
@@ -307,24 +304,6 @@ importers:
         specifier: '*'
         version: link:../../packages/util/runtime-node
 
-  framework/cordis-cli:
-    dependencies:
-      '@freddie/cordis':
-        specifier: '*'
-        version: link:../cordis
-      '@freddie/cordis-plugin-include':
-        specifier: '*'
-        version: link:../include
-      '@freddie/cordis-plugin-loader':
-        specifier: '*'
-        version: link:../loader
-      '@freddie/freddie-runtime':
-        specifier: '*'
-        version: link:../../packages/util/runtime
-      '@freddie/freddie-runtime-node':
-        specifier: '*'
-        version: link:../../packages/util/runtime-node
-
   framework/cosmokit:
     dependencies:
       '@freddie/freddie-runtime':
@@ -402,24 +381,6 @@ importers:
       node-addon-require-builtin:
         specifier: ^0.1.4
         version: 0.1.4
-
-  framework/logger-console:
-    dependencies:
-      '@freddie/cordis':
-        specifier: '*'
-        version: link:../cordis
-      '@freddie/cosmokit':
-        specifier: link:../cosmokit
-        version: link:../cosmokit
-      '@freddie/freddie-runtime':
-        specifier: '*'
-        version: link:../../packages/util/runtime
-      '@freddie/schemastery':
-        specifier: link:../schemastery
-        version: link:../schemastery
-      supports-color:
-        specifier: ^9.4.0
-        version: 9.4.0
 
   framework/schemastery:
     dependencies:
@@ -5567,42 +5528,6 @@ importers:
         specifier: '*'
         version: link:../../core/system-prompt
 
-  packages/schedule/schedule:
-    devDependencies:
-      '@freddie/cordis':
-        specifier: '*'
-        version: link:../../../framework/cordis
-      '@freddie/cordis-plugin-loader':
-        specifier: '*'
-        version: link:../../../framework/loader
-      '@freddie/freddie-agent':
-        specifier: '*'
-        version: link:../../core/agent
-      '@freddie/freddie-agent-loop':
-        specifier: '*'
-        version: link:../../core/agent-loop
-      '@freddie/freddie-brand':
-        specifier: '*'
-        version: link:../../util/brand
-      '@freddie/freddie-llm':
-        specifier: '*'
-        version: link:../../llm/llm
-      '@freddie/freddie-session':
-        specifier: '*'
-        version: link:../../core/session
-      '@freddie/freddie-session-persistence':
-        specifier: '*'
-        version: link:../../session/session-persistence
-      '@freddie/freddie-session-persistence-jsonl':
-        specifier: '*'
-        version: link:../../session/session-persistence-jsonl
-      '@freddie/freddie-system-prompt':
-        specifier: '*'
-        version: link:../../core/system-prompt
-      '@freddie/freddie-tools':
-        specifier: '*'
-        version: link:../../core/tools
-
   packages/sdk/protocol:
     dependencies:
       '@freddie/freddie-runtime':
@@ -8945,10 +8870,6 @@ packages:
     resolution: {integrity: sha512-qpCAvRl9stuOHveKsn7HncJRvv501qIacKzQlO/+Lwxc9+0q2wLyv4Dfvt80/DPn2pqOBsJdDiogXGR9+OvwRw==}
     engines: {node: '>=8'}
 
-  supports-color@9.4.0:
-    resolution: {integrity: sha512-VL+lNrEoIXww1coLPOmiEmK/0sGigko5COxI09KzHc2VJXJsQ37UaQ+8quuxjDeA7+KnLGTWRyOXSLLR2Wb4jw==}
-    engines: {node: '>=12'}
-
   tinyexec@1.3.0:
     resolution: {integrity: sha512-QKAl9m8gWWGHV8jZcPeym6j+XULi6tOf1mT83WYJ4Lk2ytW/uwAWkrP0uFsdoYMdueVJ0qs26wZ+23xeB4ibNQ==}
     engines: {node: '>=18'}
@@ -10952,8 +10873,6 @@ snapshots:
   supports-color@7.2.0:
     dependencies:
       has-flag: 4.0.0
-
-  supports-color@9.4.0: {}
 
   tinyexec@1.3.0: {}
 
