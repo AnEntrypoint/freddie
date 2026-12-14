@@ -10,7 +10,7 @@ Status: implemented
 
 `tool-fs` registers a global `system-prompt/assemble` listener beside `read_image`. For an assembly that carries an agent and offers `read_image`, it resolves the exact routed model the way the execution gate does (session request header, then agent options) through `ctx.llm.resolveModelInfo`. When the model does not declare `image` input, the `read_image` schema is removed from the assembled tool list. The check runs at every assembly, so a switch to an image-capable model offers the tool again on the next request.
 
-The execution gate is unchanged and stays authoritative for a call that still arrives. An unresolvable route or a failed model-info lookup leaves the list alone: assembly never fails because of metadata.
+The execution gate is unchanged and stays authoritative for a call that still arrives. An unresolvable route or a failed model-info lookup also hides the tool, since the gate refuses those calls too; assembly never fails because of metadata. (A later audit still saw the tool listed on a route whose lookup could not resolve, which is why the unresolved case now hides.)
 
 An earlier revision appended an `UNAVAILABLE in this session` sentence to the description instead. A repeat audit on the same text-only seat still counted the tool as dead weight in its tool list and asked for it to be hidden, and the filter is safe because the gate does not depend on the model having seen the schema.
 
