@@ -55,6 +55,10 @@ The one-shot Headless coding agent needs `DEEPSEEK_API_KEY` in the environment o
 pnpm freddie --profile headless "summarize this workspace"
 ```
 
+### Single-file binary
+
+`node scripts/binary/build.mjs --out dist/freddie-<os>-<arch>` bundles the headless profile with esbuild and injects it into a Node 24 executable (a Node single-executable application). Run it after `pnpm install` on the target OS and architecture: Linux x64 and arm64, macOS arm64 and x64 (it ad-hoc re-signs the binary), Windows x64 and arm64 (the script appends `.exe`). Cross-targets pass `--node <target node binary> --target <linux|darwin|win32> --ripgrep <target rg> --no-code-cache`. `node scripts/binary/smoke.mjs --binary <file>` runs `--version`, `--help` and a stub-model turn that writes a file. Scope and degradations: the [binary Agent Note](../.agents/notes/implemented/feature/2026-12-14-single-file-sea-binary.md).
+
 ### TODO markers
 
 Use one of three comment tags to flag known issues in the code, ordered by urgency:
