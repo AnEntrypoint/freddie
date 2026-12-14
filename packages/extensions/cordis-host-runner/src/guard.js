@@ -495,6 +495,27 @@ function declaredInjects(ctx) {
   return new Set(Object.keys(ctx.fiber.inject))
 }
 
+const LISTENER_VERBS = new Set(['on', 'once'])
+
+function containedListener(event, listener, reportFailure) {
+  return function (...args) {
+    const last = args.at(-1)
+    const next = typeof last === 'function' && last.name === 'next' ? last : undefined
+    const contain = (error) => {
+      const failure = new Error(`listener for ${JSON.stringify(String(event))} threw: ${error?.message ?? String(error)}`)
+      if (typeof error?.stack === 'string') failure.stack = error.stack
+      reportFailure(failure)
+      return next?.()
+    }
+    try {
+      const result = Reflect.apply(listener, this, args)
+      return typeof result?.then === 'function' ? result.then(undefined, contain) : result
+    } catch (error) {
+      return contain(error)
+    }
+  }
+}
+
 function sandboxContext(ctx, reportFailure) {
   const tools = sandboxTools(ctx)
   const declared = declaredInjects(ctx)
@@ -529,6 +550,9 @@ function sandboxContext(ctx, reportFailure) {
         return (...args) => {
           if (TIMER_VERBS.has(prop) && !declared.has('timer')) return denyRead('timer')
           const method = ctx[prop]
+          if (LISTENER_VERBS.has(prop) && typeof args[1] === 'function') {
+            return Reflect.apply(method, ctx, [args[0], containedListener(args[0], args[1], reportFailure), ...args.slice(2)])
+          }
           return Reflect.apply(method, ctx, args)
         }
       }

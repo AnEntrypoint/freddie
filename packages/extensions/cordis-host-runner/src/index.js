@@ -766,8 +766,8 @@ class DynamicCordisRunnerService extends TypertRemoteService {
     agent.steer(createUserMessage({
       content: [{
         type: 'text',
-        text: `Cordis ${platform} guard rejected runtime code in ${plugin.pluginId}/${run.packageId} `
-          + `(${run.pluginRunId}) after activation.\n${formatErrorDetails(failure)}\n`
+        text: `Cordis ${platform} code in ${plugin.pluginId}/${run.packageId} `
+          + `(${run.pluginRunId}) threw or was rejected by the sandbox guard after activation.\n${formatErrorDetails(failure)}\n`
           + 'The Plugin remains running. Inspect this Package, define a corrected Package on the same Plugin, and '
           + 'activate it autonomously with cordis_run mode:"update".',
       }],
