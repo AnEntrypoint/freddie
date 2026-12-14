@@ -26,7 +26,7 @@ When a host provides `ctx.gmSessionHost` (a gm-lib host: `fsOp`, `workspace`, op
 
 ## gm-lib pin
 
-`gm-lib` is pinned to one commit (`package.json` and `pnpm-lock.yaml` name the same sha); bump it deliberately. At that commit gm-lib forwards tool-argument deltas (`tool_args_delta`, which the recorder turns into `tool-call-delta` chunks), reports prompt tokens without the cached ones (`usageOf`), and replays a reply's reasoning into later requests as `reasoning_content`. The engine adds none of these.
+`gm-lib` is pinned to one commit (`package.json` and `pnpm-lock.yaml` name the same sha, as do `llm-gm`, `tools`, `subprocess` and `subprocess-local`); bump it deliberately, by the [pin-bump procedure](../../../.agents/notes/implemented/architecture/2026-12-14-gm-lib-hosts-the-portable-primitives-freddie-consumes.md#pin-bump). At that commit gm-lib forwards tool-argument deltas (`tool_args_delta`, which the recorder turns into `tool-call-delta` chunks), reports prompt tokens without the cached ones (`usageOf`), and replays a reply's reasoning into later requests as `reasoning_content`. The engine adds none of these.
 
 ## Known Limitations and Deferred Work
 
