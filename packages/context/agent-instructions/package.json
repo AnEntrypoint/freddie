@@ -49,7 +49,6 @@
     "@freddie/freddie-fs": "*",
     "@freddie/freddie-fs-local": "*",
     "@freddie/freddie-llm": "*",
-    "@freddie/freddie-llm-deepseek": "*",
     "@freddie/freddie-home-paths": "*",
     "@freddie/freddie-session": "*",
     "@freddie/freddie-system-prompt": "*",

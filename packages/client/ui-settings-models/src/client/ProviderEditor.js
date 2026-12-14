@@ -41,7 +41,7 @@ function pathOps(
 }
 
 function layoutOf(ns) {
-  if (ns === 'llm-deepseek') return 'deepseek'
+  if (ns === 'llm-gm') return 'deepseek'
   return 'unknown'
 }
 

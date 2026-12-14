@@ -345,11 +345,6 @@
     - id: fs-sandbox
       name: '@freddie/freddie-fs-sandbox'
 
-    - id: llm-deepseek
-      name: '@freddie/freddie-llm-deepseek'
-      config:
-        models: !!js "process.env.DEEPSEEK_MODEL ? [{ id: process.env.DEEPSEEK_MODEL, name: process.env.DEEPSEEK_MODEL_NAME || process.env.DEEPSEEK_MODEL, contextWindow: 1000000 }] : undefined"
-
     - id: agent-gm
       name: '@freddie/freddie-agent-gm'
       config:
@@ -357,5 +352,12 @@
           - name: deepseek-official
             baseUrl: !!js process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com'
             protocol: openai-chat-completions
-            models: !!js "process.env.DEEPSEEK_MODEL ? [process.env.DEEPSEEK_MODEL] : ['deepseek-v4-flash', 'deepseek-v4-pro', 'deepseek-v4-flash-vision-exp']"
             credentialRef: DEEPSEEK_API_KEY
+
+    - id: llm-gm
+      name: '@freddie/freddie-llm-gm'
+      config:
+        provider: deepseek-official
+        displayName: DeepSeek
+        apiKeyEnv: DEEPSEEK_API_KEY
+        models: !!js "process.env.DEEPSEEK_MODEL ? [{ id: process.env.DEEPSEEK_MODEL, name: process.env.DEEPSEEK_MODEL_NAME || process.env.DEEPSEEK_MODEL }] : [{ id: 'deepseek-v4-flash', name: 'DeepSeek-V4-Flash' }, { id: 'deepseek-v4-pro', name: 'DeepSeek-V4-Pro' }, { id: 'deepseek-v4-flash-vision-exp', name: 'DeepSeek-V4-Flash-Vision-Exp', inputModalities: ['text', 'image'] }]"

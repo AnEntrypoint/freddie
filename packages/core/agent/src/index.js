@@ -12,7 +12,7 @@ export * from './consumed-work.js'
 export * from './model-selection.js'
 export { agentCarrier, agentEvents, assembleContextFor, emitAgentEvent } from './dispatch.js'
 
-const NO_FACTORY_MESSAGE = 'no agent factory registered (load an agent-loop plugin)'
+const NO_FACTORY_MESSAGE = 'no agent factory registered (load an agent-loop plugin and an agentEngine provider such as agent-gm)'
 const NO_INITIATOR_MESSAGE = 'no initiating agent is active'
 const DISPOSED_INITIATOR_MESSAGE = 'agent initiator scope is disposed'
 

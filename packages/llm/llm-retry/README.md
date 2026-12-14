@@ -9,20 +9,10 @@ Both modes use bounded exponential backoff with symmetric jitter. A valid `provi
 Before waiting, the plugin appends a non-surface `llm/retry` event with the shared `retryId`, provider, mode, canonical resolved-policy key, failure, and scheduled delay. Its payload is available from the browser-safe `@freddie/freddie-llm-retry/types` subpath, so remote renderers can consume the durable status without loading the policy runtime. The key includes every behavior-affecting field and sorts normal-mode codes because eligibility uses set membership. Retry numbers continue only across events with the same provider and complete policy key, so a route replacement with different limits, code membership, or backoff starts its own history. Normal events include the finite maximum; always events omit it, and UIs render `∞`. When the wait completes, the plugin appends `llm/retry-started` with the same `retryId`, turn, step, and retry number immediately before returning `{ kind: 'retry' }`; cancellation during backoff writes no started event. The loop then closes the failed turn and opens a retry turn over the same durable history. Cancellation and plugin disposal abort active backoff, drain active delegated recovery before applying the abort, and make a callback captured before disposal fail closed.
 
 ```yaml
-- name: '@freddie/freddie-llm-deepseek'
-  config:
-    apiKeyEnv: DEEPSEEK_API_KEY
-    retryPolicy:
-      mode: always
-      backoff:
-        initialDelayMs: 1000
-        maxDelayMs: 30000
-        jitterRatio: 0.2
-
 - name: '@freddie/freddie-llm-retry'
 ```
 
-The executor has no policy config. A multi-provider adapter can instead place `retryPolicy` inside each provider profile, avoiding a second provider-name list.
+The executor has no policy config. An adapter supplies a policy through `providerRetryPolicy(provider)`; `llm-gm` supplies none, so every route resolves to the default (normal mode, five retries), and only `LlmError` failures thrown by the agent engine reach this waterfall (gm-lib errors are plain `Error` values that gm-lib retries itself).
 
 ## Model Experience
 

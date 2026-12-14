@@ -42,7 +42,6 @@
     "@freddie/freddie-agent": "*",
     "@freddie/freddie-agent-loop": "*",
     "@freddie/freddie-llm": "*",
-    "@freddie/freddie-llm-deepseek": "*",
     "@freddie/freddie-session": "*",
     "@freddie/freddie-session-persistence-jsonl": "*",
     "@freddie/freddie-system-prompt": "*",

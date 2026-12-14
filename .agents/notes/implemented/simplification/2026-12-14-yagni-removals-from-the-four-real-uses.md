@@ -32,8 +32,18 @@ These are not dead by the reachability test, or the call belongs to the owner:
 - **`tool-cordis` and the cordis presets** (owner decision pending).
 - **`agent-team`** versus the tool-subagent design (owner decision pending).
 - **`code-runtime`** packages (owner decision pending).
-- **`llm-deepseek`**: only auxiliary `ctx.llm` side calls reach it now that `agent-gm` runs the turn. Folding those calls into the gm-lib route is a separate, later change, as is the gm-lib pin.
 - The empty browser-use and computer-use slot packages, and `message-feedback`.
+
+## Provider unification (wave 5)
+
+`agent-gm` already ran every turn through gm-lib, so `llm-deepseek` (1,837 `src` lines) served only side calls (titles, compaction, review), model metadata and the settings section. It is replaced by `llm-gm`, an `ctx.llm` provider over `agent-gm`'s route table.
+
+- **Routes live in `agent-gm`** (`engine.routes`, with `override()`); `llm-gm`'s settings section (`baseURL`, `apiKeyEnv`) overrides the route for turns and side calls alike, so one key and one base URL serve both. `GmEngine.call` is the single `callModel` wrapper and classifies HTTP 400 context overflow as `LlmError`, which makes compaction's recovery reachable on turns; `thinkingOff` maps effort `off` to `thinking: {type: 'disabled'}`.
+- **A separate package.** The web page registers its own `llm` adapter under the same provider name, so putting this adapter in `agent-gm` would collide there; `llm-gm` is not in the page roster, which does not change (`llm-deepseek` was never in it).
+- **`agent-loop` requires an engine.** The non-engine model-request body is deleted; `buildRequest` stays (the engine path uses it for the request header). Without an engine the loop does not load.
+- **Also deleted:** the request-image offload helpers in `llm/content.js` and the `eventsource-parser` dependency.
+- **Behaviour changes on side calls:** no `thinking: enabled` on the summarizer, no `temperature` (review), no `x-freddie-*` headers, no Files API or image upload (images become placeholders), no stream idle watchdog; `tool_choice: auto` is sent when tools are present.
+- **Left as found:** turn images are not converted by `toGmMessages` (the attachment `readImageRequest` path is now consumer-less and kept as the fix path); `llm-retry` has no policy source and is a deletion candidate; `normalizeApiKey`, `isQuotaExceededError` and `QUOTA_EXCEEDED_CODE` are unused.
 
 ## Alternatives considered
 
@@ -47,7 +57,7 @@ These are not dead by the reachability test, or the call belongs to the owner:
 
 ## Consequences
 
-The manifest went from 240 to 218 packages and `src` from about 154,700 to about 141,900 lines (waves: -1,492, -5,390, -1,246, -565, -3,957, -89). `publint` lints 209 packages instead of 228. The importmap lost 42 entries and the lockfile its unreachable snapshots.
+The manifest went from 240 to 218 packages and `src` from about 154,700 to about 140,250 lines (waves: -1,492, -5,390, -1,246, -565, -3,957, -89, -1,684). `publint` lints 209 packages instead of 228. The importmap lost 42 entries and the lockfile its unreachable snapshots.
 
 The cost: ACP and SDK consumers (none known) must restore them from history; users lose the header subagent-lineage dropdown that was never reachable without a query flag; `FREDDIE_TELEMETRY_DISABLED` no longer exists because nothing reads it.
 

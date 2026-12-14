@@ -143,8 +143,10 @@ flowchart LR
   cfg --> plugin_freddie_base_agent_loop
   plugin_freddie_base_fs_sandbox["fs-sandbox<br/>@freddie/freddie-fs-sandbox"]
   cfg --> plugin_freddie_base_fs_sandbox
-  plugin_freddie_base_llm_deepseek["llm-deepseek<br/>@freddie/freddie-llm-deepseek"]
-  cfg --> plugin_freddie_base_llm_deepseek
+  plugin_freddie_base_agent_gm["agent-gm<br/>@freddie/freddie-agent-gm"]
+  cfg --> plugin_freddie_base_agent_gm
+  plugin_freddie_base_llm_gm["llm-gm<br/>@freddie/freddie-llm-gm"]
+  cfg --> plugin_freddie_base_llm_gm
 ```
 
 | Plugin id | Package / module |
@@ -218,7 +220,8 @@ flowchart LR
 | `system-prompt` | `@freddie/freddie-system-prompt` |
 | `agent-loop` | `@freddie/freddie-agent-loop` |
 | `fs-sandbox` | `@freddie/freddie-fs-sandbox` |
-| `llm-deepseek` | `@freddie/freddie-llm-deepseek` |
+| `agent-gm` | `@freddie/freddie-agent-gm` |
+| `llm-gm` | `@freddie/freddie-llm-gm` |
 
 Source config: [`packages/bundle/base/cordis.patch.yml`](../../packages/bundle/base/cordis.patch.yml).
 

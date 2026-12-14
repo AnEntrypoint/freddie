@@ -721,88 +721,59 @@ export interface Config {
 
 Source: [`packages/jobs/jobs-local/src/index.js`](../packages/jobs/jobs-local/src/index.js)
 
-<a id="freddie-llm-deepseek"></a>
+<a id="freddie-llm-gm"></a>
 
-## `@freddie/freddie-llm-deepseek`
+## `@freddie/freddie-llm-gm`
 
-Requires: `llm`
+Requires: `llm`, `agentEngine`
 
 ```ts config-catalog
 /**
  * Plugin config, validated by the same-named schemastery schema and doubling
- * as the `llm-deepseek` settings-section shape. Every field is optional in
- * yml: a missing API key resolves through {@link Config.apiKeyEnv} at each
- * request (a request without any key fails with `MISSING_CREDENTIAL`, not at
- * plugin load), omitted thinking mode uses the provider default, and omitted
- * reasoning effort resolves to `high`.
+ * as the `llm-gm` settings-section shape. `provider` names an agent-gm route;
+ * a missing route fails at load. A missing API key resolves through the
+ * route's credential reference at each request (`MISSING_CREDENTIAL`, not a
+ * load failure).
  */
 export interface Config {
-  /** Credential reference (environment-variable name) resolved per request; defaults to `DEEPSEEK_API_KEY`. */
+  /** Name of the agent-gm route this plugin fronts (required). */
+  provider: string
+  /** Provider label shown by selectors; defaults to {@link provider}. */
+  displayName?: string
+  /** Credential reference (environment-variable name) that overrides the route's, for turns and side calls. */
   apiKeyEnv?: string
-  /** Endpoint base; falls back to $DEEPSEEK_BASE_URL from a trusted environment layer, then the public API. */
+  /** Endpoint base that overrides the route's, for turns and side calls. */
   baseURL?: string
-  /** Deployment thinking policy; `disabled` limits every conversation request to `off`. */
-  thinking?: 'enabled' | 'disabled'
-  /** Default thinking effort (default `high`); `off` disables thinking per request. */
+  /** Reasoning efforts the selector offers (default `off`, `low`, `high`, `max`). */
+  reasoningEfforts?: ('off' | 'low' | 'high' | 'max')[]
+  /** Default reasoning effort (default `high`); must be one of {@link reasoningEfforts}. */
   reasoningEffort?: 'off' | 'low' | 'high' | 'max'
-  /** Default per-request output cap (default 256,000); a model's own cap and explicit request values win. */
+  /** Default per-request output cap (default 256,000); a catalog model's own cap wins. */
   maxTokens?: number
   /** Positive context capacity used when the selected model has no exact value (default 1,000,000). */
   defaultContextWindow?: number
-  /** Advisory models shown by discovery consumers; defaults to V4 Flash, V4 Pro, and V4 Flash Vision Exp. */
-  models?: DeepSeekCatalogModel[]
-  /** Maximum provider idle time while one stream read is outstanding (default five minutes). */
-  streamIdleTimeoutMs?: number
-  /** Maximum accumulated file-referenced image bytes per chat request (default 128 MiB). */
-  maxRequestFilesBytes?: number
-  /** Maximum accumulated base64 image payload after Files API fallback (default 20 MiB). */
-  maxInlineRequestImageBytes?: number
-  /** Maximum number of represented images per chat request (default 600). */
-  maxImagesPerRequest?: number
-  /** Raw-byte removal step after the request exceeds its file bound (default 64 MiB). */
-  imageOffloadByteQuantum?: number
-  /** Base64-byte removal step after inline fallback exceeds its bound (default 10 MiB). */
-  inlineImageOffloadByteQuantum?: number
-  /** Image-count removal step after the request exceeds its count bound (default 20). */
-  imageOffloadCountQuantum?: number
-  /** Maximum duration of one request-image Files API resolution (default one minute). */
-  filesApiTimeoutMs?: number
-  /** Explicit lifetime assigned to each uploaded image (default seven days). */
-  fileExpiresAfterSeconds?: number
-  /** Remaining lifetime below which an indexed file is replaced (default one hour). */
-  fileRefreshMarginSeconds?: number
-  /** Oldest harness-owned files deleted before one quota-recovery upload retry (default 100). */
-  fileQuotaCleanupBatch?: number
-  /** Provider-owned model-request retry policy; omission uses normal mode with five retries. */
-  retryPolicy?: RetryPolicyConfig
+  /** Advisory models shown by discovery consumers when no base URL override is requested; default empty. */
+  models?: GmCatalogModel[]
 }
 
-/** One optional model entry advertised by the direct-fetch adapter. */
-export interface DeepSeekCatalogModel {
+/** One optional model entry advertised by the adapter. */
+export interface GmCatalogModel {
   /** Wire model id accepted by the configured endpoint. */
   id: string
   /** Selector label; defaults to {@link id}. */
   name?: string
-  /** Optional selector detail for deployments with similar model variants. */
+  /** Optional selector detail. */
   description?: string
-  /** Known combined request/response context capacity; omitted when deployment metadata is unavailable. */
+  /** Known combined request/response context capacity. */
   contextWindow?: number
-  /** Per-request output cap for this model; omission falls back to the profile's {@link DeepSeekConnectionOptions.maxTokens}. */
+  /** Per-request output cap for this model; omission falls back to {@link Config.maxTokens}. */
   maxTokens?: number
   /** Accepted request modalities; omission is text-only. */
-  inputModalities?: ModelModality[]
-  /** Total-pixel budget for one deterministic request preview. */
-  imagePixelBudget?: number
-  /** Encoded-byte cap for one deterministic request preview. */
-  imageMaxBytes?: number
-  /** Provider detail tier; `low` uses the 512-by-512 total-pixel default. */
-  imageDetail?: 'auto' | 'low'
+  inputModalities?: ('text' | 'image')[]
 }
 ```
 
-Depends on: [`ModelModality`](../packages/llm/llm/src/index.js) · [`RetryPolicyConfig`](../packages/llm/llm/src/index.js)
-
-Source: [`packages/llm/llm-deepseek/src/index.js`](../packages/llm/llm-deepseek/src/index.js)
+Source: [`packages/llm/llm-gm/src/index.js`](../packages/llm/llm-gm/src/index.js)
 
 <a id="freddie-llm-retry"></a>
 

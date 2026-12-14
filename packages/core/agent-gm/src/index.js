@@ -1,11 +1,14 @@
 import z from '@freddie/schemastery'
 import { gmSettings, resolveProvider } from 'gm-lib'
 import { GmEngine } from './engine.js'
-import { toGmTools } from './messages.js'
+import { GmRoutes } from './routes.js'
+import { thinkingOff } from './transport.js'
 
-export { GmEngine } from './engine.js'
+export { GmEngine, usageOf } from './engine.js'
 export { toGmMessages, toGmTools } from './messages.js'
 export { MessageRecorder } from './recorder.js'
+export { GmRoutes } from './routes.js'
+export { thinkingOff } from './transport.js'
 
 export const name = 'agent-gm'
 export const inject = ['credentials']
@@ -21,14 +24,13 @@ export const Config = z.object({
 })
 
 export function apply(ctx, config) {
-  const routes = new Map(config.providers.map(route => [route.name, route]))
+  const routes = new GmRoutes(new Map(config.providers.map(route => [route.name, route])), ref => ctx.credentials.resolve(ref))
   const routeFor = async (provider, model) => {
-    const route = routes.get(provider)
-    if (route === undefined) throw new Error(`agent-gm: provider "${provider}" has no route in the plugin config`)
-    const hit = await ctx.credentials.resolve(route.credentialRef)
-    if (hit === undefined) throw new Error(`agent-gm: no API key for provider "${provider}"; store ${route.credentialRef} through the credentials service or export it in the launching environment`)
-    const resolved = resolveProvider(gmSettings({ baseUrl: route.baseUrl, model, protocol: route.protocol, apiKey: hit.value }))
-    return { provider: resolved, apiKey: hit.value }
+    const apiKey = await routes.apiKeyFor(provider)
+    const route = routes.route(provider)
+    return { provider: resolveProvider(gmSettings({ baseUrl: route.baseUrl, model, protocol: route.protocol, apiKey })), apiKey }
   }
-  ctx.provide('agentEngine', new GmEngine({ routeFor, transport: globalThis.fetch.bind(globalThis) }))
+  const engine = new GmEngine({ routeFor, transport: thinkingOff(globalThis.fetch.bind(globalThis)) })
+  engine.routes = routes
+  ctx.provide('agentEngine', engine)
 }

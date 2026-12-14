@@ -1662,7 +1662,7 @@
         "src/**/*.js"
       ]
     },
-    "packages/llm/llm-deepseek": {
+    "packages/llm/llm-gm": {
       "entries": {
         ".": "src/index.js"
       },

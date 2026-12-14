@@ -58,7 +58,6 @@
     "@freddie/freddie-fs-local": "*",
     "@freddie/freddie-fs-observation-policy": "*",
     "@freddie/freddie-llm": "*",
-    "@freddie/freddie-llm-deepseek": "*",
     "@freddie/freddie-sandbox": "*",
     "@freddie/freddie-session": "*",
     "@freddie/freddie-system-prompt": "*",

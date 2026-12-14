@@ -45,9 +45,10 @@ Here are some core packages that contribute to the Cordis tree.
 | [`core/tools`](subsystems/tools.md) | The scoped tool registry and guarded execution pipeline | `ctx.tools` |
 | [`core/agent`](subsystems/core.md) | The `Agent` interface, live registry, and `agent/*` events | `ctx.agents` |
 | [`core/agent-loop`](subsystems/core.md) | The default driver implementing that interface | `ctx.agentLoop` |
-| [`core/agent-gm`](../packages/core/agent-gm/README.md) | Optional engine: when loaded, the loop hands each step to gm-lib's engine instead of streaming from `ctx.llm` | `ctx.agentEngine` |
+| [`core/agent-gm`](../packages/core/agent-gm/README.md) | The engine every step is handed to: gm-lib's provider client with the freddie tools, the route table and the session-log recorder. The loop requires it | `ctx.agentEngine` |
 | [`core/scope`](subsystems/scope.md) | The per-agent scoped-registration primitive | library, no key |
-| [`llm/llm`](subsystems/llm-streaming.md) | Message and stream vocabulary plus the adapter seam | `ctx.llm` |
+| [`llm/llm`](subsystems/llm-streaming.md) | Message and stream vocabulary plus the adapter seam: model metadata for the request header, and the side-call stream (titles, compaction, review) | `ctx.llm` |
+| [`llm/llm-gm`](../packages/llm/llm-gm/README.md) | The `ctx.llm` provider over the agent-gm route (catalog, settings section, discovery, side-call stream) | registers on `ctx.llm` |
 
 ## Events
 
@@ -72,7 +73,7 @@ turn/start
      step/start
      append entered messages as user/message
      derive model history from the log
-     agent/request -> llm/stream -> assistant/chunk* -> assistant/message
+     agent/request -> agentEngine.step -> assistant/chunk* -> assistant/message
      tool/call* -> tools/pre-execute -> tools/execute -> tools/post-execute -> tool/result*
      step/end
      tools owe another request, or next-step input arrived -> claim -> next step
@@ -80,7 +81,7 @@ turn/start
 turn/end
 ```
 
-`turn/*`, `step/*`, `user/message`, `assistant/*`, and `tool/*` are durable session events; the rest are live extension points across three domains. `agent/pre-step`, `agent/request`, `llm/stream`, and the three `tools/*` events are waterfalls, whose listeners must call `next()` to delegate; `agent/turn-stopping` is serial and has no `next()`.
+`turn/*`, `step/*`, `user/message`, `assistant/*`, and `tool/*` are durable session events; the rest are live extension points across three domains. `agent/pre-step`, `agent/request`, `llm/stream` (side calls only), and the three `tools/*` events are waterfalls, whose listeners must call `next()` to delegate; `agent/turn-stopping` is serial and has no `next()`.
 
 Input reaches the driver through one inbox. Some messages wake it immediately; injected context waits in the inbox until another message does.
 
@@ -110,7 +111,7 @@ New behavior attaches to a documented extension point. Changing the loop itself 
 
 | Goal | Mechanism |
 |---|---|
-| Add a model provider | register its adapter on `ctx.llm` |
+| Add a model provider | add an `agent-gm` route (endpoint, protocol, credential reference) and register its metadata adapter on `ctx.llm` |
 | Add a model-facing capability | register on `ctx.tools`; its schema joins prompt assembly |
 | Give one session a different capability set | compose an agent preset; a service row there needs an `isolate` realm |
 | Add shell execution | register a `ctx.shell` backend; the local one spawns through `ctx.subprocess` |

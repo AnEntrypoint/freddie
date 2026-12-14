@@ -122,5 +122,5 @@ Every product feature maps to a listener on a documented extension point — the
 | UI (GUI; CLI emits JSONL) | listen `session/event` (assistant chunks, boundaries, tool activity); input → `followup()` |
 | Web Client Chat business node | register a `ConversationNodeDefinition` and `conversation.chat.node` keyed renderer |
 | SessionTelemetryBackend / replayable trace | `session/event` → JSONL; replay = `sessions.create(id, { seed })` |
-| Model adapters | `LlmAdapter` subclass via `registerAdapter` (`@freddie/freddie-llm-deepseek`) |
+| Model adapters | `LlmAdapter` subclass via `registerAdapter` (`@freddie/freddie-llm-gm`); turns run through `ctx.agentEngine` |
 | Plugin hot-reload | every registration is a `ctx.effect` → the framework's HMR just works |

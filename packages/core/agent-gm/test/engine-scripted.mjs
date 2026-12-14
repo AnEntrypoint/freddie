@@ -32,4 +32,7 @@ const usage = chunks.find(chunk => chunk.type === 'usage').usage
 assert.equal(usage.inputTokens, 60, 'prompt tokens exclude the cached 40')
 assert.equal(usage.cacheReadTokens, 40)
 assert.deepEqual(events.filter(event => event.type.startsWith('step/')).map(event => event.type), ['step/end', 'step/start'])
-console.log('engine over gm-lib: streamed arguments, cached tokens subtracted, tool result returned, two requests')
+const overflow = scriptedProvider([{ status: 400, error: 'This model\'s maximum context length is 1000 tokens' }])
+const overflowEngine = new GmEngine({ routeFor: async () => ({ provider: resolveProvider(fakeSettings()), apiKey: 'k' }), transport: overflow.fetch })
+await assert.rejects(() => overflowEngine.call({ provider: resolveProvider(fakeSettings()), apiKey: 'k', messages: [{ role: 'user', content: 'x' }], tools: [] }), error => error.code === 'CONTEXT_WINDOW_EXCEEDED' && error.failure.status === 400)
+console.log('engine over gm-lib: streamed arguments, cached tokens subtracted, tool result returned, two requests, context overflow classified')

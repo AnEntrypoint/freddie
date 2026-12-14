@@ -53,7 +53,7 @@
     "@freddie/freddie-goal-round-driver": "*",
     "@freddie/freddie-api-gateway": "*",
     "@freddie/freddie-llm": "*",
-    "@freddie/freddie-llm-deepseek": "*",
+    "@freddie/freddie-llm-gm": "*",
     "@freddie/freddie-llm-retry": "*",
     "@freddie/freddie-permission-presets": "*",
     "@freddie/freddie-plan-mode": "*",
