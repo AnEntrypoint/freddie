@@ -2,6 +2,7 @@ import { callModel } from 'gm-lib'
 import { CONTEXT_WINDOW_EXCEEDED_CODE, LlmError, isContextWindowExceededError } from '@freddie/freddie-llm'
 import { MessageRecorder, FINISH_KINDS } from './recorder.js'
 import { toGmMessages, toGmTools } from './messages.js'
+import { AttemptProbe } from './failure.js'
 
 export const usageOf = (raw) => {
   const cacheRead = raw.cacheReadTokens
@@ -48,9 +49,12 @@ export class GmEngine {
         recorder = new MessageRecorder(session, turn, step + modelStep, source)
         if (replace !== undefined) messages.splice(0, messages.length, ...toGmMessages(replace))
       }
+      const owned = modelStep === 0
+      const probe = new AttemptProbe()
       const reply = await this.call({
-        provider,
+        provider: owned ? { ...provider, retry: { ...provider.retry, attempts: 1 } } : provider,
         apiKey,
+        ...owned ? { fetch: probe.fetch(this.transport), onEvent: probe.onEvent } : {},
         system: request.system,
         messages,
         tools,
@@ -61,7 +65,7 @@ export class GmEngine {
           else if (delta.type === 'text_delta') recorder.text('text', delta.delta)
           else if (delta.type === 'tool_args_delta') recorder.toolInputDelta(delta.id ?? `index_${delta.index}`, delta.name, delta.delta)
         },
-      })
+      }).catch((error) => { throw owned && !signal?.aborted ? probe.classify(error) : error })
       recorder.usage(usageOf(reply.usage))
       if (reply.toolCalls.length === 0) {
         recorder.flush(finishKindOf(reply.stopReason))

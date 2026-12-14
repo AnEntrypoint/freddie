@@ -66,6 +66,6 @@ Retained blocks append to the next request and keep its earlier prefix reusable.
 
 - No `temperature`, `thinking: enabled` toggle, stop sequences or `x-freddie-*` headers on side calls; gm-lib's request body carries `max_tokens`, `reasoning_effort` and `tool_choice: auto` only.
 - No Files API or image upload; images are placeholders in side calls.
-- No stream idle watchdog; gm-lib's own retry applies.
+- No stream idle watchdog; side calls use gm-lib's own retry, since they sit outside the agent loop's `agent/request-error` retry boundary.
 - Only model discovery sends attribution headers.
 - Retry policy: this plugin supplies none, so `llm-retry` has no policy source.
