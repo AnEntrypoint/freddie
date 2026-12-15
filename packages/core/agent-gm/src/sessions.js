@@ -118,14 +118,40 @@ const timeOf = (record) => Date.parse(record.updatedAt)
 
 export class GmSessions {
   constructor(host, logger) {
+    this.host = host
     this.store = createSessionStore(host)
+    this.dir = host.sessionDir ?? `${host.workspace ?? '/workspace'}/.gm/sessions`
+    this.summaries = new Map()
     this.cwd = host.workspace
     this.logger = logger
     this.jobs = new Map()
   }
 
-  list() {
-    return this.store.list()
+  async ids() {
+    const { fsOp } = this.host
+    if (!(await fsOp({ op: 'exists', path: this.dir })).exists) return []
+    return (await fsOp({ op: 'list', path: this.dir })).entries.filter(name => name.endsWith('.json')).map(name => name.slice(0, -5))
+  }
+
+  async scan(wanted = () => true) {
+    const { fsOp } = this.host
+    const ids = await this.ids()
+    const chosen = ids.filter(wanted)
+    const stats = await Promise.all(chosen.map(id => fsOp({ op: 'stat', path: `${this.dir}/${id}.json` })))
+    const summaries = await Promise.all(chosen.map(async (id, at) => {
+      const revision = `${stats[at].size}:${stats[at].mtimeMs}`
+      const cached = this.summaries.get(id)
+      if (cached?.revision === revision) return cached.summary
+      const only = payload => (payload.path === this.dir ? (payload.op === 'list' ? { entries: [`${id}.json`] } : { exists: true }) : fsOp(payload))
+      const [summary] = await createSessionStore({ ...this.host, fsOp: only }, this.dir).list()
+      this.summaries.set(id, { revision, summary })
+      return summary
+    }))
+    return { ids, records: summaries.filter(Boolean).sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)) || (a.id < b.id ? 1 : -1)) }
+  }
+
+  async list() {
+    return (await this.scan()).records
   }
 
   load(id) {

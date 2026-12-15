@@ -433,26 +433,25 @@ class WorkspaceRegistry extends Service {
   }
 
   async indexHeaders(headers) {
-    for (const header of headers) await this.indexHeader(header)
-  }
-
-  async indexHeader(header) {
-    this.headers.set(header.id, header)
-    this.sessionPaths.delete(header.id)
-    if (header.cwd === undefined) {
-      this.invalidSessionPaths.set(header.id, 'header has no cwd')
-      return
+    const resolutions = new Map()
+    for (const { cwd } of headers) {
+      if (cwd !== undefined && !resolutions.has(cwd)) resolutions.set(cwd, resolveCwd(cwd))
     }
-    try {
-      const path = await realpathNormalize(header.cwd)
-      if (!(await stat(path)).isDirectory()) {
-        this.invalidSessionPaths.set(header.id, `cwd '${header.cwd}' is not a directory`)
-        return
+    await Promise.all(resolutions.values())
+    for (const header of headers) {
+      this.headers.set(header.id, header)
+      this.sessionPaths.delete(header.id)
+      if (header.cwd === undefined) {
+        this.invalidSessionPaths.set(header.id, 'header has no cwd')
+        continue
+      }
+      const { path, invalid } = await resolutions.get(header.cwd)
+      if (invalid !== undefined) {
+        this.invalidSessionPaths.set(header.id, invalid)
+        continue
       }
       this.sessionPaths.set(header.id, path)
       this.invalidSessionPaths.delete(header.id)
-    } catch {
-      this.invalidSessionPaths.set(header.id, `cwd '${header.cwd}' does not resolve`)
     }
   }
 
@@ -519,6 +518,16 @@ class WorkspaceRegistry extends Service {
     })
     this.operationTail = result.then(() => {}, () => {})
     return result
+  }
+}
+
+async function resolveCwd(cwd) {
+  try {
+    const path = await realpathNormalize(cwd)
+    if (!(await stat(path)).isDirectory()) return { invalid: `cwd '${cwd}' is not a directory` }
+    return { path }
+  } catch {
+    return { invalid: `cwd '${cwd}' does not resolve` }
   }
 }
 
