@@ -56,6 +56,16 @@
   background: var(--freddie-alias-interactive-bg-hover);
 }
 
+.freddie-button__danger {
+  border: 1px solid var(--freddie-alias-border-l2);
+  background: transparent;
+  color: var(--freddie-alias-state-error-primary);
+}
+
+.freddie-button__danger:hover:not(:disabled) {
+  background: var(--freddie-alias-interactive-bg-hover-danger);
+}
+
 .freddie-button__toolbar {
   background: var(--freddie-alias-button-tool-bar-fill);
 }

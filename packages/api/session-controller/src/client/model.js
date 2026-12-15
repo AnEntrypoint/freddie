@@ -147,6 +147,10 @@ export class ClientSessionModel extends Service {
     return this.call('rename', [request])
   }
 
+  delete(request) {
+    return this.call('delete', [request])
+  }
+
   fork(request) {
     return this.call('fork', [request])
   }

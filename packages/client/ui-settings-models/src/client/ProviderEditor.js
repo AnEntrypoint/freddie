@@ -144,7 +144,7 @@ class FreddieProviderEditor extends HTMLElement {
       }
     }
     if (this.#props.credentialOnly !== true && node !== undefined && settingsPath.length === 0) {
-      const sectionError = schema.validate(node, next)
+      const sectionError = schema.validate(node, schema.compose(namespace.base, next))
       if (sectionError !== undefined) return sectionError
     }
     const ops = this.#props.credentialOnly === true

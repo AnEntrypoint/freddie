@@ -94,6 +94,7 @@ export const TYPERT_REMOTE = {
     descriptor('workspaceController', 'workspace', 'insertBefore', insertBeforeRequest, workspaceOrder),
     descriptor('workspaceController', 'workspace', 'insertSessionBefore', insertSessionBeforeRequest, oneWorkspace),
     descriptor('workspaceController', 'workspace', 'archiveSession', archiveSessionRequest, archivedSessions),
+    descriptor('workspaceController', 'workspace', 'unarchiveSession', archiveSessionRequest, archivedSessions),
     descriptor('directoryPickerController', 'directoryPicker', 'pick', undefined, pickedPath, true),
     descriptor('directoryPickerController', 'directoryPicker', 'list', browseListRequest, directoryListing, true),
     descriptor('directoryPickerController', 'directoryPicker', 'createDirectory', createDirectoryRequest, createdDirectory),

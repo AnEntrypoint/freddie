@@ -18,6 +18,7 @@ const DISPOSED_INITIATOR_MESSAGE = 'agent initiator scope is disposed'
 
 class AgentRegistry extends Service {
   store = new Map()
+  handles = new Map()
   factory
   initiators = new AsyncLocalStorage()
   initiatorRuns = new AsyncLocalStorage()
@@ -92,14 +93,26 @@ class AgentRegistry extends Service {
     const ownerCtx = this.ctx
     const { target } = this.requireFactory()
     const receiver = getTraceable(ownerCtx, target)
-    return Reflect.apply(target.createAgent, receiver, [ownerCtx, options])
+    return this.trackHandle(await Reflect.apply(target.createAgent, receiver, [ownerCtx, options]))
   }
 
   async resume(options) {
     const ownerCtx = this.ctx
     const { target } = this.requireFactory()
     const receiver = getTraceable(ownerCtx, target)
-    return Reflect.apply(target.resume, receiver, [ownerCtx, options])
+    return this.trackHandle(await Reflect.apply(target.resume, receiver, [ownerCtx, options]))
+  }
+
+  trackHandle(handle) {
+    if (typeof handle?.dispose === 'function') this.handles.set(handle.agent.id, handle)
+    return handle
+  }
+
+  async release(id) {
+    const handle = this.handles.get(id)
+    if (handle === undefined || this.store.get(id)?.agent !== handle.agent) return false
+    await handle.dispose()
+    return true
   }
 
   register(agent) {
@@ -144,6 +157,7 @@ class AgentRegistry extends Service {
     entry.detachRequested = false
     if (this.store.get(entry.id) !== entry) return
     this.store.delete(entry.id)
+    this.handles.delete(entry.id)
     if (!entry.announced) return
     this.emitDisposed(entry)
   }

@@ -8,6 +8,8 @@ const css = {
   close: 'freddie-modal__close',
   description: 'freddie-modal__description',
   body: 'freddie-modal__body',
+  status: 'freddie-modal__status',
+  error: 'freddie-modal__error',
   footer: 'freddie-modal__footer',
 }
 export default css

@@ -52,6 +52,9 @@ class SessionController extends TypertRemoteService {
     ctx.on('session/disposed', (session) => {
       ctx.emit('api-session/removed', session.id)
     })
+    ctx.on('session/deleted', (sessionId) => {
+      ctx.emit('api-session/removed', sessionId)
+    })
     const publishAgentAvailability = ({ agent }) => {
       if (ctx.sessions.get(agent.id) === agent.session) {
         ctx.emit('api-session/added', this.listState.summaryFor(agent.session))
@@ -181,6 +184,10 @@ class SessionController extends TypertRemoteService {
     return this.commands.invoke('rename', request)
   }
 
+  delete(request) {
+    return this.commands.invoke('delete', request)
+  }
+
   fork(request) {
     return this.commands.invoke('fork', request)
   }
@@ -263,6 +270,12 @@ Remote('create')(SessionController.prototype.create, {
 })
 Remote('rename')(SessionController.prototype.rename, {
   name: 'rename',
+  private: false,
+  static: false,
+  addInitializer: (fn) => { fn.call(Object.create(SessionController.prototype)) },
+})
+Remote('delete')(SessionController.prototype.delete, {
+  name: 'delete',
   private: false,
   static: false,
   addInitializer: (fn) => { fn.call(Object.create(SessionController.prototype)) },

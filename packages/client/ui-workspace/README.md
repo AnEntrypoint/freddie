@@ -29,6 +29,7 @@ None; this package neither assembles nor sends a provider request.
 ## Known Limitations and Deferred Work
 
 - **No fuzzy content search or event deep links** — the content backend uses literal token/phrase matching, and selecting a result opens the Session rather than the matching event.
-- **No Session deletion or unarchive control** — sessions can be archived, but archived sessions have no viewing or unarchive surface, and Workspace registration deletion does not delete Sessions.
+- **Workspace registration deletion does not delete Sessions** — only the per-row **Delete session** action removes a Session and its log.
+- **Session deletion cascades through owned children only** — the confirm dialog counts the row's subagent and superagent-peer descendants (`ownedSessionDescendants`) and always sends `cascade: true`; forks are independent and survive. A running session or running descendant is refused by the Host and the dialog shows the stop-first message. The `Archived (n)` disclosure at the bottom of the tree lists archived sessions with **Unarchive session** and **Delete session**; it is hidden while a search query is active.
 - **Pending user interaction is not aggregated into collapsed groups** — a waiting row inside a collapsed group lights no group-header indicator and becomes visible only after that group is expanded.
 - **Native folder selection depends on the local Host carrier** — under the `-native` composition, in-process or remote browser deployments cannot open a local operating-system dialog; platform failures are shown in a retryable modal. Remote-capable picking is the `-browse` composition's in-app flow.

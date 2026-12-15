@@ -114,6 +114,15 @@ export class SessionPreparations {
     return 'discarded'
   }
 
+  discardForDelete(id) {
+    const entry = this.entries.get(id)
+    if (entry === undefined) return
+    if (entry.phase === 'committing' || entry.phase === 'reserved') {
+      throw new Error(`cannot delete session "${id}" while its persisted preparation is reserved`)
+    }
+    this.remove(entry)
+  }
+
   assertWritable(id) {
     const phase = this.entries.get(id)?.phase
     if (phase === 'committing' || phase === 'reserved') {

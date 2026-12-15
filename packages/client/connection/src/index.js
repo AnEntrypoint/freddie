@@ -94,6 +94,7 @@ const WORKSPACE_FILESYSTEM = [
   'workspace.insertBefore',
   'workspace.insertSessionBefore',
   'workspace.archiveSession',
+  'workspace.unarchiveSession',
 ]
 
 const HOST_CODE_ACTIVATION = [
@@ -146,6 +147,7 @@ const UNPINNED_BY_DECISION = Object.freeze([
   'session.updateQueue',
   'session.selectModel',
   'session.rename',
+  'session.delete',
   'session.follow',
   'session.control',
   'session.history',

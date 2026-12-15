@@ -14,7 +14,7 @@ export class GmAdapter extends LlmAdapter {
   }
 
   providerInfo(provider) {
-    return { id: provider, name: this.displayName }
+    return { id: provider, name: this.options().displayName ?? this.displayName }
   }
 
   listModels(provider) {

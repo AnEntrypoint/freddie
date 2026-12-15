@@ -155,6 +155,22 @@ export class JsonlSessionPersistence extends SessionPersistence {
   }
 
 
+  delete(id) {
+    return this.coordinator.delete(id)
+  }
+
+  async deleteStored(id) {
+    await this.ensureRootEncoding()
+    const entry = this.headerIndex.byId(id)
+    clearTimeout(this.sealTimers.get(id))
+    this.sealTimers.delete(id)
+    this.sealMarkCleared.delete(id)
+    if (entry === undefined) return false
+    await rm(join(this.root, entry.key), { recursive: true, force: true })
+    this.headerIndex.drop([entry.key])
+    return true
+  }
+
   async loadStored(id, signal) {
     signal?.throwIfAborted()
     await this.ensureRootEncoding()

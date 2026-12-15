@@ -161,6 +161,18 @@ export function deriveFlat(
   return rows.map(session => sessionNode(session, descendants))
 }
 
+export function deriveArchived(list, archivedSessionIds) {
+  const descendants = indexSubagentDescendants(list.byId)
+  const rows = []
+  for (const id of archivedSessionIds) {
+    const s = list.byId[id]
+    if (s === undefined || s.origin === 'subagent' || s.blank) continue
+    rows.push(s)
+  }
+  rows.sort(byRecency)
+  return rows.map(session => sessionNode(session, descendants))
+}
+
 export function deriveSearchResults(
   list,
   workspaces,

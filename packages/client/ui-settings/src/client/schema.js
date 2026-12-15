@@ -41,6 +41,15 @@ export class SettingsSchemaService extends Service {
     }
   }
 
+  compose(base, user) {
+    if (user === undefined) return base
+    if (typeof base !== 'object' || base === null || Array.isArray(base)) return user
+    if (typeof user !== 'object' || user === null || Array.isArray(user)) return user
+    const merged = { ...base }
+    for (const [key, value] of Object.entries(user)) merged[key] = key in merged ? this.compose(merged[key], value) : value
+    return merged
+  }
+
   nodeAtPath(root, path) {
     let node = root
     for (const key of path) {

@@ -2,14 +2,22 @@ import { applyDiff, createElement as h } from '@freddie/webjsx'
 import clsx from 'clsx'
 import {
   Button, IconCloseFill14, IconPersonalizationOutline16,
-  IconProjectAddOutline16, IconSearchOutline16, renderMenu,
-  renderModal, renderTooltip,
+  IconProjectAddOutline16, IconSearchOutline16, IconTriangleRightFill14, renderMenu,
+  renderConfirmModal, renderModal, renderTooltip,
   defineElement,
 } from '@freddie/freddie-client-ui-primitives'
-import { deriveFlat, deriveGroups, deriveSearchResults, UNGROUPED_KEY } from './tree.js'
+import { ownedSessionDescendants } from '@freddie/freddie-client-runtime/client'
+import { deriveArchived, deriveFlat, deriveGroups, deriveSearchResults, UNGROUPED_KEY } from './tree.js'
 import {
   FreddieProjectRowItem, FreddieSessionNodeItem, SearchResultItem,
 } from './rows/Rows.js'
+
+function deleteDescription(target, t) {
+  if (target.kind === 'workspace') return t('delete.desc', { name: target.title })
+  return target.childCount === 0
+    ? t('delete.session.desc', { name: target.title })
+    : t(`delete.session.descChildren.${target.childCount === 1 ? 'one' : 'other'}`, { name: target.title, n: target.childCount })
+}
 
 function cachedRowItem(cache, tag, rowId, props) {
   let el = cache.get(rowId)
@@ -321,7 +329,7 @@ class FreddieSessionTree extends HTMLElement {
     if (props === null) return
     const {
       useSessions, startSession, open, forkSession, workspaces, archivedSessionIds,
-      onRenameRequest, onDeleteRequest, onSessionRename, onSessionArchive,
+      onRenameRequest, onDeleteRequest, onSessionRename, onSessionArchive, onSessionDelete,
       insertWorkspaceBefore, orderBy,
       groupExpansion, setGroupExpanded,
       sessionOrderByAccount, sessionUpdatedAtByAccount, syncSessionOrderAccount, home, t,
@@ -550,6 +558,7 @@ class FreddieSessionTree extends HTMLElement {
                     onRename: onSessionRename,
                     onFork: forkSession,
                     onArchive: onSessionArchive,
+                    onDelete: onSessionDelete,
                     drag: dragProps,
                     t,
                   }
@@ -660,7 +669,7 @@ class FreddieFlatList extends HTMLElement {
     const props = this.#props
     if (props === null) return
     const {
-      useSessions, open, forkSession, onSessionRename, onSessionArchive, archivedSessionIds,
+      useSessions, open, forkSession, onSessionRename, onSessionArchive, onSessionDelete, archivedSessionIds,
       orderBy, sessionOrderByAccount, sessionUpdatedAtByAccount, syncSessionOrderAccount, t,
     } = props
     const list = useSessions(s => s)
@@ -717,6 +726,7 @@ class FreddieFlatList extends HTMLElement {
               onRename: onSessionRename,
               onFork: forkSession,
               onArchive: onSessionArchive,
+              onDelete: onSessionDelete,
               flat: true,
               drag: {
                 start: () => {
@@ -881,6 +891,9 @@ class FreddieWorkspaceBrowser extends HTMLElement {
   #deleteTarget = null
   #deleting = false
 
+  #archivedOpen = false
+  #archivedNodeCache = new Map()
+
   #renameModal = null
   #sessionRenameModal = null
   #deleteModal = null
@@ -1040,6 +1053,63 @@ class FreddieWorkspaceBrowser extends HTMLElement {
     })
   }
 
+  #onSessionUnarchive = (sessionId) => {
+    const props = this.#props
+    if (props === null) return
+    props.unarchiveSession(sessionId).catch((reason) => {
+      console.warn('session unarchive rejected:', reason)
+    })
+  }
+
+  #onSessionDelete = (sessionId) => {
+    const props = this.#props
+    if (props === null) return
+    const list = props.useSessions(state => state)
+    const summary = list.byId[sessionId]
+    this.#deleteTarget = {
+      kind: 'session',
+      sessionId,
+      title: summary === undefined || summary.blank ? props.t('session.new') : summary.displayTitle,
+      childCount: ownedSessionDescendants(list.byId, sessionId).length,
+    }
+    this.#deleteError = null
+    this.#render()
+  }
+
+  #renderArchived({ list, archivedSessionIds, open, t }) {
+    const rows = deriveArchived(list, archivedSessionIds)
+    pruneRowCache(this.#archivedNodeCache, rows.map(node => node.id))
+    if (rows.length === 0) return null
+    const expanded = this.#archivedOpen
+    const now = Date.now()
+    return h('div', {class: css.archived ?? '', role: 'group', 'aria-label': t('archived.aria'), 'data-archived-sessions': ''},
+      h('button', {
+        type: 'button',
+        class: css.archivedToggle ?? '',
+        'aria-expanded': String(expanded),
+        onclick: () => { this.#archivedOpen = !this.#archivedOpen; this.#render() },
+      },
+        h('span', {class: clsx(css.archivedChevron, expanded && css.archivedChevronOpen)}, h(IconTriangleRightFill14, {size: 10})),
+        t('archived.toggle', { n: rows.length }),
+      ),
+      expanded && h('div', {class: css.archivedList ?? '', role: 'tree'},
+        rows.map(node => h('div', {key: node.id, style: 'display:contents'},
+          SessionNodeItem(this.#archivedNodeCache, node.id, {
+            node,
+            accountKey: 'archived',
+            currentId: list.current,
+            now,
+            onOpen: open,
+            onUnarchive: this.#onSessionUnarchive,
+            onDelete: this.#onSessionDelete,
+            archived: true,
+            t,
+          }),
+        )),
+      ),
+    )
+  }
+
   #closeRename() {
     if (this.#renaming) return
     this.#renameTarget = null
@@ -1115,12 +1185,21 @@ class FreddieWorkspaceBrowser extends HTMLElement {
     this.#deleteCommittedId = null
     this.#deleteError = null
     this.#render()
-    props.deleteWorkspace(deleteTarget.workspaceId).then(() => {
-      this.#deleteCommittedId = deleteTarget.workspaceId
-      this.#render()
-    }).catch((reason) => {
+    const settled = deleteTarget.kind === 'session'
+      ? props.deleteSession(deleteTarget.sessionId).then(() => {
+        this.#deleting = false
+        this.#deleteTarget = null
+        this.#render()
+      })
+      : props.deleteWorkspace(deleteTarget.workspaceId).then(() => {
+        this.#deleteCommittedId = deleteTarget.workspaceId
+        this.#render()
+      })
+    settled.catch((reason) => {
       this.#deleting = false
-      this.#deleteError = reason instanceof Error ? reason.message : String(reason)
+      this.#deleteError = reason?.code === 'session-running'
+        ? props.t('delete.session.running')
+        : reason instanceof Error ? reason.message : String(reason)
       this.#render()
     })
   }
@@ -1144,6 +1223,7 @@ class FreddieWorkspaceBrowser extends HTMLElement {
       this.#sessionListEl = FlatList(this.#sessionListEl, {
         useSessions, open, forkSession,
         onSessionRename: this.#onSessionRename, onSessionArchive: this.#onSessionArchive,
+        onSessionDelete: this.#onSessionDelete,
         archivedSessionIds,
         orderBy,
         sessionOrderByAccount,
@@ -1158,6 +1238,7 @@ class FreddieWorkspaceBrowser extends HTMLElement {
       useSessions,
       onSessionRename: this.#onSessionRename,
       onSessionArchive: this.#onSessionArchive,
+      onSessionDelete: this.#onSessionDelete,
       forkSession,
       workspaces,
       groupExpansion,
@@ -1181,7 +1262,7 @@ class FreddieWorkspaceBrowser extends HTMLElement {
         this.#render()
       },
       onDeleteRequest: (workspaceId, title) => {
-        this.#deleteTarget = { workspaceId, title }
+        this.#deleteTarget = { kind: 'workspace', workspaceId, title }
         this.#deleteError = null
         this.#render()
       },
@@ -1478,6 +1559,9 @@ class FreddieWorkspaceBrowser extends HTMLElement {
               sessionOrderByAccount, sessionUpdatedAtByAccount, actions, workspaces,
               groupExpansion, startSession, insertWorkspaceBefore, insertSessionBefore, home, t,
             })),
+          wide && normalizedQuery === '' && this.#renderArchived({
+            list: useSessions(state => state), archivedSessionIds, open, t,
+          }),
         ),
       )
     )
@@ -1560,33 +1644,18 @@ class FreddieWorkspaceBrowser extends HTMLElement {
       ],
     })
 
-    this.#deleteModal = renderModal(this.#deleteModal, {
+    this.#deleteModal = renderConfirmModal(this.#deleteModal, {
       open: deleteTarget !== null,
       onClose: () => { this.#closeDelete() },
+      onConfirm: () => { this.#confirmDelete() },
       closeLabel: t('close'),
-      title: t('delete.workspace'),
-      ...(deleteTarget === null
-        ? {}
-        : { description: t('delete.desc', { name: deleteTarget.title }) }),
-      footer: [
-        h(Button, {variant: 'outline', disabled: deleting, onclick: () => { this.#closeDelete() }}, t('cancel')),
-        h(Button, {
-          variant: 'outline',
-          class: css.deleteAction ?? '',
-          disabled: deleting,
-          onclick: () => { this.#confirmDelete() },
-        },
-          t('delete.workspace'),
-        ),
-      ],
-      children: [
-        ...(deleting
-          ? [h('div', {class: css.deleteStatus ?? '', role: 'status'}, t('delete.pending'))]
-          : []),
-        ...(deleteError !== null
-          ? [h('div', {class: css.renameError ?? '', role: 'alert'}, deleteError)]
-          : []),
-      ],
+      title: deleteTarget?.kind === 'session' ? t('delete.session') : t('delete.workspace'),
+      ...(deleteTarget === null ? {} : { description: deleteDescription(deleteTarget, t) }),
+      cancelLabel: t('cancel'),
+      confirmLabel: deleteTarget?.kind === 'session' ? t('delete.session') : t('delete.workspace'),
+      pending: deleting,
+      pendingLabel: deleteTarget?.kind === 'session' ? t('delete.session.pending') : t('delete.pending'),
+      error: deleteError,
     })
   }
 }

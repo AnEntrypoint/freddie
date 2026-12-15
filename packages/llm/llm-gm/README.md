@@ -11,7 +11,7 @@ Requires `llm` and `agentEngine`. Load it after `agent-gm`.
 | Key | Default | Effect |
 | --- | --- | --- |
 | `provider` | required | agent-gm route name this plugin fronts |
-| `displayName` | `provider` | label in selectors |
+| `displayName` | `provider` | label in selectors and the Models page; changing it live re-lists the provider and re-registers the adapter under the new label |
 | `apiKeyEnv` | route's `credentialRef` | credential reference; overrides the route for turns and side calls |
 | `baseURL` | route's `baseUrl` | endpoint base; overrides the route for turns and side calls |
 | `reasoningEfforts` | `off, low, high, max` | efforts the selector offers |

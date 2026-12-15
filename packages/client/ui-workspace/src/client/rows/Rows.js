@@ -35,6 +35,7 @@ function sameSessionRowView(a, b) {
     && (a.currentId === x.id) === (b.currentId === y.id)
     && a.accountKey === b.accountKey && a.flat === b.flat && a.t === b.t
     && a.onOpen === b.onOpen && a.onRename === b.onRename && a.onFork === b.onFork && a.onArchive === b.onArchive
+    && a.onDelete === b.onDelete && a.onUnarchive === b.onUnarchive && a.archived === b.archived
     && (a.drag === undefined) === (b.drag === undefined)
     && a.drag?.active === b.drag?.active && a.drag?.marker === b.drag?.marker
     && timeLabel(x.updatedAt, a.now, a.t) === timeLabel(y.updatedAt, b.now, b.t)
@@ -297,7 +298,10 @@ export class FreddieSessionNodeItem extends HTMLElement {
   #render() {
     const props = this.#props
     if (props === null) return
-    const { node, currentId, now, onOpen, onRename, onFork, onArchive, drag, flat = false, t } = props
+    const {
+      node, currentId, now, onOpen, onRename, onFork, onArchive, onDelete, onUnarchive, archived = false,
+      drag, flat = false, t,
+    } = props
     const row = node
     const title = displayTitle(node, t)
     const selected = node.id === currentId
@@ -305,13 +309,20 @@ export class FreddieSessionNodeItem extends HTMLElement {
     const primaryStatus = statuses[0]
     const showStatus = primaryStatus.state !== 'done' || row.completed
     const menuOpen = this.#menuOpen
+    const deleteItem = { id: 'delete', label: t('menu.deleteSession'), icon: h(IconTrashOutline16), danger: true }
     const sessionMenuItems = node.readOnly === true
       ? []
-      : [
-        { id: 'rename', label: t('rename'), icon: h(IconEditOutline16) },
-        { id: 'fork', label: t('menu.fork'), icon: h(IconBranchOutline16) },
-        { id: 'archive', label: t('menu.archiveSession'), icon: h(IconArchiveOutline20, {size: 16}) },
-      ]
+      : archived
+        ? [
+          { id: 'unarchive', label: t('menu.unarchiveSession'), icon: h(IconArchiveOutline20, {size: 16}) },
+          deleteItem,
+        ]
+        : [
+          { id: 'rename', label: t('rename'), icon: h(IconEditOutline16) },
+          { id: 'fork', label: t('menu.fork'), icon: h(IconBranchOutline16) },
+          { id: 'archive', label: t('menu.archiveSession'), icon: h(IconArchiveOutline20, {size: 16}) },
+          deleteItem,
+        ]
     const ownRow = (
       h('div', {
         class: clsx(
@@ -372,6 +383,8 @@ export class FreddieSessionNodeItem extends HTMLElement {
                 if (id === 'rename') onRename(node.id, row.title)
                 if (id === 'fork') onFork(node.id)
                 if (id === 'archive') onArchive(node.id)
+                if (id === 'unarchive') onUnarchive(node.id)
+                if (id === 'delete') onDelete(node.id)
                 this.#render()
               },
               portal: true,

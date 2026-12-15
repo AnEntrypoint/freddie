@@ -94,6 +94,8 @@ class SessionProjectionCache extends Service {
       }, this.config.writeIntervalMs)
     })
 
+    this.ctx.on('session/deleted', id => this.requireTable().delete(id))
+
     this.ctx.on('session/disposed', (session) => {
       void this.flushSoft(session, 'detach')
       this.markClean(session)

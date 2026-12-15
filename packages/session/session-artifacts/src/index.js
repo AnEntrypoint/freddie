@@ -120,6 +120,10 @@ class SessionArtifactsService extends TypertRemoteService {
       return capture === undefined ? decision : { kind: 'enter', messages: [...decision.messages, capture] }
     }, { prepend: true })
     ctx.on('session/event', session => { this.scheduleCheckpoint(session.header.id) })
+    ctx.on('session/deleted', sessionId => this.enqueue(sessionId, async () => {
+      await this.table.delete(sessionId)
+      await this.checkpointTable.delete(sessionId)
+    }))
     ctx.inject(['sessionProjections'], projectionCtx => {
       projectionCtx.sessionProjections.register(sessionArtifactsProjection)
     })

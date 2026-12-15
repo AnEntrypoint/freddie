@@ -25,6 +25,13 @@ const css = {
   lineLabel: 'freddie-superagentTree__lineLabel',
   lineText: 'freddie-superagentTree__lineText',
   lineLive: 'freddie-superagentTree__lineLive',
+  iconButton: 'freddie-superagentTree__iconButton',
+  rowActions: 'freddie-superagentTree__rowActions',
+  rowActionsOpen: 'freddie-superagentTree__rowActionsOpen',
+  archived: 'freddie-superagentTree__archived',
+  archivedToggle: 'freddie-superagentTree__archivedToggle',
+  archivedRow: 'freddie-superagentTree__archivedRow',
+  archivedKind: 'freddie-superagentTree__archivedKind',
   empty: 'freddie-superagentTree__empty',
   error: 'freddie-superagentTree__error',
 }

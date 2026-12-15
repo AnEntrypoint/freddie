@@ -1152,6 +1152,12 @@ export const SERVICE_API = [
         parameters: [{ name: 'signal', description: 'optional cancellation for backend snapshot-listing work.' }],
         returns: 'one header and opaque revision per materialized session without loading full logs.',
       },
+      {
+        signature: 'delete(id: SessionId): Promise<boolean>',
+        description: 'Remove one stored session for good, serialized with that id\'s other writes. Rejects while the session is live; resolves `false` for an unknown id. Announces `session/deleted` (parallel) once the backing store is gone so derived state can be cleaned up.',
+        parameters: [{ name: 'id', description: 'the persisted session to delete.' }],
+        returns: 'whether a stored session was removed.',
+      },
     ],
   },
   {
@@ -2212,6 +2218,12 @@ export const SERVICE_API = [
         signature: 'archiveSession(sessionId: SessionId): Promise<void>',
         description: 'Archive one session durably. The session must exist (live or in session persistence); its workspace accounting — or lack of one — is irrelevant. An already archived id resolves without writing.',
         parameters: [{ name: 'sessionId', description: 'The session to archive.' }],
+        returns: 'resolution after durability.',
+      },
+      {
+        signature: 'unarchiveSession(sessionId: SessionId): Promise<void>',
+        description: 'Remove one session from the archive set. An id that is not archived resolves without writing.',
+        parameters: [{ name: 'sessionId', description: 'The session to restore to grouping surfaces.' }],
         returns: 'resolution after durability.',
       },
       {

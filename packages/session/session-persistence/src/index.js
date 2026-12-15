@@ -25,6 +25,10 @@ export class SessionPersistence extends Service {
     return Promise.reject(new Error('this session persistence backend does not expose raw artifacts'))
   }
 
+  delete(_id) {
+    return Promise.reject(new Error('this session persistence backend does not support deleting sessions'))
+  }
+
   async prepare(id, signal) {
     signal?.throwIfAborted()
     const loaded = await this.load(id)

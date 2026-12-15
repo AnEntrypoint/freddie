@@ -97,6 +97,7 @@ function resultSymbol(method) {
 const COMMAND_DOCS = {
   create: ['SessionCreateRequest', 'SessionCreateValue', 'Create or idempotently adopt one ordinary Session.'],
   rename: ['SessionRenameRequest', 'SessionRenameValue', 'Normalize and append one user-owned Session title.'],
+  delete: ['SessionDeleteRequest', 'SessionDeleteValue', 'Delete one stored Session, and with cascade its owned child Sessions; refused while any is running.'],
   fork: ['SessionForkRequest', 'SessionForkValue', 'Create one ordinary Session from a completed-turn prefix of another.'],
   prompt: ['SessionPromptRequest', 'SessionPromptValue', 'Deliver one user prompt to a Session\'s Agent.'],
   attachment: ['SessionAttachmentRequest', 'SessionAttachmentValue', 'Read one durable image after proving the Session log references it.'],
@@ -110,6 +111,8 @@ const COMMAND_DECLARATIONS = {
   SessionCreateValue: 'export interface SessionCreateValue { readonly sessionId: string; readonly agentPreset?: string; }',
   SessionRenameRequest: 'export interface SessionRenameRequest { readonly sessionId: string; readonly title: string; }',
   SessionRenameValue: 'export interface SessionRenameValue { readonly title: string; readonly seq: number; }',
+  SessionDeleteRequest: 'export interface SessionDeleteRequest { readonly sessionId: string; readonly cascade?: boolean; }',
+  SessionDeleteValue: 'export interface SessionDeleteValue { readonly sessionId: string; readonly deletedSessionIds: readonly string[]; }',
   SessionForkRequest: 'export interface SessionForkRequest { readonly sessionId: string; readonly atSeq?: number; }',
   SessionForkValue: 'export interface SessionForkValue { readonly sessionId: string; }',
   SessionPromptRequest: 'export interface SessionPromptRequest { readonly sessionId: string; readonly content: readonly { readonly type: string; readonly text?: string; readonly [key: string]: unknown }[]; readonly mode?: string; readonly clientTimeZone?: string; }',

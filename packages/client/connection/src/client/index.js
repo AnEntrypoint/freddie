@@ -45,7 +45,7 @@ export function apply(ctx) {
   }
   const handle = {
     api,
-    isLoopback: pageLocation === undefined || isLoopbackHostname(pageLocation.hostname),
+    isLoopback: transport?.isLoopback ?? (pageLocation === undefined || isLoopbackHostname(pageLocation.hostname)),
     hostDescription: {
       getSnapshot: () => description,
       subscribe: (listener) => {

@@ -161,6 +161,43 @@ const CASES = [
       same((await persistence.load('a')).events.length, 6, 'appending to the child did not change the parent')
     },
   },
+  {
+    name: 'delete removes one stored session for good: it leaves the listing and a reopened backend, announces session/deleted once, spares the others, and an unknown id reports false',
+    async run({ open }) {
+      const first = await open()
+      const deleted = []
+      first.persistence.ctx.on('session/deleted', (id) => { deleted.push(id) })
+      await first.persistence.create(header('a'))
+      await first.persistence.create(header('b'))
+      await first.persistence.append('a', closedTurn(0, 1))
+      await first.persistence.append('b', closedTurn(0, 1))
+      check(await first.persistence.delete('a') === true, 'deleting a stored session reports true')
+      same(deleted, ['a'], 'one session/deleted event names the deleted id')
+      check(await first.persistence.delete('a') === false, 'deleting it again reports false')
+      check(await first.persistence.delete('nobody') === false, 'an unknown id reports false')
+      same(deleted, ['a'], 'a refused or repeated delete announces nothing')
+      same((await first.persistence.list()).map(entry => entry.id), ['b'], 'the listing drops only the deleted session')
+      check(await rejected(() => first.persistence.load('a')) !== undefined, 'the deleted session no longer loads')
+      await first.abandon()
+      const second = await open()
+      same((await second.persistence.list()).map(entry => entry.id), ['b'], 'a backend reopened over the same storage still lacks the deleted session')
+      same(signature((await second.persistence.load('b')).events), ['0:turn/start', '1:turn/end'], 'the surviving session is intact')
+    },
+  },
+  {
+    name: 'a deleted id can start a new, empty session, and delete refuses a session that is still live',
+    async run({ open }) {
+      const { persistence } = await open()
+      await persistence.create(header('a'))
+      await persistence.append('a', closedTurn(0, 1))
+      await persistence.delete('a')
+      await persistence.create(header('a', { createdAt: 1700000000500 }))
+      await persistence.append('a', closedTurn(0, 7))
+      same((await persistence.load('a')).events[0].data.turn, 7, 'the recreated session holds only its own events')
+      persistence.ctx.sessions.create('live', { meta: { cwd: '/proj/conformance' } })
+      check(await rejected(() => persistence.delete('live')) !== undefined, 'a live session is not deleted')
+    },
+  },
 ]
 
 export const CONFORMANCE_CASES = CASES.map(({ name, needs }) => ({ name, needs }))

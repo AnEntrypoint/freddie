@@ -85,6 +85,7 @@ class MessageFeedbackService extends TypertRemoteService {
   constructor(ctx, config) {
     super(ctx, 'messageFeedback')
     this.maxNoteBytes = resolveMaxNoteBytes(config.maxNoteBytes)
+    ctx.on('session/deleted', sessionId => this.enqueue(sessionId, () => this.requireTable().delete(sessionId)))
   }
 
   async [Service.init]() {
