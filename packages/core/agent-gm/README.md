@@ -10,7 +10,7 @@ Agent engine over gm-lib. Loading this plugin registers `ctx.agentEngine`, which
 - Tool calls are recorded from the reply, claimed by id, and run through the loop's `runToolCall`; their results go back to the model as `tool` messages. Between model replies the engine writes `step/end`, runs compaction, runs the header callback and writes `step/start`; the request the header callback returns supplies the tools, system prompt and reasoning effort of every later reply in the step, so a tool or prompt section registered mid-turn reaches the model on the next reply.
 - `toGmMessages` and `toGmTools` convert freddie messages and tool definitions to gm-lib's shapes; `usageOf` maps the usage gm-lib already normalised (`inputTokens` excluding cached tokens, optional cache and reasoning fields) to freddie's, with zero defaults; it is not gm-lib's `usageOf`, which maps the raw OpenAI or Anthropic usage object.
 - `thinkingOff(transport)` wraps `fetch`: a JSON body with `reasoning_effort: 'off'` is sent as `thinking: {type: 'disabled'}` without `reasoning_effort`.
-- The plugin injects `credentials`. The provider routes come from the plugin config (`providers`; `name`, `baseUrl`, `credentialRef` are used; `models` and `protocol` are accepted for page configs and unused by the engine).
+- The plugin injects `credentials`. The provider routes come from the plugin config (`providers`; `name`, `baseUrl`, `credentialRef` are used; `aliases` are further provider names that resolve to the same route and share its live overrides, so a saved session that recorded an earlier provider name keeps working; `models` and `protocol` are accepted for page configs and unused by the engine).
 
 ## Shared sessions with gm-lib
 

@@ -7,16 +7,21 @@ export class GmRoutes {
     this.overrides = new Map()
   }
 
+  canonical(provider) {
+    return this.routes.get(provider)?.name ?? provider
+  }
+
   route(provider) {
     const base = this.routes.get(provider)
-    const live = this.overrides.get(provider)?.()
+    const live = this.overrides.get(this.canonical(provider))?.()
     return base === undefined || live === undefined ? base : { ...base, ...live }
   }
 
   override(provider, resolve) {
     if (!this.routes.has(provider)) throw new Error(`agent-gm: provider "${provider}" has no route in the plugin config`)
-    this.overrides.set(provider, resolve)
-    return () => void this.overrides.delete(provider)
+    const key = this.canonical(provider)
+    this.overrides.set(key, resolve)
+    return () => void this.overrides.delete(key)
   }
 
   async apiKeyFor(provider) {

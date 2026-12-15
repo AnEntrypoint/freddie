@@ -18,6 +18,7 @@ export const inject = ['credentials']
 export const Config = z.object({
   providers: z.array(z.object({
     name: z.string().required(),
+    aliases: z.array(z.string()).default([]),
     baseUrl: z.string().required(),
     protocol: z.union(['openai-chat-completions', 'anthropic-messages']).default('openai-chat-completions'),
     models: z.array(z.string()),
@@ -26,7 +27,7 @@ export const Config = z.object({
 })
 
 export function apply(ctx, config) {
-  const routes = new GmRoutes(new Map(config.providers.map(route => [route.name, route])), ref => ctx.credentials.resolve(ref))
+  const routes = new GmRoutes(new Map(config.providers.flatMap(route => [route.name, ...route.aliases].map(key => [key, route]))), ref => ctx.credentials.resolve(ref))
   const routeFor = async (provider, model) => {
     const apiKey = await routes.apiKeyFor(provider)
     const route = routes.route(provider)
