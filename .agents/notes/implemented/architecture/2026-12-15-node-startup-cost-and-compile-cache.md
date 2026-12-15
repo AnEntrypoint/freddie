@@ -29,4 +29,13 @@ Status: implemented
 
 ## Consequences
 
-Measured medians, five to ten interleaved runs per row, are in the pull request description; the largest single saving is the compile cache. The first launch in a fresh `$FREDDIE_HOME` pays no extra wall time and writes about 5 MB. `hmr` starts watching later, so an edit in the first second after the URL line is not reloaded. A host that sets `NODE_DISABLE_COMPILE_CACHE` or has an unwritable home runs as before (the unwritable case prints one stderr line). What remains is module loading (resolution, link, compile) and the plugin applies on one thread; the web profile still polls the watched `src/` directories (`usePolling: true`), which costs about 14% of a core while idle.
+Medians of ten interleaved runs on a shared 4-core box (this branch against origin/main, `node scripts/bench-startup.mjs --runs 10 --compare`; ms, wall):
+
+| Surface | Base | Now |
+| --- | --- | --- |
+| web cold (fresh home) | 1434 | 1002 |
+| web warm (cache primed) | 1219 | 700 |
+| headless cold | 818 | 785 |
+| headless warm | 699 | 632 |
+
+Peak RSS fell from 194 to 162 MB (web) and 168 to 153 MB (headless). The largest single saving is the compile cache. The first launch in a fresh `$FREDDIE_HOME` pays no extra wall time and writes about 5 MB. `hmr` starts watching later, so an edit in the first second after the URL line is not reloaded. A host that sets `NODE_DISABLE_COMPILE_CACHE` or has an unwritable home runs as before (the unwritable case prints one stderr line). What remains is module loading (resolution, link, compile) and the plugin applies on one thread; the web profile still polls the watched `src/` directories (`usePolling: true`), which costs about 14% of a core while idle.
