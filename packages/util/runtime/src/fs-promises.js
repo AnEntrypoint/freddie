@@ -20,6 +20,7 @@ export const realpath = fsPromises.realpath
 export const rename = fsPromises.rename
 export const rm = fsPromises.rm
 export const stat = fsPromises.stat
+export const statfs = fsPromises.statfs
 export const symlink = fsPromises.symlink
 export const truncate = fsPromises.truncate
 export const unlink = fsPromises.unlink
