@@ -8,7 +8,7 @@ A function plugin: `name`, `inject = ['superagent', 'systemPrompt', 'tools']`, `
 
 ## Results and render intent
 
-Every tool declares a complete output schema and renders compact text for `start` and `instruct` and indented JSON for the rest. `status` always answers `{peers: [...]}` (one entry when a name is given). `instruct` returns `{name, exitCode, text, stderr}`. The `presentCall` presenters are pure in `args`: card `generic`, a title naming the peer, kind `read` for the read-only verbs and `other` for the rest, and the folder or prompt as `rawInput` for `start` and `instruct`.
+Every tool declares a complete output schema and renders compact text for `start` and `instruct` and indented JSON for the rest. `status` always answers `{peers: [...]}` (one entry when a name is given); each peer's `subagents` is `{open, running, closed}`. `instruct` returns `{name, exitCode, text, stderr}`. The `presentCall` presenters are pure in `args`: card `generic`, a title naming the peer, kind `read` for the read-only verbs and `other` for the rest, and the folder or prompt as `rawInput` for `start` and `instruct`.
 
 ## Model Experience
 
@@ -35,7 +35,7 @@ Two system-prompt sections. `superagent:orchestrate` is the `ORCHESTRATE_RULES` 
 ##### Peer addendum
 
 ```markdown
-In this deployment every peer is a Freddie session in its project folder. The user sees each one in the session list under this chat and can open it, read its transcript and its subagents, and type into it. A send arrives in the peer as a message from this chat and its turn is a real turn there. A peer that is busy may be busy because the user is typing in it; read its status and leave it alone. Peers have the same tools as any Freddie session, including delegation to subagents, which status counts under the peer.
+In this deployment every peer is a Freddie session in its project folder. The user sees each one in the session list under this chat and can open it, read its transcript and its subagents, and type into it. A send arrives in the peer as a message from this chat and its turn is a real turn there. A peer that is busy may be busy because the user is typing in it; read its status and leave it alone. Peers have the same tools as any Freddie session, including delegation to subagents, which status counts under the peer as open, running and closed. Reuse what already exists: read status before you instruct, send new work to the peer you have rather than starting another, and tell a peer to continue with the subagents it already has instead of asking it for a fresh sweep or a new set of subagents on every cycle. A cycle reads state; it never needs a new peer or new subagents. When a peer reports many open subagents, ask it to close the finished ones.
 ```
 
 #### Token effect

@@ -23,6 +23,12 @@ function plural(t, key, n) {
   return t(`${key}.${n === 1 ? 'one' : 'other'}`, { n })
 }
 
+function subagentCount(project, t) {
+  return project.retiredSubagents === 0
+    ? plural(t, 'counts.subagent', project.subagents.length)
+    : t('counts.subagentSplit', { open: project.openSubagents, done: project.retiredSubagents })
+}
+
 function rootSummary(root, t) {
   const parts = [plural(t, 'counts.project', root.projects.length)]
   const running = root.runningProjects + root.runningSubagents
@@ -82,10 +88,11 @@ class FreddieSuperagentTree extends HTMLElement {
     return [
       h('div', {
         key: node.id,
-        class: clsx(css.row, css.subagentRow, currentId === node.id && css.selected),
+        class: clsx(css.row, css.subagentRow, node.retired && css.subagentRetired, currentId === node.id && css.selected),
         style: `--depth: ${depth}`,
         role: 'treeitem',
         'data-superagent-node': 'subagent',
+        ...node.retired ? { 'data-retired': 'true' } : {},
         'data-node-id': node.id,
         'aria-selected': String(currentId === node.id),
         tabindex: '0',
@@ -122,7 +129,7 @@ class FreddieSuperagentTree extends HTMLElement {
         project.runningSubagents > 0
           ? h('span', { class: css.badge }, t('counts.running', { n: project.runningSubagents }))
           : expandable
-            ? h('span', { class: css.badgeQuiet }, plural(t, 'counts.subagent', project.subagents.length))
+            ? h('span', { class: css.badgeQuiet }, subagentCount(project, t))
             : null,
       ),
       h('div', {

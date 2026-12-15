@@ -8,7 +8,7 @@ The sidebar Superagent section: every root chat with the project sessions it ope
 
 - **Roots** are rows whose `agentPreset` equals `rootPreset` and whose origin is not `subagent`, in list order. A root with no prompt yet shows `New root chat`.
 - **Projects** are rows whose `parentId` is a root and whose `projectionValues.superagent` is set (the projection of [`freddie-superagent`](../../superagent/superagent/README.md)). They sort by name and show the folder name, a busy dot, the last prompt the root sent, and the peer's latest reply, which doubles as live progress while the peer runs. A project's hover title is its folder.
-- **Subagents** are `origin: 'subagent'` rows under a project (or under another subagent), shown with their title, busy dot and a running count on the project row.
+- **Subagents** are `origin: 'subagent'` rows under a project (or under another subagent), shown with their title, busy dot and a running count on the project row. A subagent the parent closed (listed in the parent's `projectionValues.subagentRetirement.retired`, see [open-child bounds](../../subagent/subagent/README.md#open-child-bounds)) is drawn dimmed and counted as done: with none running the project badge reads `3 open, 12 done` instead of `15 subagents`.
 
 Dots use the shared `StateDot`: running, waiting for the user, errored, idle. A row opens its session; chevrons collapse a root, a project or a subagent with children (kept per element, not persisted). New rows appear as `host/session-added` frames and projection pushes arrive, with no refresh.
 

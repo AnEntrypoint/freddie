@@ -122,6 +122,8 @@ export default class Superagent extends Service {
     if (!await isDirectory(folder)) throw new SuperagentError(`not a directory: ${folder}`, 'NO_DIR')
     const peers = await this.peersOf(root)
     if (peers.has(name)) throw new SuperagentError(`peer ${name} already exists`, 'EXISTS')
+    const occupant = [...peers.values()].find(peer => resolve(peer.dir) === folder)
+    if (occupant !== undefined) throw new SuperagentError(`peer ${occupant.name} already works in ${folder}; instruct it instead of starting another`, 'DIR_IN_USE')
     const session = SessionId(`peer-${name}-${randomUUID().slice(0, 8)}`)
     const agent = await this.ctx.apiProxy.openSession({
       sessionId: session,
@@ -179,7 +181,11 @@ export default class Superagent extends Service {
       busy: agent !== undefined && agent.status === 'running',
       turns: turns.length,
       ...last === undefined ? {} : { lastTurn: { at: last.at, exitCode: last.exitCode } },
-      subagents: { total: children.length, running: children.filter(child => child.activity === 'running').length },
+      subagents: {
+        open: children.filter(child => child.kind === 'child' && !child.retired).length,
+        running: children.filter(child => child.kind === 'child' && child.activity === 'running').length,
+        closed: children.filter(child => child.kind === 'child' && child.retired).length,
+      },
     }
   }
 
