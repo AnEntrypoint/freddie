@@ -15,6 +15,10 @@ The view is a `conversation.view` entry (id `workspace-files`, tab label "Files"
 
 Text is placed in a `<pre>` as a text node; file content is never assigned as HTML. Markdown is shown as source text: the chat Markdown renderer is deliberately not reused, so a file previews as written. Images render through an `<img>` whose source is a `blob:` URL, revoked when the file, session or view changes. Known binary extensions and files the host reports as `workspace-file/not-text` show "Binary file, N. No preview is available."
 
+## Reveal
+
+The plugin provides the `workspaceFilesReveal` service (`request(sessionId, path)`, `take(sessionId)`, `subscribe(sessionId, listener)`). The chat view's `openFile` requests a cwd-relative path on hosts that cannot open files natively; the Files view of that session expands each ancestor directory, selects the file and previews it, whether the view was already mounted or mounts afterwards. A request is consumed once.
+
 ## States
 
 Each of these has its own readable state, exposed as `data-files-state` on the view and `data-preview-state` on the preview pane:

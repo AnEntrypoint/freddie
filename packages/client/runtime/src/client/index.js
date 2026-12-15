@@ -18,7 +18,7 @@ export { TerminalActivityStore } from './sessions/terminal-activity.js'
 export { SessionProvideChannel } from './sessions/provide.js'
 export { createScope } from './agents/scope.js'
 export { DirectoryBrowseError, SessionDeleteError, WorkspaceCreateError, WorkspaceRuntime } from './workspaces/service.js'
-export { abbreviateHomePath, resolveWorkspacePath } from './workspaces/path.js'
+export { abbreviateHomePath, relativeInside, resolveWorkspacePath } from './workspaces/path.js'
 export { createSnapshotStore, defineStore, shallowEqual, singleFlight } from './contract/store.js'
 export {
   EMPTY_CHAT_SNAPSHOT, EMPTY_CONVERSATION_VIEWS, toAssistantBlock, toAssistantBlocks,
