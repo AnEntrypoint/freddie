@@ -1,15 +1,8 @@
-import TurndownService from 'turndown'
-import { gfm } from '@joplin/turndown-plugin-gfm'
+import { createRequire } from '@freddie/freddie-runtime/module'
 import { defineTool } from '@freddie/freddie-tools'
 import { assertNever } from '@freddie/freddie-llm'
 
-const turndown = new TurndownService({
-  headingStyle: 'atx',
-  codeBlockStyle: 'fenced',
-  bulletListMarker: '-',
-})
-turndown.use(gfm)
-turndown.remove(['script', 'style', 'noscript'])
+const require = createRequire(import.meta.url)
 
 function renderTableCell(content, index) {
   const prefix = index === 0 ? '| ' : ' '
@@ -33,24 +26,40 @@ function tableBorder(cell) {
   return '---'
 }
 
-turndown.addRule('tableCellWithoutSpanExpansion', {
-  filter: ['th', 'td'],
-  replacement(content, node) {
-    const cell = node
-    const row = cell.parentNode
-    return renderTableCell(content, Array.prototype.indexOf.call(row.childNodes, cell))
-  },
-})
-turndown.addRule('tableRowWithoutSpanExpansion', {
-  filter: 'tr',
-  replacement(content, node) {
-    const row = node
-    const border = isTableHeadingRow(row)
-      ? Array.from(row.cells, (cell, index) => renderTableCell(tableBorder(cell), index)).join('')
-      : ''
-    return `\n${content}${border.length > 0 ? `\n${border}` : ''}`
-  },
-})
+let turndown
+
+function markdownConverter() {
+  if (turndown !== undefined) return turndown
+  const TurndownService = require('turndown')
+  const { gfm } = require('@joplin/turndown-plugin-gfm')
+  const service = new TurndownService({
+    headingStyle: 'atx',
+    codeBlockStyle: 'fenced',
+    bulletListMarker: '-',
+  })
+  service.use(gfm)
+  service.remove(['script', 'style', 'noscript'])
+  service.addRule('tableCellWithoutSpanExpansion', {
+    filter: ['th', 'td'],
+    replacement(content, node) {
+      const cell = node
+      const row = cell.parentNode
+      return renderTableCell(content, Array.prototype.indexOf.call(row.childNodes, cell))
+    },
+  })
+  service.addRule('tableRowWithoutSpanExpansion', {
+    filter: 'tr',
+    replacement(content, node) {
+      const row = node
+      const border = isTableHeadingRow(row)
+        ? Array.from(row.cells, (cell, index) => renderTableCell(tableBorder(cell), index)).join('')
+        : ''
+      return `\n${content}${border.length > 0 ? `\n${border}` : ''}`
+    },
+  })
+  turndown = service
+  return service
+}
 
 export function parseFetchArgs(args) {
   if (args.url.trim().length === 0) throw new Error('url must be a non-empty string')
@@ -154,8 +163,9 @@ function renderBody(body, maxInputChars) {
   switch (body.kind) {
     case 'html':
       if (exceedsConversionDepth(content)) return { text: content, sourceTruncated }
+      const converter = markdownConverter()
       try {
-        return { text: turndown.turndown(content), sourceTruncated }
+        return { text: converter.turndown(content), sourceTruncated }
       } catch {
         return { text: content, sourceTruncated }
       }
