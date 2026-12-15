@@ -63,7 +63,7 @@ Append-only.
 ## Known Limitations and Deferred Work
 
 - **The orchestrate rules are gm-flavoured** — they name `gm gate`, `specs/` and queue files, which a Freddie root has no tool for; a gm-lib split of the generic dispatcher rules from the gm host rules would remove the mismatch.
-- **Tool descriptions inherit gm wording** — `stop` says "by its recorded process" and `cycle` lists gate tickets; Freddie's `stop` cancels the turn and `cycle` returns peers and host memory.
+- **Tool descriptions inherit gm wording** — `stop` says "by its recorded process" while Freddie's `stop` cancels the turn. `cycle` now returns the full dispatch state its description promises (peers, gate, specs, queues, decisions, host).
 - **The preset needs the host service** — the `superagent` row of the web-app bundle provides `ctx.superagent`; in a profile without it this plugin stays unmounted and a root session has no dispatch tools.
 - **One `instruct` blocks until the peer is idle** — a peer that spawns background work after its answer keeps running; its settlement notice starts a later peer turn the root only sees through `status`, `journal` or the UI.
 - **`stop` and a second `instruct` cannot overlap a running `instruct`** — agent-gm runs one assistant message's tool calls one at a time, so a root never issues `stop` while its own `instruct` is still waiting; `BUSY` and a `stop` that cancels a running peer fire only when the peer's turn was started elsewhere (the UI, another root, a settlement notice) or by an earlier `instruct` that timed out. Concurrent dispatch needs concurrency-safe batching in the agent-gm engine first.
