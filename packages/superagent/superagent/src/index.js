@@ -305,6 +305,7 @@ export default class Superagent extends Service {
       queues[file.slice(0, -3)] = text === undefined ? 0 : text.split('\n').filter(line => /^\d+\. /.test(line)).length
     }))
     const decisions = decisionsText === undefined ? [] : decisionsText.split('\n').filter(line => /^- D\d+ /.test(line))
+    const unmeasured = ['swap', 'orphans']
     let disk
     try {
       const stats = await statfs(cwd)
@@ -314,6 +315,7 @@ export default class Superagent extends Service {
       }
     } catch {
       disk = { totalMb: 0, freeMb: 0 }
+      unmeasured.push('disk')
     }
     return {
       peers,
@@ -331,6 +333,8 @@ export default class Superagent extends Service {
         disk,
         orphans: [],
         cwd: basename(cwd),
+        runtime: typeof window === 'undefined' ? 'node' : 'browser',
+        unmeasured,
       },
     }
   }

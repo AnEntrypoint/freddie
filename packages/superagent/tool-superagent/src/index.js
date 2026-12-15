@@ -121,6 +121,8 @@ const OUTPUTS = {
           },
           orphans: { type: 'array', required: true, items: { type: 'string' } },
           cwd: { type: 'string', required: true },
+          runtime: { type: 'string', required: true },
+          unmeasured: { type: 'array', required: true, items: { type: 'string' } },
         },
       },
     },
