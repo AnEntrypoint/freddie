@@ -15,6 +15,7 @@ const runs = Number(option('runs', 5))
 const surface = option('surface', 'all')
 const mode = option('mode', 'both')
 const nodeArgs = option('node-args', '').split(' ').filter(Boolean)
+const niceness = option('nice', undefined)
 
 const median = values => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]
 
@@ -84,7 +85,8 @@ async function once({ profile, home, keepHome, settleMs = 0, bin }) {
     ? ['--profile', 'web', '--port', String(port), '--no-open']
     : ['--profile', 'headless', 'say hi']
   started = performance.now()
-  const child = spawn(process.execPath, [...nodeArgs, bin, ...args], {
+  const command = niceness === undefined ? [process.execPath, [...nodeArgs, bin, ...args]] : ['nice', ['-n', niceness, process.execPath, ...nodeArgs, bin, ...args]]
+  const child = spawn(command[0], command[1], {
     cwd: workspace,
     env: { PATH: process.env.PATH, LANG: 'C.UTF-8', HOME: join(work, 'home-dir'), FREDDIE_HOME: freddieHome, DEEPSEEK_API_KEY: 'stub', DEEPSEEK_BASE_URL: `http://127.0.0.1:${server.address().port}`, ...(process.env.FREDDIE_BENCH_ENV ? JSON.parse(process.env.FREDDIE_BENCH_ENV) : {}) },
     stdio: ['ignore', 'pipe', 'pipe'],

@@ -13,8 +13,6 @@ import * as os from 'node:os'
 import * as workerThreads from 'node:worker_threads'
 import * as asyncHooks from 'node:async_hooks'
 import * as vm from 'node:vm'
-import http from 'node:http'
-import https from 'node:https'
 import zlib from 'node:zlib'
 import * as inspector from 'node:inspector'
 import * as stringDecoder from 'node:string_decoder'
@@ -23,6 +21,9 @@ import * as timersPromises from 'node:timers/promises'
 import * as net from 'node:net'
 import dnsPromises from 'node:dns/promises'
 import process from 'node:process'
+
+const http = process.getBuiltinModule('node:http')
+const https = process.getBuiltinModule('node:https')
 
 export const nodeRuntime = {
   fs,
