@@ -10,6 +10,7 @@ export const en = {
   'counts.running': '{n} running',
   'counts.subagent.one': '1 subagent',
   'counts.subagent.other': '{n} subagents',
+  'counts.subagentSplit': '{open} open, {done} done',
   'node.expand': 'Expand',
   'node.collapse': 'Collapse',
   'peer.prompt': 'Prompt',

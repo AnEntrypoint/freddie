@@ -13,6 +13,7 @@ import {
 import { assertSubagentMaxDepth } from './depth.js'
 import { seedDescriptorTurn } from './descriptor-seed.js'
 import { SubagentError } from './error.js'
+import { recordRetirement, retiredChildIds } from './retirement.js'
 
 
 
@@ -30,6 +31,15 @@ import { SubagentError } from './error.js'
 
 function disposalOf(activation) {
   return activation.disposal
+}
+
+function tooManyChildren(open, max) {
+  return new SubagentError(
+    `${open} ${open === 1 ? 'subagent is' : 'subagents are'} already open for this session (the limit is ${max}). `
+    + 'Reuse one with send_message (list_agents shows them), or close one you are finished with using close_agent, '
+    + 'before starting another.',
+    'TOO_MANY_CHILDREN',
+  )
 }
 
 function settlementSummary(childId, stopReason) {
@@ -72,6 +82,10 @@ export class SubagentContinuationManager {
   locks = new ChildLock()
   ownerCtx
   closingScopes = new Map()
+  admissions = new ChildLock()
+  opening = new Map()
+  bounds = new Map()
+  idleTimers = new Map()
   draining = false
 
   constructor(ctx, host, setupRegistry) {
@@ -82,20 +96,57 @@ export class SubagentContinuationManager {
     this.ownerCtx = scope.ctx
     ctx.on('agent/disposed', ({ agent }) => {
       this.closingScopes.delete(agent)
+      this.bounds.delete(agent.id)
     })
     ctx.effect(function* () {
       yield scope.dispose
       yield () => this.drain()
+      yield () => {
+        for (const childId of [...this.idleTimers.keys()]) this.cancelIdleRetire(childId)
+      }
     }.bind(this), 'subagents.continuations()')
   }
 
   async startContinuable(spec) {
+    const parent = spec.request.parent
+    this.assertAdmitting(parent)
+    const childId = spec.childId ?? SessionId(randomUUID())
+    if (spec.bounds === undefined) return this.establishContinuable(spec, childId)
+    const release = await this.admit(parent, childId, spec.bounds, spec.signal)
+    try {
+      return await this.establishContinuable(spec, childId)
+    } finally {
+      release()
+    }
+  }
+
+  admit(parent, childId, bounds, signal) {
+    this.bounds.set(parent.id, bounds)
+    return this.admissions.run(parent.id, async () => {
+      signal.throwIfAborted()
+      this.assertAdmitting(parent)
+      const reserved = this.opening.get(parent.id) ?? new Set()
+      const rows = await this.host.listChildren(parent.id, signal)
+      signal.throwIfAborted()
+      const open = rows.filter(row => row.kind === 'child' && row.mode === 'continuable'
+        && !row.retired && !reserved.has(row.id))
+      const count = open.length + reserved.size
+      if (count >= bounds.maxChildren) throw tooManyChildren(count, bounds.maxChildren)
+      this.armUntracked(parent.id, open, bounds.idleRetireMs)
+      reserved.add(childId)
+      this.opening.set(parent.id, reserved)
+      return () => {
+        reserved.delete(childId)
+        if (reserved.size === 0 && this.opening.get(parent.id) === reserved) this.opening.delete(parent.id)
+      }
+    })
+  }
+
+  async establishContinuable(spec, childId) {
     const request = spec.request
     const parent = request.parent
-    this.assertAdmitting(parent)
     const persistence = this.requirePersistence()
     assertSubagentMaxDepth(request.maxDepth)
-    const childId = spec.childId ?? SessionId(randomUUID())
     this.assertChildIdAvailable(childId)
     const childDepth = resolveChildDepth(parent, request.maxDepth)
     const agentProvider = request.agentOptions?.provider ?? parent.options.provider
@@ -162,6 +213,90 @@ export class SubagentContinuationManager {
 
   async followup(parent, childId, content, options) {
     this.assertAdmitting(parent)
+    const reopening = this.isRetired(parent, childId)
+    const bounds = this.bounds.get(parent.id)
+    const release = reopening && bounds !== undefined
+      ? await this.admit(parent, childId, bounds, options.signal)
+      : undefined
+    try {
+      const messageId = await this.deliverFollowup(parent, childId, content, options)
+      this.cancelIdleRetire(childId)
+      if (reopening) recordRetirement(parent, childId, false)
+      return messageId
+    } finally {
+      release?.()
+    }
+  }
+
+  async retire(parent, childId, signal) {
+    this.assertAdmitting(parent)
+    if (this.ctx.agents.get(parent.id) !== parent) {
+      throw new SubagentError(
+        `closing subagent "${childId}" requires the exact live parent agent`,
+        'UNAUTHORIZED',
+      )
+    }
+    const rows = await this.host.listChildren(parent.id, signal)
+    signal.throwIfAborted()
+    const row = rows.find(candidate => candidate.kind === 'child' && candidate.id === childId)
+    if (row === undefined || row.mode !== 'continuable') {
+      throw new SubagentError(`"${childId}" is not one of your subagents`, 'UNKNOWN_CHILD')
+    }
+    this.cancelIdleRetire(childId)
+    if (row.retired) return
+    await this.drainChildren(parent, [childId])
+    recordRetirement(parent, childId, true)
+  }
+
+  isRetired(parent, childId) {
+    const projections = this.ctx.get('sessionProjections')
+    if (projections === undefined) return false
+    return retiredChildIds(projections.snapshot(parent.session).values).has(childId)
+  }
+
+  armUntracked(parentId, rows, idleRetireMs) {
+    for (const row of rows) {
+      if (row.kind === 'child' && row.mode === 'continuable' && !row.retired && !this.activations.has(row.id)) {
+        this.armIdleRetire(parentId, row.id, idleRetireMs)
+      }
+    }
+  }
+
+  observeOpen(parentId, rows) {
+    const bounds = this.bounds.get(parentId)
+    if (bounds !== undefined) this.armUntracked(parentId, rows, bounds.idleRetireMs)
+  }
+
+  armIdleRetire(parentId, childId, idleRetireMs) {
+    if (idleRetireMs === 0 || this.draining || this.idleTimers.has(childId)) return
+    const stop = this.ctx.effect(() => {
+      const timer = setTimeout(() => { this.retireIdle(parentId, childId) }, idleRetireMs)
+      if (typeof timer === 'object') timer.unref?.()
+      return () => clearTimeout(timer)
+    }, 'subagents.idleRetire()')
+    this.idleTimers.set(childId, stop)
+  }
+
+  cancelIdleRetire(childId) {
+    const stop = this.idleTimers.get(childId)
+    if (stop === undefined) return
+    this.idleTimers.delete(childId)
+    stop()
+  }
+
+  retireIdle(parentId, childId) {
+    this.cancelIdleRetire(childId)
+    const parent = this.ctx.agents.get(parentId)
+    if (parent === undefined || this.activations.has(childId)
+      || this.closingTeardownFor(parent) !== undefined || this.isRetired(parent, childId)) return
+    try {
+      recordRetirement(parent, childId, true)
+    } catch (error) {
+      this.ctx.logger.warn(`subagent "${childId}" idle retirement was not recorded: ${errorChain(error)}`)
+    }
+  }
+
+  async deliverFollowup(parent, childId, content, options) {
     while (true) {
       const live = await this.locks.run(childId, async () => {
         const activation = this.activations.get(childId)
@@ -669,6 +804,11 @@ export class SubagentContinuationManager {
         }
         try {
           await settling.done
+          this.armIdleRetire(
+            activation.parentSession,
+            activation.childId,
+            this.bounds.get(activation.parentSession)?.idleRetireMs ?? 0,
+          )
         } catch (error) {
           this.ctx.logger.warn(
             `subagent "${activation.childId}" activation teardown failed: ${errorChain(error)}`,

@@ -226,16 +226,20 @@ export async function apply(ctx, config) {
     return loading
   }
 
-  const qualifies = (entryName) => {
-    if (configured.has(entryName)) return true
+  const mountedEntryNames = () => {
+    const names = new Set()
     for (const entry of ctx.loader.entries()) {
-      if (entry.options.name === entryName && entry.fiber !== undefined && !entry.disabled) return true
+      if (entry.fiber !== undefined && !entry.disabled) names.add(entry.options.name)
     }
-    return false
+    return names
   }
 
-  const processOne = (entryName) => {
-    if (!qualifies(entryName)) {
+  const qualifies = (entryName, mounted) => {
+    return configured.has(entryName) || (mounted ?? mountedEntryNames()).has(entryName)
+  }
+
+  const processOne = (entryName, mounted) => {
+    if (!qualifies(entryName, mounted)) {
       const dispose = registered.get(entryName)
       if (dispose !== undefined) {
         registered.delete(entryName)
@@ -258,10 +262,11 @@ export async function apply(ctx, config) {
 
   const flush = (onError) => {
     const tasks = []
+    const mounted = mountedEntryNames()
     for (const entryName of [...dirty]) {
       dirty.delete(entryName)
       try {
-        const task = processOne(entryName)
+        const task = processOne(entryName, mounted)
         if (task !== undefined) tasks.push(task.catch((error) => { onError(toError(error)) }))
       } catch (error) {
         onError(toError(error))

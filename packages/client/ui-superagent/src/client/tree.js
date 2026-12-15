@@ -1,7 +1,12 @@
 const byName = (a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0)
 const bySpawn = (a, b) => (a.updatedAt !== b.updatedAt ? a.updatedAt - b.updatedAt : a.id < b.id ? -1 : 1)
 
+function retiredIdsOf(summary) {
+  return new Set(summary.projectionValues?.subagentRetirement?.retired ?? [])
+}
+
 function subagentNodes(list, parentId, seen) {
+  const retired = retiredIdsOf(list.byId[parentId])
   const nodes = []
   for (const id of list.ids) {
     const summary = list.byId[id]
@@ -13,6 +18,7 @@ function subagentNodes(list, parentId, seen) {
       title: summary.displayTitle,
       running: summary.running,
       errored: summary.errored === true,
+      retired: retired.has(id),
       updatedAt: summary.updatedAt,
       children,
       runningCount: (summary.running ? 1 : 0) + children.reduce((n, child) => n + child.runningCount, 0),
@@ -37,6 +43,8 @@ function peerNode(list, summary) {
     lastPrompt: peer.lastPrompt,
     reply: peer.reply,
     subagents,
+    openSubagents: subagents.filter(node => !node.retired).length,
+    retiredSubagents: subagents.filter(node => node.retired).length,
     runningSubagents: subagents.reduce((n, node) => n + node.runningCount, 0),
   }
 }

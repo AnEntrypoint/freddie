@@ -9,6 +9,7 @@ import SubagentActivationSetupRegistry from './activation-setup-registry.js'
 import { listChildren as listSubagentChildren, listDescendants as listSubagentDescendants } from './list-children.js'
 import { snapshotSubagentDescriptor } from './descriptor.js'
 import { subagentIdentityProjectionDefinition, subagentTimingProjectionDefinition } from './projection.js'
+import { subagentRetirementProjectionDefinition } from './retirement.js'
 import { process } from '@freddie/freddie-runtime/process'
 
 export { AssistantOutputFold, finalAssistantOutput } from './assistant-output.js'
@@ -20,6 +21,7 @@ export {
 } from './descriptor.js'
 export { seedDescriptorTurn } from './descriptor-seed.js'
 export { SubagentError } from './error.js'
+export { SUBAGENT_RETIREMENT_EVENT, retiredChildIds } from './retirement.js'
 export { settleRun } from './run-settlement.js'
 export { assertSubagentMaxDepth, delegationDepthOf } from './depth.js'
 export {
@@ -45,6 +47,7 @@ export class SubagentRuntime extends Service {
       const manager = new SubagentContinuationManager(childCtx, {
         prepareContinuable: (name, request) => this.prepareContinuable(name, request),
         observeActivation: (provider, childId, parent) => this.observeActivation(provider, childId, parent),
+        listChildren: (parentSessionId, signal) => this.listChildren(parentSessionId, signal),
       }, this.setupRegistry)
       this.continuations = manager
       childCtx.effect(() => () => {
@@ -54,6 +57,7 @@ export class SubagentRuntime extends Service {
     ctx.inject(['sessionProjections'], (projectionCtx) => {
       projectionCtx.sessionProjections.register(subagentTimingProjectionDefinition)
       projectionCtx.sessionProjections.register(subagentIdentityProjectionDefinition)
+      projectionCtx.sessionProjections.register(subagentRetirementProjectionDefinition)
     })
   }
 
@@ -67,6 +71,10 @@ export class SubagentRuntime extends Service {
 
   interrupt(targetSessionId, authority) {
     this.continuations?.interrupt(targetSessionId, authority)
+  }
+
+  async retire(parent, childId, options) {
+    return this.requireContinuations().retire(parent, childId, options.signal)
   }
 
   async reportFrom(child, content, options) {
@@ -92,8 +100,10 @@ export class SubagentRuntime extends Service {
     await manager.drainChildren(parent, childIds)
   }
 
-  listChildren(parentSessionId, signal) {
-    return listSubagentChildren(this.ctx, parentSessionId, signal)
+  async listChildren(parentSessionId, signal) {
+    const rows = await listSubagentChildren(this.ctx, parentSessionId, signal)
+    this.continuations?.observeOpen(parentSessionId, rows)
+    return rows
   }
 
   listDescendants(rootSessionId, signal) {

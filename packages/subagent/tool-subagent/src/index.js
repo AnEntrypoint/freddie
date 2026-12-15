@@ -6,6 +6,7 @@ export const name = 'tool-subagent'
 export const inject = ['tools', 'subagents', 'systemPrompt']
 
 const SUBAGENT_SECTION_ORDER = 116.5
+const MAX_TIMER_DELAY_MS = 2_147_483_647
 
 export const Config = z.object({
   provider: z.string().required(),
@@ -23,7 +24,18 @@ export const Config = z.object({
     deny: z.array(z.string()).default(undefined),
   }).default(undefined),
   maxDepth: z.union([z.natural().max(Number.MAX_SAFE_INTEGER), z.const('provider-managed')]).default(3),
+  maxChildren: z.natural().min(1).max(Number.MAX_SAFE_INTEGER).default(6),
+  idleRetireMs: z.natural().max(MAX_TIMER_DELAY_MS).default(600000),
 })
+
+function reuseGuidance(ctx, scope, config) {
+  const limit = ` At most ${config.maxChildren} subagents can be open at once.`
+  if (ctx.tools.get('send_message', scope) === undefined) return limit
+  const close = ctx.tools.get('close_agent', scope) === undefined
+    ? ''
+    : ` Close a subagent you are finished with using close_agent${config.idleRetireMs === 0 ? '' : `; one left idle for ${Math.round(config.idleRetireMs / 60000)} minutes is closed for you`}. A closed subagent keeps its conversation and send_message reopens it.`
+  return `${limit} Before starting another, check list_agents and give follow-up work to an existing subagent with send_message — it keeps its context; start a new one only for work no open subagent fits.${close}`
+}
 
 function outputValueText(values) {
   return values
@@ -255,6 +267,7 @@ export function apply(ctx, config) {
               provider: config.provider,
               label: args.description,
               request,
+              bounds: { maxChildren: config.maxChildren, idleRetireMs: config.idleRetireMs },
               signal: exec.signal,
             })
             return { kind: 'continuable', subagentId: started.childId }
@@ -310,7 +323,7 @@ export function apply(ctx, config) {
       order: SUBAGENT_SECTION_ORDER,
       text: context => disposeTool === undefined || ctx.tools.get(toolName, context.scope) === undefined
         ? ''
-        : `Use ${toolName} in the background by default. Start independent delegations together in one assistant message and continue useful work while they run. Set \`run_in_background: false\` only when your next action depends on that subagent's result. When a background run settles, the runtime sends you a notice containing its outcome and any final assistant message.`,
+        : `Use ${toolName} in the background by default. Start independent delegations together in one assistant message and continue useful work while they run. Set \`run_in_background: false\` only when your next action depends on that subagent's result. When a background run settles, the runtime sends you a notice containing its outcome and any final assistant message.${reuseGuidance(ctx, context.scope, config)}`,
     })
   }
 }

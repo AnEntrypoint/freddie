@@ -29,6 +29,7 @@ export const KNOWN_SESSION_EVENT_TYPES = new Set([
   'step/end',
   'step/start',
   'subagent/descriptor',
+  'subagent/retirement',
   'team/member',
   'team/message/delivered',
   'team/message/queued',

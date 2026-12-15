@@ -1,5 +1,5 @@
 
-import sharp from 'sharp'
+import sharp from './sharp.js'
 import { AttachmentError } from '@freddie/freddie-attachment'
 
 export function encodedAlphaIsCompatible(sourceHasAlpha, output) {

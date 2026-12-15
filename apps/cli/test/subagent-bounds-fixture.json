@@ -1,0 +1,90 @@
+{
+ "stdout": "PARENT-DONE\n",
+ "childSessions": 4,
+ "calls": [
+  {
+   "name": "subagent",
+   "result": "started subagent ID1"
+  },
+  {
+   "name": "subagent",
+   "result": "started subagent ID2"
+  },
+  {
+   "name": "subagent",
+   "result": "started subagent ID3"
+  },
+  {
+   "name": "subagent",
+   "result": "Error: 3 subagents are already open for this session (the limit is 3). Reuse one with send_message (list_agents shows them), or close one you are finished with using close_agent, before starting another."
+  },
+  {
+   "name": "subagent",
+   "result": "Error: 3 subagents are already open for this session (the limit is 3). Reuse one with send_message (list_agents shows them), or close one you are finished with using close_agent, before starting another."
+  },
+  {
+   "name": "list_agents",
+   "result": "ID1 [ready] — sweep 0\nID2 [ready] — sweep 1\nID3 [ready] — sweep 2"
+  },
+  {
+   "name": "close_agent",
+   "result": "closed subagent ID1"
+  },
+  {
+   "name": "list_agents",
+   "result": "ID2 [ready] — sweep 1\nID3 [ready] — sweep 2"
+  },
+  {
+   "name": "subagent",
+   "result": "started subagent ID4"
+  },
+  {
+   "name": "list_agents",
+   "result": "ID1 [closed] — sweep 0\nID2 [ready] — sweep 1\nID3 [ready] — sweep 2\nID4 [running] — sweep 5"
+  },
+  {
+   "name": "send_message",
+   "result": "Error: 3 subagents are already open for this session (the limit is 3). Reuse one with send_message (list_agents shows them), or close one you are finished with using close_agent, before starting another."
+  },
+  {
+   "name": "list_agents",
+   "result": "(no subagents)"
+  },
+  {
+   "name": "send_message",
+   "result": "message queued as the next turn for subagent ID1"
+  },
+  {
+   "name": "list_agents",
+   "result": "ID1 [ready] — sweep 0\nID2 [closed] — sweep 1\nID3 [closed] — sweep 2\nID4 [closed] — sweep 5"
+  }
+ ],
+ "retirements": [
+  {
+   "child": "ID1",
+   "retired": true,
+   "ignorable": true
+  },
+  {
+   "child": "ID2",
+   "retired": true,
+   "ignorable": true
+  },
+  {
+   "child": "ID3",
+   "retired": true,
+   "ignorable": true
+  },
+  {
+   "child": "ID4",
+   "retired": true,
+   "ignorable": true
+  },
+  {
+   "child": "ID1",
+   "retired": false,
+   "ignorable": true
+  }
+ ],
+ "resumedChildAnswerReachedParent": true
+}

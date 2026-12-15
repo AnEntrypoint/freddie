@@ -1,4 +1,5 @@
 import { SubagentError } from './error.js'
+import { retiredChildIds } from './retirement.js'
 
 const COLD_READ_CONCURRENCY = 4
 
@@ -13,7 +14,8 @@ export async function listChildren(ctx, parentSessionId, signal) {
       && record.header.origin === 'subagent')
     .sort(compareCorpusRecords)
   const rows = await resolveCandidateRows(candidates, listing, signal)
-  return rows.filter(row => row !== undefined)
+  const retired = await retiredOf(listing, parentSessionId, signal)
+  return rows.filter(row => row !== undefined).map(row => markRetired(row, retired))
 }
 
 export async function listDescendants(ctx, rootSessionId, signal) {
@@ -24,11 +26,19 @@ export async function listDescendants(ctx, rootSessionId, signal) {
     listing,
     signal,
   )
+  const retiredByParent = new Map()
+  for (const parentId of new Set(positioned.map(position => position.parentId))) {
+    retiredByParent.set(parentId, await retiredOf(listing, parentId, signal))
+  }
   const entries = []
   positioned.forEach((position, index) => {
     const row = rows[index]
     if (row !== undefined) {
-      entries.push({ ...row, parentId: position.parentId, depth: position.depth })
+      entries.push({
+        ...markRetired(row, retiredByParent.get(position.parentId)),
+        parentId: position.parentId,
+        depth: position.depth,
+      })
     }
   })
   return entries
@@ -143,6 +153,31 @@ function descendantCandidates(corpus, rootSessionId) {
     }
   }
   return positioned
+}
+
+function markRetired(row, retired) {
+  return row.kind === 'child' ? { ...row, retired: retired.has(row.id) } : row
+}
+
+async function retiredOf(listing, parentSessionId, signal) {
+  const { projections, persistence } = listing
+  const parent = listing.corpus.get(parentSessionId)
+  if (parent === undefined) return new Set()
+  if (parent.live !== undefined) return retiredChildIds(projections.snapshot(parent.live).values)
+  if (persistence === undefined) return new Set()
+  let inspected
+  try {
+    inspected = await persistence.inspect(parentSessionId, signal)
+  } catch {
+    assertListingNotCancelled(signal)
+    return new Set()
+  }
+  assertListingNotCancelled(signal)
+  try {
+    return retiredChildIds(projections.restore({}, inspected.events, 0).snapshot.values)
+  } catch {
+    return new Set()
+  }
 }
 
 function compareCorpusRecords(a, b) {

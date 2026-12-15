@@ -8,7 +8,7 @@ Status: implemented
 
 ## Decision
 
-The description states only what holds on every host: each call starts in `workdir` (default: the session directory), so `cd` does not carry; variables and functions may or may not survive, depending on the host shell, so the model must not rely on them. The in-page host's own docs record that its engine shell keeps variables.
+The description states only what holds on every host: each call starts in `workdir` (default: the session directory), so `cd` does not carry; whether variables survive depends on the host shell. The wording was later reworked so it no longer reads as "no state": see [the host-statement note](2026-12-15-bash-description-defers-to-the-host.md). The in-page host's own docs record that its engine shell keeps variables.
 
 ## Alternatives considered
 

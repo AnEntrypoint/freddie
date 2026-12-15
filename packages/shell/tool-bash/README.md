@@ -14,7 +14,7 @@ The plugin also contributes the `tool:bash` prompt section (order 105): check th
 
 | Arg | Type | Notes |
 |---|---|---|
-| `command` | string (required) | Run via `bash -c`. No state persists between calls — use `workdir`, not `cd`. |
+| `command` | string (required) | Run via `bash -c`. Every call starts in `workdir`, so `cd` never carries over. What else persists is the executor's `stateNote` (below). |
 | `description` | string (required) | One-line, active-voice summary of the command (5-10 words), for UI/log display only — no effect on execution. |
 | `timeoutMs` | number | Timeout override in milliseconds. The executor applies its configured default and cap. |
 | `workdir` | string | Working directory for this call. Defaults to the filesystem identity of the calling agent's session cwd (`session.header.cwd`) so each session runs in its own workspace; a relative `workdir` is resolved against that same identity. |
@@ -23,6 +23,10 @@ The plugin also contributes the `tool:bash` prompt section (order 105): check th
 | `justification` | string | Required together with `sandbox_permissions` (each without the other is a validation error): one sentence for the user explaining why this exact command needs the wider access. |
 
 `command`, `workdir`, and `timeoutMs` are resolved against the executor's config defaults via `ctx.shell.resolve()` before execution, so the Service Definition (`ShellExecSpec`) receives explicit `workdir`/`timeoutMs` values. The workdir default is applied in the tool layer from the calling agent's `session.header.cwd` BEFORE `resolve()` — the per-session cwd must come from `exec.agent`, since N sessions share one executor; only when no session cwd is available does the executor fall back to its own config / `process.cwd()`. When sandbox policy is present, the tool reuses its already-canonical `workspaceRoot` as the workdir base so confinement and process launch cannot resolve the same session spelling differently.
+
+### What persists between calls
+
+The description's state statement comes from the executor Service Provider. When `ctx.shell.stateNote` is a string, the description carries it verbatim in place of the default; when it is `undefined` the default stands: every call starts in `workdir` (default: the session directory), so `cd` never carries over, and whether shell variables persist depends on the host, so the model relies on the host's own statement (a system-prompt section when the host differs) and otherwise puts what a later call needs in files or re-exports it. The note is read once, when the plugin applies, so it joins the cached tool prefix like the `sandboxMode`-gated escalation paragraph. A host prompt section should therefore cover only what the description does not (for example kill and timeout semantics), not restate the note. [`freddie-tool-bash-persistent`](../tool-bash-persistent/README.md) is a separate tool with its own description and does not use the note.
 
 ### Managed shell environment
 

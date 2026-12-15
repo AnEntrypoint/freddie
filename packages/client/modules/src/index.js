@@ -109,7 +109,8 @@ function listClientFiles(root) {
   return files
 }
 
-function scanClientTree(root, entryRelPath) {
+function scanClientTree(root, entryRelPath, collectScripts) {
+  const scannedAt = Date.now()
   const files = listClientFiles(root).sort((a, b) => a.relPath.localeCompare(b.relPath))
   const hash = createHash('sha1')
   const sources = new Map()
@@ -119,7 +120,7 @@ function scanClientTree(root, entryRelPath) {
     hash.update('\0')
     hash.update(source)
     hash.update('\0')
-    if (file.relPath.endsWith('.js')) sources.set(file.relPath, source.toString('utf8'))
+    if (collectScripts && file.relPath.endsWith('.js')) sources.set(file.relPath, source.toString('utf8'))
   }
   const scripts = []
   const visited = new Set()
@@ -136,10 +137,11 @@ function scanClientTree(root, entryRelPath) {
       visit(`${dependency.pathname.slice(1)}${dependency.search}${dependency.hash}`)
     }
   }
-  visit(entryRelPath)
+  if (collectScripts) visit(entryRelPath)
   return {
     rev: hash.digest('hex').slice(0, 12),
     scripts,
+    scannedAt,
   }
 }
 
@@ -314,10 +316,15 @@ class ClientModuleRegistry extends Service {
     return this.table.get(id)?.entry
   }
 
+  scannedAt(id) {
+    return this.table.get(id)?.scannedAt
+  }
+
   rebuilt(id) {
     const record = this.table.get(id)
     if (record === undefined) return undefined
-    const { rev, scripts } = scanClientTree(record.meta.clientRoot, record.meta.entryRelPath)
+    const { rev, scripts, scannedAt } = scanClientTree(record.meta.clientRoot, record.meta.entryRelPath, record.meta.immediately)
+    record.scannedAt = scannedAt
     if (rev === record.entry.rev) return rev
     record.entry = graphRow(id, rev, record.meta)
     record.scripts = scripts
@@ -420,38 +427,40 @@ class ClientModuleRegistry extends Service {
     return meta
   }
 
-  initialBundleRevision(pkgName, clientRoot, entryRelPath) {
+  initialBundleRevision(pkgName, clientRoot, entryRelPath, immediately) {
     try {
-      return scanClientTree(clientRoot, entryRelPath)
+      return scanClientTree(clientRoot, entryRelPath, immediately)
     } catch (error) {
       if (error.code !== 'ENOENT') throw error
       throw new MissingClientBundleError(pkgName, clientRoot, error)
     }
   }
 
-  processOne(entryName) {
-    let qualifies = false
+  mountedEntryNames() {
+    const names = new Set()
     for (const entry of this.ctx.loader.entries()) {
-      if (entry.options.name === entryName && entry.fiber !== undefined && !entry.disabled) {
-        qualifies = true
-        break
-      }
+      if (entry.fiber !== undefined && !entry.disabled) names.add(entry.options.name)
     }
-    if (!qualifies) return this.table.delete(entryName)
+    return names
+  }
+
+  processOne(entryName, mounted) {
+    if (!mounted.has(entryName)) return this.table.delete(entryName)
     if (this.table.has(entryName)) return false
     const meta = this.resolveMeta(entryName)
     if (meta === null) return false
-    const { rev, scripts } = this.initialBundleRevision(entryName, meta.clientRoot, meta.entryRelPath)
-    this.table.set(entryName, { entry: graphRow(entryName, rev, meta), meta, scripts })
+    const { rev, scripts, scannedAt } = this.initialBundleRevision(entryName, meta.clientRoot, meta.entryRelPath, meta.immediately)
+    this.table.set(entryName, { entry: graphRow(entryName, rev, meta), meta, scripts, scannedAt })
     return true
   }
 
   flush(onError) {
     let changed = false
+    const mounted = this.mountedEntryNames()
     for (const entryName of [...this.dirty]) {
       this.dirty.delete(entryName)
       try {
-        if (this.processOne(entryName)) changed = true
+        if (this.processOne(entryName, mounted)) changed = true
       } catch (error) {
         onError(error instanceof Error ? error : new Error(String(error)))
       }

@@ -47,6 +47,10 @@ No local git hooks are installed. Contributors run the [checks relevant to the c
 
 The root [contributor instructions](../AGENTS.md#commands) summarize common commands; [`package.json`](../package.json) owns the current script inventory. Select the smallest checks that cover the changed surface — `pnpm run publint` for package-shape/publish-surface drift, a live boot for behavior changes.
 
+### Startup benchmark
+
+`node scripts/bench-startup.mjs [--runs 5] [--surface web|headless|all] [--mode cold|warm] [--compare <other bin.js>]` boots the web profile (time to the `freddie web:` line) and the headless profile (time to its first model request, against a local stub provider with a dummy key) from a fresh `$FREDDIE_HOME` (`cold`) or one that a priming launch already populated (`warm`), and prints the median, minimum, maximum, CPU time and peak RSS. `--compare` interleaves runs of a second checkout's `apps/cli/src/bin.js`; use it on a loaded machine, where absolute times drift. Design notes: the [startup Agent Note](../.agents/notes/implemented/architecture/2026-12-15-node-startup-cost-and-compile-cache.md).
+
 ### Demos
 
 The one-shot Headless coding agent needs `DEEPSEEK_API_KEY` in the environment or repo-root `.env`:

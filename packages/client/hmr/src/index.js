@@ -199,14 +199,29 @@ export function apply(ctx, config) {
     dynamicPollTimer = setTimeout(() => pollWatches(), scanDebounceMs)
   }
 
+  const RESCAN_MARGIN_MS = 2000
+
+  const modifiedSince = (files, since) => {
+    for (const stamp of files.values()) {
+      if (stamp.mtimeMs >= since || stamp.ctimeMs >= since) return true
+    }
+    return false
+  }
+
   const watchRow = (id, root) => {
-    const watch = { root, ...snapshot(root), watcher: undefined }
+    const watch = { root, files: new Map(), dirty: false, watcher: undefined }
     watch.watcher = nativeWatch(root, () => {
       watch.dirty = true
       scheduleDynamicPoll()
     })
     watchedRoots.set(id, watch)
-    watch.dirty = rehash(id, root) || watch.dirty
+    const initial = snapshot(root)
+    watch.files = initial.files
+    watch.dirty = initial.dirty || watch.dirty
+    const scannedAt = ctx.clientModules.scannedAt(id)
+    if (scannedAt === undefined || modifiedSince(initial.files, scannedAt - RESCAN_MARGIN_MS)) {
+      watch.dirty = rehash(id, root) || watch.dirty
+    }
   }
 
   const snapshotsDiffer = (before, after) => {

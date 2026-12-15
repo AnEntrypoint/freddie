@@ -20,10 +20,11 @@ The split is a standard capability seam ([capability-seams Agent Note](../../../
 | `run(spec)` | Foreground execution. Resolves when the command finishes. **Rejects only for infrastructure failures** (unusable workdir, missing shell, pre-aborted signal); nonzero exits, timeout kills, and abort kills resolve with a descriptive `ShellRunResult`. |
 | `start(spec)` | Background execution. Returns a task-free `ShellProcess` handle immediately; **no timeout applies**. The caller may adapt it into `ctx.jobs`. |
 | `sandboxMode` | The capability fact for the tool layer: the default mode a SANDBOXING executor confines under (`undefined` in the base class — "this executor does not sandbox"). `freddie-tool-bash` reads it at registration to advertise the escalation fields only when the composition honors them. |
+| `stateNote` | OPTIONAL provider statement (`string`, one or more complete sentences ending in punctuation; `undefined` in the base class) of what persists between calls on THIS host: shell variables, exported environment, working directory, functions, options. `freddie-tool-bash` reads it once at registration and puts it in the `bash` tool description in place of its host-agnostic default (which says the call starts in `workdir`, `cd` never carries over, and persistence of variables depends on the host's own statement). A provider whose shell differs from "one fresh process per call" supplies it; the facts are the provider's, never hardcoded in the consumer. The note is a static fact for the provider's lifetime. |
 | `ShellProcess.readOutput()` | **Incremental** output read — consecutive reads never re-deliver. Reads that lost data to buffer bounds flag `lossy` and point at full-stream spill files. |
 | `ShellProcess.kill()` | Kill the process group. Returns `false` when it already finished. |
 
-Implementations subclass `ShellExecutor` and implement the abstract methods. Disposal must kill every running process and await its exit.
+Implementations subclass `ShellExecutor` and implement the abstract methods; `sandboxMode` and `stateNote` are optional capability facts. Disposal must kill every running process and await its exit.
 
 `SHELL_SETTINGS_NAMESPACE` (`bash`) is exported here rather than by a provider because it names the capability, not an implementation. A host composes exactly one provider of `ctx.shell`, so every provider can register this one namespace with its own schema and composition entry without two of them ever colliding, and a `settings.yaml` carried between platforms keeps resolving on both.
 

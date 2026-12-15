@@ -621,6 +621,22 @@ Source: [`packages/core/session/src/types.js`](../packages/core/session/src/type
 
 Source: [`packages/subagent/subagent/src/descriptor.js`](../packages/subagent/subagent/src/descriptor.js)
 
+<a id="subagentretirement--log-only"></a>
+
+#### `subagent/retirement` — log-only
+
+```ts persistence-catalog
+/**
+ * Appended to a parent's own log, `ignorable`, when one of its continuable
+ * children is retired (`retired: true`, by `close_agent` or after sitting
+ * idle) or reopened by a later message (`retired: false`). Last-wins per
+ * `childId`; the child's own log is never written.
+ */
+'subagent/retirement': { childId: SessionId; retired: boolean }
+```
+
+Source: [`packages/subagent/subagent/src/retirement.js`](../packages/subagent/subagent/src/retirement.js)
+
 ### `team/*`
 
 <a id="teammember--log-only"></a>

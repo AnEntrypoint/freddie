@@ -58,6 +58,43 @@ export function apply(ctx) {
   }))
 
   ctx.tools.register(defineTool({
+    name: 'close_agent',
+    description:
+      'Close a background subagent you started and no longer need, by its subagent id. A closed subagent '
+      + 'stops any turn in progress, no longer counts toward the limit on open subagents, and is hidden '
+      + 'from list_agents unless you pass include_closed. Its conversation is kept: send_message to a closed '
+      + 'subagent reopens it, if the limit on open subagents allows. Close subagents whose work is done '
+      + 'instead of starting new ones beside them. Closing a subagent that is already closed is an accepted no-op.',
+    parameters: {
+      subagent_id: {
+        type: 'string',
+        required: true,
+        description: 'The subagent id returned when the background subagent was started.',
+      },
+    },
+    output: {
+      schema: {
+        type: 'object',
+        additionalProperties: false,
+        properties: {
+          closed: { type: 'boolean', required: true },
+        },
+      },
+      render: (args, _value) => [{
+        type: 'text',
+        text: `closed subagent ${args.subagent_id}`,
+      }],
+    },
+    async execute(args, exec) {
+      const parent = exec.agent
+      if (!parent) {
+        throw new Error('close_agent requires a calling agent (exec.agent was undefined)')
+      }
+      await ctx.subagents.retire(parent, SessionId(args.subagent_id), { signal: exec.signal })
+      return { closed: true }
+    },
+  }))
+  ctx.tools.register(defineTool({
     name: 'interrupt_agent',
     description:
       'Request cancellation of a background agent\'s current turn by its agent id. The target may be your '

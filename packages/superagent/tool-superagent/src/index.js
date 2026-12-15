@@ -11,7 +11,10 @@ const PEERS_SECTION = [
   'In this deployment every peer is a Freddie session in its project folder. The user sees each one in the session list under this chat and can open it,',
   'read its transcript and its subagents, and type into it. A send arrives in the peer as a message from this chat and its turn is a real turn there.',
   'A peer that is busy may be busy because the user is typing in it; read its status and leave it alone.',
-  'Peers have the same tools as any Freddie session, including delegation to subagents, which status counts under the peer.',
+  'Peers have the same tools as any Freddie session, including delegation to subagents, which status counts under the peer as open, running and closed.',
+  'Reuse what already exists: read status before you instruct, send new work to the peer you have rather than starting another,',
+  'and tell a peer to continue with the subagents it already has instead of asking it for a fresh sweep or a new set of subagents on every cycle.',
+  'A cycle reads state; it never needs a new peer or new subagents. When a peer reports many open subagents, ask it to close the finished ones.',
 ].join(' ')
 
 const PEER = {
@@ -33,7 +36,11 @@ const PEER = {
       type: 'object',
       additionalProperties: false,
       required: true,
-      properties: { total: { type: 'integer', required: true }, running: { type: 'integer', required: true } },
+      properties: {
+        open: { type: 'integer', required: true },
+        running: { type: 'integer', required: true },
+        closed: { type: 'integer', required: true },
+      },
     },
   },
 }

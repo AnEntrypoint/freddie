@@ -100,7 +100,7 @@ export class Loader extends EntryTree {
 
   [Service.check]() {
     const config = Service.prototype[Service.resolveConfig].call(this)
-    if (config.await && this.getTasks().length) return false
+    if (config.await && this.hasTasks()) return false
     return true
   }
 

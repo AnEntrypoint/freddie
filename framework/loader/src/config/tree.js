@@ -35,6 +35,13 @@ export class EntryTree {
       .filter(isNonNullable)
   }
 
+  hasTasks() {
+    for (const entry of this.entries()) {
+      if (isNonNullable(entry._initTask || entry.fiber?.inertia)) return true
+    }
+    return false
+  }
+
   async await() {
     while (true) {
       const tasks = this.getTasks()

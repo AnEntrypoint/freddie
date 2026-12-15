@@ -38,6 +38,6 @@
     "@freddie/freddie-llm": "*",
     "@freddie/freddie-runtime-node": "*",
     "@freddie/freddie-settings": "*",
-    "gm-lib": "github:AnEntrypoint/gm-lib#7f4700a0fccd50aed4fa6e1dcc9d11258f1a3406"
+    "gm-lib": "github:AnEntrypoint/gm-lib#26a799877d3104cffc390559eb44cae626ea59e4"
   }
 }

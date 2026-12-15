@@ -154,6 +154,12 @@ class Hmr extends Service {
     }
   }
 
+  watchRoots(roots) {
+    if (!this.watcher) throw new Error('HMR is not active')
+    if (this.closing) throw new Error('HMR is disposing')
+    this.watcher.add(roots)
+  }
+
   async _resolve(specifier, parentURL, attrs) {
     switch (this.internal.version) {
       case 'v1': return await this.internal.resolve(specifier, parentURL, attrs)

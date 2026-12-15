@@ -12,6 +12,7 @@ const css = {
   stack: 'freddie-superagentTree__stack',
   meta: 'freddie-superagentTree__meta',
   subagentRow: 'freddie-superagentTree__subagentRow',
+  subagentRetired: 'freddie-superagentTree__subagentRetired',
   chevron: 'freddie-superagentTree__chevron',
   chevronSpacer: 'freddie-superagentTree__chevronSpacer',
   chevronOpen: 'freddie-superagentTree__chevronOpen',

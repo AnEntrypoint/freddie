@@ -12,8 +12,10 @@ function readVersion() {
   return typeof manifest.version === 'string' ? manifest.version : '0.0.0'
 }
 
-export async function main() {
+export async function main({ beforeProfile } = {}) {
   const invocation = parseDshArgs(process.argv.slice(2), readVersion())
+
+  if (invocation.mode === 'profile') beforeProfile?.()
 
   if (invocation.mode === 'profile' && invocation.profile === 'web') {
     await reexecWithExposeInternals()

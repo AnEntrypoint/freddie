@@ -122,6 +122,10 @@
   font-size: 13px;
 }
 
+.freddie-superagentTree__subagentRetired {
+  opacity: 0.55;
+}
+
 .freddie-superagentTree__chevron,
 .freddie-superagentTree__chevronSpacer {
   flex: none;
