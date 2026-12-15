@@ -53,6 +53,12 @@ spelling even when Windows supplied an 8.3 alias.
 | `usePolling` | Use Chokidar polling instead of native file watchers. Defaults to `false`. |
 | `debounce` | Milliseconds to wait before processing a burst of changes. |
 
+## Service
+
+| Method | Description |
+| --- | --- |
+| `watchRoots(roots)` | Adds Chokidar roots (paths relative to `base`) to the module watcher without waiting for the initial scan, so a host can mount the service with `root: []` and start watching once its own boot is done. Throws when the service is disposing. |
+
 ## Events
 
 | Event | Description |

@@ -5,18 +5,39 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const BIN = fileURLToPath(new URL('../apps/cli/src/bin.js', import.meta.url))
 const argv = process.argv.slice(2)
 const option = (name, fallback) => {
   const index = argv.indexOf(`--${name}`)
   return index === -1 ? fallback : argv[index + 1]
 }
+const BINS = [fileURLToPath(new URL('../apps/cli/src/bin.js', import.meta.url)), ...(option('compare', undefined) ? [option('compare')] : [])]
 const runs = Number(option('runs', 5))
 const surface = option('surface', 'all')
 const mode = option('mode', 'both')
 const nodeArgs = option('node-args', '').split(' ').filter(Boolean)
 
 const median = values => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]
+
+function treeSample(rootPid) {
+  const rows = new Map()
+  for (const entry of readdirSync('/proc')) {
+    if (!/^\d+$/.test(entry)) continue
+    try {
+      const stat = readFileSync(`/proc/${entry}/stat`, 'utf8')
+      const fields = stat.slice(stat.lastIndexOf(')') + 2).split(' ')
+      rows.set(Number(entry), { ppid: Number(fields[1]), ticks: Number(fields[11]) + Number(fields[12]) })
+    } catch (error) {
+      if (error.code !== 'ENOENT' && error.code !== 'ESRCH') throw error
+    }
+  }
+  let ticks = 0
+  const walk = (pid) => {
+    ticks += rows.get(pid)?.ticks ?? 0
+    for (const [child, info] of rows) if (info.ppid === pid) walk(child)
+  }
+  walk(rootPid)
+  return ticks * 10
+}
 
 function peakRssKb(rootPid) {
   const parents = new Map()
@@ -40,7 +61,7 @@ function peakRssKb(rootPid) {
 
 const chunk = (delta, finish) => `data: ${JSON.stringify({ id: 'c', object: 'chat.completion.chunk', model: 'fake', choices: [{ index: 0, delta, finish_reason: finish ?? null }] })}\n\n`
 
-async function once({ profile, home, keepHome, settleMs = 0 }) {
+async function once({ profile, home, keepHome, settleMs = 0, bin }) {
   const work = mkdtempSync(join(tmpdir(), 'bench-startup-'))
   const workspace = join(work, 'workspace')
   mkdirSync(workspace)
@@ -63,7 +84,7 @@ async function once({ profile, home, keepHome, settleMs = 0 }) {
     ? ['--profile', 'web', '--port', String(port), '--no-open']
     : ['--profile', 'headless', 'say hi']
   started = performance.now()
-  const child = spawn(process.execPath, [...nodeArgs, BIN, ...args], {
+  const child = spawn(process.execPath, [...nodeArgs, bin, ...args], {
     cwd: workspace,
     env: { PATH: process.env.PATH, LANG: 'C.UTF-8', HOME: join(work, 'home-dir'), FREDDIE_HOME: freddieHome, DEEPSEEK_API_KEY: 'stub', DEEPSEEK_BASE_URL: `http://127.0.0.1:${server.address().port}`, ...(process.env.FREDDIE_BENCH_ENV ? JSON.parse(process.env.FREDDIE_BENCH_ENV) : {}) },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -87,6 +108,7 @@ async function once({ profile, home, keepHome, settleMs = 0 }) {
   }
   const end = profile === 'web' ? ready : first
   peak = Math.max(peak, peakRssKb(child.pid))
+  const cpuMs = treeSample(child.pid)
   const finishedAt = performance.now()
   if (settleMs > 0) await new Promise(resolve => setTimeout(resolve, settleMs))
   if (profile === 'headless') await Promise.race([exited, new Promise(resolve => setTimeout(resolve, 10000))])
@@ -94,29 +116,36 @@ async function once({ profile, home, keepHome, settleMs = 0 }) {
   try { process.kill(-child.pid, 'SIGKILL') } catch (error) { if (error.code !== 'ESRCH') throw error }
   await exited
   server.close()
-  const result = { ms: end === undefined ? null : end - started, rssMb: peak / 1024, total: finishedAt - started, output: end === undefined ? output.slice(-800) : undefined }
+  const result = { ms: end === undefined ? null : end - started, rssMb: peak / 1024, cpuMs, total: finishedAt - started, output: end === undefined ? output.slice(-800) : undefined }
   if (!keepHome) rmSync(work, { recursive: true, force: true })
   return { result, work }
 }
 
 async function series(label, profile, warm) {
-  const samples = []
-  let home
-  let carry
+  const samples = BINS.map(() => [])
+  const homes = BINS.map(() => undefined)
+  const carries = []
   if (warm) {
-    carry = mkdtempSync(join(tmpdir(), 'bench-home-'))
-    home = join(carry, 'home')
-    const prime = await once({ profile, home, settleMs: 2500 })
-    if (prime.result.ms === null) throw new Error(`${label} prime failed: ${prime.result.output}`)
+    for (const [index, bin] of BINS.entries()) {
+      const carry = mkdtempSync(join(tmpdir(), 'bench-home-'))
+      carries.push(carry)
+      homes[index] = join(carry, 'home')
+      const prime = await once({ profile, home: homes[index], settleMs: 2500, bin })
+      if (prime.result.ms === null) throw new Error(`${label} prime failed: ${prime.result.output}`)
+    }
   }
-  for (let index = 0; index < runs; index++) {
-    const { result } = await once({ profile, home })
-    if (result.ms === null) throw new Error(`${label} failed: ${result.output}`)
-    samples.push(result)
+  for (let run = 0; run < runs; run++) {
+    for (const [index, bin] of BINS.entries()) {
+      const { result } = await once({ profile, home: homes[index], bin })
+      if (result.ms === null) throw new Error(`${label} failed: ${result.output}`)
+      samples[index].push(result)
+    }
   }
-  if (carry) rmSync(carry, { recursive: true, force: true })
-  const ms = samples.map(sample => sample.ms)
-  console.log(`${label.padEnd(24)} median ${median(ms).toFixed(0).padStart(5)} ms  min ${Math.min(...ms).toFixed(0).padStart(5)}  max ${Math.max(...ms).toFixed(0).padStart(5)}  peakRSS ${median(samples.map(sample => sample.rssMb)).toFixed(0)} MB  [${ms.map(value => value.toFixed(0)).join(' ')}]`)
+  for (const carry of carries) rmSync(carry, { recursive: true, force: true })
+  for (const [index, bin] of BINS.entries()) {
+    const ms = samples[index].map(sample => sample.ms)
+    console.log(`${label.padEnd(26)} ${index === 0 ? 'this ' : 'other'} median ${median(ms).toFixed(0).padStart(5)} ms  min ${Math.min(...ms).toFixed(0).padStart(5)}  max ${Math.max(...ms).toFixed(0).padStart(5)}  cpu median ${median(samples[index].map(sample => sample.cpuMs)).toFixed(0)} ms  peakRSS ${median(samples[index].map(sample => sample.rssMb)).toFixed(0)} MB`)
+  }
 }
 
 const modes = mode === 'both' ? [false, true] : [mode === 'warm']

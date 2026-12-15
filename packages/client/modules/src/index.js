@@ -109,7 +109,7 @@ function listClientFiles(root) {
   return files
 }
 
-function scanClientTree(root, entryRelPath) {
+function scanClientTree(root, entryRelPath, collectScripts) {
   const files = listClientFiles(root).sort((a, b) => a.relPath.localeCompare(b.relPath))
   const hash = createHash('sha1')
   const sources = new Map()
@@ -119,7 +119,7 @@ function scanClientTree(root, entryRelPath) {
     hash.update('\0')
     hash.update(source)
     hash.update('\0')
-    if (file.relPath.endsWith('.js')) sources.set(file.relPath, source.toString('utf8'))
+    if (collectScripts && file.relPath.endsWith('.js')) sources.set(file.relPath, source.toString('utf8'))
   }
   const scripts = []
   const visited = new Set()
@@ -136,7 +136,7 @@ function scanClientTree(root, entryRelPath) {
       visit(`${dependency.pathname.slice(1)}${dependency.search}${dependency.hash}`)
     }
   }
-  visit(entryRelPath)
+  if (collectScripts) visit(entryRelPath)
   return {
     rev: hash.digest('hex').slice(0, 12),
     scripts,
@@ -317,7 +317,7 @@ class ClientModuleRegistry extends Service {
   rebuilt(id) {
     const record = this.table.get(id)
     if (record === undefined) return undefined
-    const { rev, scripts } = scanClientTree(record.meta.clientRoot, record.meta.entryRelPath)
+    const { rev, scripts } = scanClientTree(record.meta.clientRoot, record.meta.entryRelPath, record.meta.immediately)
     if (rev === record.entry.rev) return rev
     record.entry = graphRow(id, rev, record.meta)
     record.scripts = scripts
@@ -420,9 +420,9 @@ class ClientModuleRegistry extends Service {
     return meta
   }
 
-  initialBundleRevision(pkgName, clientRoot, entryRelPath) {
+  initialBundleRevision(pkgName, clientRoot, entryRelPath, immediately) {
     try {
-      return scanClientTree(clientRoot, entryRelPath)
+      return scanClientTree(clientRoot, entryRelPath, immediately)
     } catch (error) {
       if (error.code !== 'ENOENT') throw error
       throw new MissingClientBundleError(pkgName, clientRoot, error)
@@ -441,7 +441,7 @@ class ClientModuleRegistry extends Service {
     if (this.table.has(entryName)) return false
     const meta = this.resolveMeta(entryName)
     if (meta === null) return false
-    const { rev, scripts } = this.initialBundleRevision(entryName, meta.clientRoot, meta.entryRelPath)
+    const { rev, scripts } = this.initialBundleRevision(entryName, meta.clientRoot, meta.entryRelPath, meta.immediately)
     this.table.set(entryName, { entry: graphRow(entryName, rev, meta), meta, scripts })
     return true
   }

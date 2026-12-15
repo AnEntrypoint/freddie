@@ -104,23 +104,24 @@ function composeProfile(name, patchFiles) {
     })
   }
   const hmrRow = rows.get('hmr') ?? findComposedRow(bundlePatches, 'hmr')
+  let deferredHmrRoots
   if (hmrRow !== undefined && hmrRow.disabled !== true && !reloadsModules(ModuleLoader.fromInternal())) {
     composedOverlays.push({ id: 'hmr', disabled: true })
   } else if (hmrRow !== undefined && hmrRow.disabled !== true && existsSync(WORKSPACE_PACKAGES_DIR)) {
-    const srcDirs = [
+    const config = {
+      ...(hmrRow.config ?? {}),
+      base: pathToFileURL(WORKSPACE_ROOT).href,
+      root: [],
+    }
+    if (rows.has('hmr')) composedOverlays.push({ id: 'hmr', config })
+    else bundlePatches.push({ id: 'hmr', config })
+    deferredHmrRoots = () => [
       ...findSrcDirs(WORKSPACE_PACKAGES_DIR),
       ...findSrcDirs(join(WORKSPACE_ROOT, 'apps')),
       ...existsSync(WORKSPACE_FRAMEWORK_DIR) ? findSrcDirs(WORKSPACE_FRAMEWORK_DIR) : [],
     ].map(dir => relative(WORKSPACE_ROOT, dir).split('\\').join('/'))
-    const config = {
-      ...(hmrRow.config ?? {}),
-      base: pathToFileURL(WORKSPACE_ROOT).href,
-      root: srcDirs,
-    }
-    if (rows.has('hmr')) composedOverlays.push({ id: 'hmr', config })
-    else bundlePatches.push({ id: 'hmr', config })
   }
-  return { profile, bundlePatches, homePatches, overlays: composedOverlays, rows }
+  return { profile, bundlePatches, homePatches, overlays: composedOverlays, rows, deferredHmrRoots }
 }
 
 function suppressShutdownError(ctx, signal, error) {
@@ -167,6 +168,9 @@ export async function runProfile(options) {
     && ctx.get('loader') !== undefined
     && reloadsModules(ctx.loader.internal)) {
     try {
+      if (ctx.get('hmr') !== undefined && composed.deferredHmrRoots !== undefined) {
+        ctx.hmr.watchRoots(composed.deferredHmrRoots())
+      }
       if (ctx.get('hmr') === undefined) {
         if (ctx.get('timer') === undefined) {
           await ctx.loader.create({ name: '@freddie/cordis-plugin-timer' })
