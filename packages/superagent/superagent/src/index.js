@@ -1,6 +1,6 @@
-import { opendir, stat } from '@freddie/freddie-runtime/fs-promises'
+import { opendir, readFile, stat, statfs } from '@freddie/freddie-runtime/fs-promises'
 import { cpus, freemem, loadavg, totalmem } from '@freddie/freddie-runtime/os'
-import { join, resolve } from '@freddie/freddie-runtime/path'
+import { basename, dirname, join, resolve } from '@freddie/freddie-runtime/path'
 import { randomUUID } from '@freddie/freddie-runtime/crypto'
 import { Service } from '@freddie/cordis'
 import { foldConsumedWork } from '@freddie/freddie-agent'
@@ -35,19 +35,68 @@ async function isDirectory(path) {
   return (await statOrUndefined(path))?.isDirectory() === true
 }
 
-async function projectFolders(root) {
-  const found = []
-  const dir = await opendir(root)
+async function textOrUndefined(path) {
+  try {
+    const text = await readFile(path, 'utf8')
+    return typeof text === 'string' ? text : new TextDecoder().decode(text)
+  } catch (error) {
+    // A host without readFile (the governed page runtime) refuses by name; an unreadable target reads as absent.
+    if (error.code === 'ENOENT' || typeof error.message === 'string' && error.message.includes('is not available')) return undefined
+    throw error
+  }
+}
+
+async function namesIn(path, keep) {
+  let dir
+  try {
+    dir = await opendir(path)
+  } catch (error) {
+    if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return []
+    throw error
+  }
+  const names = []
   try {
     for (let entry = await dir.read(); entry !== null; entry = await dir.read()) {
-      if (!entry.isDirectory()) continue
-      const folder = join(root, entry.name)
-      if (await isDirectory(join(folder, '.git')) || await statOrUndefined(join(folder, 'AGENTS.md')) !== undefined) found.push(folder)
+      if (keep(entry.name)) names.push(entry.name)
     }
   } finally {
     await dir.close()
   }
+  return names.sort()
+}
+
+async function projectFolders(parent) {
+  const found = []
+  for (const name of await namesIn(parent, () => true)) {
+    const folder = join(parent, name)
+    if (!await isDirectory(folder)) continue
+    if (await statOrUndefined(join(folder, '.git')) !== undefined || await statOrUndefined(join(folder, 'AGENTS.md')) !== undefined) found.push(folder)
+  }
   return found
+}
+
+function jsonLines(text) {
+  const entries = []
+  for (const line of text.split('\n')) {
+    if (line.trim() === '') continue
+    try {
+      entries.push(JSON.parse(line))
+    } catch {
+      // one corrupt line does not hide the rest of the history
+    }
+  }
+  return entries
+}
+
+function ticketSummary(ticket) {
+  return {
+    id: ticket.id,
+    label: ticket.label,
+    status: ticket.status,
+    ...ticket.exitCode === undefined ? {} : { exitCode: ticket.exitCode },
+    ...ticket.tree === undefined ? {} : { tree: ticket.tree },
+    ...ticket.createdAt === undefined ? {} : { createdAt: ticket.createdAt },
+  }
 }
 
 export default class Superagent extends Service {
@@ -206,17 +255,83 @@ export default class Superagent extends Service {
     return { name, entries: journalOf(await this.eventsOf(peer), root.id).slice(-count) }
   }
 
+  async gateOf(root) {
+    const home = this.ctx.get('host')?.home?.() ?? this.ctx.get('thebirdHost')?.home?.() ?? root.session.header.cwd
+    const gateDir = join(home, '.gm', 'gate')
+    const tickets = []
+    for (const file of await namesIn(join(gateDir, 'tickets'), name => name.endsWith('.json'))) {
+      const text = await textOrUndefined(join(gateDir, 'tickets', file))
+      if (text === undefined) continue
+      try {
+        tickets.push(JSON.parse(text))
+      } catch {
+        // a ticket mid-write is skipped this cycle, not fatal to the read
+      }
+    }
+    tickets.sort((a, b) => String(a.createdAt ?? '').localeCompare(String(b.createdAt ?? '')) || String(a.id ?? '').localeCompare(String(b.id ?? '')))
+    const historyText = await textOrUndefined(join(gateDir, 'history.jsonl'))
+    const history = historyText === undefined ? [] : jsonLines(historyText).slice(-5).map(ticketSummary)
+    return {
+      running: tickets.filter(ticket => ticket.status === 'running').length,
+      queued: tickets.filter(ticket => ticket.status === 'queued').length,
+      recent: history,
+      dir: gateDir,
+    }
+  }
+
   async list(root) {
     const cwd = root.session.header.cwd
     const known = this.ctx.workspaceRegistry.list().map(workspace => workspace.path).filter(path => path !== cwd)
-    const beside = await projectFolders(cwd)
-    return { peers: [...(await this.peersOf(root)).keys()], projects: [...new Set([...known, ...beside])] }
+    // Beside the workspace (parent scan: the audit shape, /workspace/birdman beside a
+    // /workspace root) plus inside it (cwd scan: marked children of an unmarked root).
+    // Both are one level; the Set dedupes the root itself when it is marked.
+    const [beside, inside] = await Promise.all([projectFolders(dirname(cwd)), projectFolders(cwd)])
+    return { peers: [...(await this.peersOf(root)).keys()], projects: [...new Set([...known, ...beside, ...inside])] }
   }
 
   async cycle(root) {
+    const cwd = root.session.header.cwd
+    const specsDir = join(cwd, 'specs')
+    const specFiles = await namesIn(specsDir, file => file.endsWith('.md'))
+    const queueFiles = await namesIn(join(specsDir, 'queue'), file => file.endsWith('.md'))
+    const [peers, gate, decisionsText] = await Promise.all([
+      this.status(root).then(status => status.peers),
+      this.gateOf(root),
+      textOrUndefined(join(specsDir, 'decisions.md')),
+    ])
+    const queues = {}
+    await Promise.all(queueFiles.map(async file => {
+      const text = await textOrUndefined(join(specsDir, 'queue', file))
+      queues[file.slice(0, -3)] = text === undefined ? 0 : text.split('\n').filter(line => /^\d+\. /.test(line)).length
+    }))
+    const decisions = decisionsText === undefined ? [] : decisionsText.split('\n').filter(line => /^- D\d+ /.test(line))
+    let disk
+    try {
+      const stats = await statfs(cwd)
+      disk = {
+        totalMb: Math.round(stats.blocks * stats.bsize / 2 ** 20),
+        freeMb: Math.round(stats.bavail * stats.bsize / 2 ** 20),
+      }
+    } catch {
+      disk = { totalMb: 0, freeMb: 0 }
+    }
     return {
-      peers: (await this.status(root)).peers,
-      host: { freeMb: Math.round(freemem() / 2 ** 20), totalMb: Math.round(totalmem() / 2 ** 20), load1: Number(loadavg()[0].toFixed(2)), cpus: cpus().length },
+      peers,
+      gate,
+      specs: specFiles.map(file => file.slice(0, -3)),
+      queues,
+      decisions,
+      host: {
+        freeMb: Math.round(freemem() / 2 ** 20),
+        totalMb: Math.round(totalmem() / 2 ** 20),
+        load1: Number(loadavg()[0].toFixed(2)),
+        cpus: cpus().length,
+        swapTotalMb: 0,
+        swapFreeMb: 0,
+        disk,
+        orphans: [],
+        cwd: basename(cwd),
+      },
     }
   }
 }
