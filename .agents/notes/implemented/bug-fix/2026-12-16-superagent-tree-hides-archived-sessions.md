@@ -19,7 +19,7 @@ What could not be shown: how the reporter's sessions came to be archived. The tr
 
 ## Decision
 
-The owning seam is the tree, not the runtime rule. `SuperagentTree` reads `useWorkspaces(state => state.archivedSessionIds)` and `withoutArchived(list, archivedSessionIds)` drops those ids from `list.ids` before `deriveSuperagentTree` runs, so an archived root, project or subagent leaves the tree with its subtree, in step with the archive echo and with a reload. Changing `project()` to let an archived session be opened was rejected: the contract says archived sessions have no viewing surface and the rule covers the local echo, another tab's frame and a reconnect baseline.
+The owning seam is the tree, not the runtime rule. `SuperagentTree` reads `useWorkspaces(state => state.archivedSessionIds)` and `deriveSuperagentTree(list, rootPreset, archivedSessionIds)` skips those ids, so an archived root, project or subagent leaves the tree with its subtree, in step with the archive echo and with a reload. Changing `project()` to let an archived session be opened was rejected: the contract says archived sessions have no viewing surface and the rule covers the local echo, another tab's frame and a reconnect baseline.
 
 ## Verification
 
