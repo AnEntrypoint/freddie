@@ -740,7 +740,7 @@ Requires: `llm`, `agentEngine`
 export interface Config {
   /** Name of the agent-gm route this plugin fronts (required). */
   provider: string
-  /** Provider label shown by selectors; defaults to {@link provider}. */
+  /** Provider label shown by selectors and the Models page, live under settings edits; defaults to {@link provider}. */
   displayName?: string
   /** Credential reference (environment-variable name) that overrides the route's, for turns and side calls. */
   apiKeyEnv?: string

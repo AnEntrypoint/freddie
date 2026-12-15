@@ -62,9 +62,9 @@ export function apply(ctx, config) {
       ...live.apiKeyEnv === undefined ? {} : { credentialRef: live.apiKeyEnv },
     }
   }), 'llmGm.routeOverride()')
-  ctx.llm.registerConfigurableProviders([
-    { provider, displayName: config.displayName ?? provider, settingsNs: NS, settingsPath: [] },
-  ])
+  const labelOf = () => options().displayName ?? provider
+  const directoryRow = () => [{ provider, displayName: labelOf(), settingsNs: NS, settingsPath: [] }]
+  const directory = ctx.llm.registerConfigurableProviders(directoryRow())
   ctx.llm.registerModelDiscovery(NS, async (request) => {
     if ((request.provider ?? '') === provider && (request.baseURL ?? '').length === 0) {
       return options().models.map(model => ({
@@ -79,12 +79,19 @@ export function apply(ctx, config) {
       apiKey: request.apiKey ?? await engine.routes.apiKeyFor(provider),
     })
   })
-  ctx.llm.registerAdapter([provider], adapter)
+  const registration = ctx.llm.registerAdapter([provider], adapter)
+  let shown = labelOf()
   installSettingsSection(ctx, NS, Config, config, {
     validate,
     setSource: (source) => {
       current = source
     },
-    onChange: () => {},
+    onChange: () => {
+      const label = labelOf()
+      if (label === shown) return
+      shown = label
+      directory.replace(directoryRow())
+      registration.replace([provider])
+    },
   })
 }
