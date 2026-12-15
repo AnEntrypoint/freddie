@@ -23,6 +23,10 @@ export const sessionRenameRequestSchema = passthrough()
 
 export const sessionRenameValueSchema = passthrough()
 
+export const sessionDeleteRequestSchema = passthrough()
+
+export const sessionDeleteValueSchema = passthrough()
+
 export const sessionForkRequestSchema = passthrough()
 
 export const sessionForkValueSchema = passthrough()

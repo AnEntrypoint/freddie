@@ -62,6 +62,7 @@ class WorkspaceRegistry extends Service {
 
   constructor(ctx) {
     super(ctx, 'workspaceRegistry')
+    ctx.on('session/deleted', sessionId => this.forgetSession(sessionId))
   }
 
   async [Service.init]() {
@@ -142,6 +143,35 @@ class WorkspaceRegistry extends Service {
       }
       const state = this.requireState()
       await this.setState({ ...state, archivedSessionIds: [...state.archivedSessionIds, sessionId] })
+    })
+  }
+
+  unarchiveSession(sessionId) {
+    return this.enqueueOperation(async () => {
+      const state = this.requireState()
+      if (!state.archivedSessionIds.includes(sessionId)) return
+      await this.setState({
+        ...state,
+        archivedSessionIds: state.archivedSessionIds.filter(id => id !== sessionId),
+      })
+    })
+  }
+
+  forgetSession(sessionId) {
+    return this.enqueueOperation(async () => {
+      this.headers.delete(sessionId)
+      this.sessionPaths.delete(sessionId)
+      this.invalidSessionPaths.delete(sessionId)
+      const state = this.requireState()
+      if (state.archivedSessionIds.includes(sessionId)) {
+        await this.setState({
+          ...state,
+          archivedSessionIds: state.archivedSessionIds.filter(id => id !== sessionId),
+        })
+      }
+      for (const entity of this.entities.values()) {
+        if (entity.record.sessionIds.includes(sessionId)) await entity.detachSession(sessionId)
+      }
     })
   }
 

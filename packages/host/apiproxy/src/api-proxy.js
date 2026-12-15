@@ -51,6 +51,7 @@ import {
   inspectApiRemoteSession,
 } from './remote-agent-lookup.js'
 import { API_REMOTE_FORWARDED_EVENTS } from './remote-events.js'
+import { createSessionDeletion } from './session-deletion.js'
 import { canOpenNativePath, openNativePath, openNativeTextFile } from './native-path-opener.js'
 import { Buffer } from '@freddie/freddie-runtime/buffer'
 
@@ -736,6 +737,7 @@ export function createApiProxy(ctx, defaults) {
   const presetSwitches = new Map()
   const sessionCreations = new Map()
   let workspaceCreationChain = Promise.resolve()
+  const deleteSessions = createSessionDeletion(ctx)
   const pendingQuestions = new Map()
   const pendingApprovals = new Map()
   const muxQueues = new Set()
@@ -1714,6 +1716,21 @@ export function createApiProxy(ctx, defaults) {
         }
       },
 
+      async delete(request) {
+        const { sessionId, cascade } = request.payload ?? {}
+        const refused = requireNonEmptyString(request, sessionId, 'session.delete requires payload.sessionId as a non-empty string')
+        if (refused !== undefined) return refused
+        if (cascade !== undefined && typeof cascade !== 'boolean') {
+          return err(request, { code: 'bad-request', message: 'session.delete payload.cascade must be a boolean when present', details: {} })
+        }
+        if (ctx.get('sessionPersistence') === undefined) {
+          return err(request, { code: 'internal', message: 'deleting is unavailable: this deployment mounts no session persistence', details: {} })
+        }
+        const outcome = await deleteSessions(sessionId, cascade)
+        if (!outcome.ok) return err(request, { code: outcome.code, message: outcome.message, details: outcome.details })
+        return ok(request, { sessionId, deletedSessionIds: outcome.deletedSessionIds })
+      },
+
       async fork(request) {
         const { sessionId, atSeq } = request.payload ?? {}
         const refused = requireNonEmptyString(request, sessionId, 'session.fork requires payload.sessionId as a non-empty string')
@@ -2244,6 +2261,14 @@ export function createApiProxy(ctx, defaults) {
         workspaceCreationChain = operation.then(() => undefined, () => undefined)
         if (!await operation) return workspaceNotFound(request, workspaceId)
         return ok(request, { deleted: true })
+      },
+
+      async unarchiveSession(request) {
+        const { sessionId } = request.payload ?? {}
+        const refused = requireNonEmptyString(request, sessionId, 'workspace.unarchiveSession requires payload.sessionId as a non-empty string')
+        if (refused !== undefined) return refused
+        await ctx.workspaceRegistry.unarchiveSession(sessionId)
+        return ok(request, { archivedSessionIds: [...ctx.workspaceRegistry.archivedSessionIds] })
       },
 
       async insertBefore(request) {
@@ -3022,6 +3047,9 @@ export function createApiProxy(ctx, defaults) {
           }),
           ctx.on('session/disposed', (session) => {
             queue.push(frame({ type: 'host/session-removed', sessionId: session.id }))
+          }),
+          ctx.on('session/deleted', (sessionId) => {
+            queue.push(frame({ type: 'host/session-deleted', sessionId }))
           }),
           ctx.on('agent/status', ({ agent, status }) => {
             const running = status === 'running'

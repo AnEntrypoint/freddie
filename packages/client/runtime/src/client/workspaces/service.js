@@ -10,6 +10,16 @@ export class WorkspaceCreateError extends Error {
   }
 }
 
+export class SessionDeleteError extends Error {
+  constructor(rpcError) {
+    super(`session delete failed: ${rpcError.code}: ${rpcError.message}`)
+    this.rpcError = rpcError
+    this.code = rpcError.code
+    this.details = rpcError.details ?? {}
+    this.name = 'SessionDeleteError'
+  }
+}
+
 export class DirectoryBrowseError extends Error {
   constructor(rpcError) {
     super(`directory browse failed: ${rpcError.code}: ${rpcError.message}`)
@@ -166,6 +176,17 @@ export class WorkspaceRuntime {
   async archiveSession(sessionId) {
     const result = await this.manager.archiveSession(sessionId)
     if (!result.ok) throw new Error(`session archive failed: ${result.error.code}: ${result.error.message}`)
+  }
+
+  async unarchiveSession(sessionId) {
+    const result = await this.manager.unarchiveSession(sessionId)
+    if (!result.ok) throw new Error(`session unarchive failed: ${result.error.code}: ${result.error.message}`)
+  }
+
+  async deleteSession(sessionId, opts = {}) {
+    const result = await this.sessions.deleteSession(sessionId, opts)
+    if (!result.ok) throw new SessionDeleteError(result.error)
+    return result.value.deletedSessionIds
   }
 
   async insertSessionBefore(

@@ -17,7 +17,7 @@ export { indexSubagentDescendants } from './sessions/subagent-lineage.js'
 export { TerminalActivityStore } from './sessions/terminal-activity.js'
 export { SessionProvideChannel } from './sessions/provide.js'
 export { createScope } from './agents/scope.js'
-export { DirectoryBrowseError, WorkspaceCreateError, WorkspaceRuntime } from './workspaces/service.js'
+export { DirectoryBrowseError, SessionDeleteError, WorkspaceCreateError, WorkspaceRuntime } from './workspaces/service.js'
 export { abbreviateHomePath, resolveWorkspacePath } from './workspaces/path.js'
 export { createSnapshotStore, defineStore, shallowEqual, singleFlight } from './contract/store.js'
 export {

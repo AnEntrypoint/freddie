@@ -29,3 +29,7 @@ export const workspaceInsertSessionBeforeValueSchema = passthrough()
 export const workspaceArchiveSessionRequestSchema = passthrough()
 
 export const workspaceArchiveSessionValueSchema = passthrough()
+
+export const workspaceUnarchiveSessionRequestSchema = passthrough()
+
+export const workspaceUnarchiveSessionValueSchema = passthrough()

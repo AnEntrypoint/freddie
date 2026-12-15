@@ -60,6 +60,12 @@ export default class Superagent extends Service {
     ctx.inject(['sessionProjections'], (projectionCtx) => {
       projectionCtx.sessionProjections.register(superagentPeerProjection)
     })
+    ctx.on('session/deleted', (sessionId) => {
+      this.roots.delete(sessionId)
+      for (const peers of this.roots.values()) {
+        for (const [name, peer] of peers) if (peer.session === sessionId) peers.delete(name)
+      }
+    })
   }
 
   backendFor(root, signal) {

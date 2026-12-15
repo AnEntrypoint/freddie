@@ -36,6 +36,11 @@ export const COMMAND_CODECS = [
     result: z.object({ 'title': z.string(), 'seq': z.number() }),
   },
   {
+    method: 'delete',
+    request: z.object({ 'sessionId': z.string(), 'cascade': z.boolean().optional() }),
+    result: z.object({ 'sessionId': z.string(), 'deletedSessionIds': z.array(z.string()) }),
+  },
+  {
     method: 'fork',
     request: z.object({ 'sessionId': z.string(), 'atSeq': z.number().optional() }),
     result: z.object({ 'sessionId': z.string() }),

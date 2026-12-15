@@ -111,6 +111,15 @@ class WorkspaceController extends TypertRemoteService {
     }
     return success({ archivedSessionIds: [...this.ctx.workspaceRegistry.archivedSessionIds] })
   }
+
+  async unarchiveSession(request) {
+    try {
+      await this.ctx.workspaceRegistry.unarchiveSession(request.sessionId)
+    } catch (error) {
+      return rejected('workspace/rejected', messageOf(error), { sessionId: request.sessionId })
+    }
+    return success({ archivedSessionIds: [...this.ctx.workspaceRegistry.archivedSessionIds] })
+  }
 }
 
 class DirectoryPickerController extends TypertRemoteService {
@@ -202,6 +211,7 @@ Remote('delete')(WorkspaceController.prototype.delete, marker(WorkspaceControlle
 Remote('insertBefore')(WorkspaceController.prototype.insertBefore, marker(WorkspaceController.prototype, 'insertBefore'))
 Remote('insertSessionBefore')(WorkspaceController.prototype.insertSessionBefore, marker(WorkspaceController.prototype, 'insertSessionBefore'))
 Remote('archiveSession')(WorkspaceController.prototype.archiveSession, marker(WorkspaceController.prototype, 'archiveSession'))
+Remote('unarchiveSession')(WorkspaceController.prototype.unarchiveSession, marker(WorkspaceController.prototype, 'unarchiveSession'))
 Remote('pick')(DirectoryPickerController.prototype.pick, marker(DirectoryPickerController.prototype, 'pick'))
 Remote('list')(DirectoryPickerController.prototype.list, marker(DirectoryPickerController.prototype, 'list'))
 Remote('createDirectory')(DirectoryPickerController.prototype.createDirectory, marker(DirectoryPickerController.prototype, 'createDirectory'))

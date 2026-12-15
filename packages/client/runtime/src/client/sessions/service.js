@@ -186,6 +186,10 @@ export class SessionRuntime {
     this.manager.clearSelection()
   }
 
+  deleteSession(sessionId, opts) {
+    return this.manager.deleteSession(sessionId, opts)
+  }
+
   refresh() {
     return this.manager.refreshList()
   }

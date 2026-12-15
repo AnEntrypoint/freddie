@@ -463,6 +463,43 @@ export class SessionManager {
     }
   }
 
+  async deleteSession(sessionId, opts = {}) {
+    try {
+      const { result } = await this.api.sessions.delete({
+        sessionId,
+        ...opts.cascade === undefined ? {} : { cascade: opts.cascade },
+      })
+      if (result.ok) {
+        for (const deletedId of result.value.deletedSessionIds) this.handleDeleted(deletedId)
+      }
+      return result
+    } catch (error) {
+      return transportError(error)
+    }
+  }
+
+  handleDeleted(sessionId) {
+    const summary = this.summaries.find(candidate => candidate.sessionId === sessionId)
+    const address = this.addresses.get(sessionId)
+    const parentId = summary?.parentSessionId ?? address?.parentSessionId
+    this.recordMutation({ kind: 'remove', sessionId })
+    this.updateCatalogActivity(sessionId, false)
+    this.sessions.get(sessionId)?.handleRemoved()
+    this.pendingBuffers.delete(sessionId)
+    this.pendingInteractions.delete(sessionId)
+    this.jobsBySession.delete(sessionId)
+    this.clearTreeActivity(sessionId)
+    this.projectionStores.delete(sessionId)
+    this.catalogs.delete(sessionId)
+    this.catalogStale.delete(sessionId)
+    this.openCatalogs.delete(sessionId)
+    this.addresses.delete(sessionId)
+    this.completedNotifications.delete(sessionId)
+    if (this.selected === sessionId) this.selected = undefined
+    if (parentId !== undefined && this.catalogs.has(parentId)) this.scheduleCatalogRefresh(parentId)
+    this.notifier.notifyNow()
+  }
+
   mergeSummary(summary) {
     this.recordMutation({ kind: 'upsert', summary })
   }
@@ -617,6 +654,10 @@ export class SessionManager {
           && (this.selected === frame.parentSessionId || this.openCatalogs.has(frame.parentSessionId))) {
           this.scheduleCatalogRefresh(frame.parentSessionId)
         }
+        return
+      }
+      case 'host/session-deleted': {
+        this.handleDeleted(frame.sessionId)
         return
       }
       case 'host/session-removed': {

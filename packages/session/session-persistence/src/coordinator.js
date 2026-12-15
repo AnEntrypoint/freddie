@@ -409,6 +409,26 @@ export class PersistenceCoordinator {
     this.preparations.invalidate(id)
   }
 
+  delete(id) {
+    return this.waitForRetirement(id).then(() => this.serialize(id, () => this.deleteCore(id)))
+  }
+
+  async deleteCore(id) {
+    if (this.ctx.sessions.get(id) !== undefined) {
+      throw new Error(`cannot delete session "${id}" while it is live; dispose it first`)
+    }
+    this.preparations.discardForDelete(id)
+    const removed = await this.backend.deleteStored(id)
+    const tracked = this.states.delete(id)
+    if (!removed && !tracked) return false
+    try {
+      await this.ctx.parallel('session/deleted', id)
+    } catch (error) {
+      this.ctx.logger.warn(`${this.backend.name}: a session/deleted listener failed for "${id}": ${String(error)}`)
+    }
+    return true
+  }
+
   async prepare(id, signal) {
     for (;;) {
       await this.waitForRetirement(id, signal)
