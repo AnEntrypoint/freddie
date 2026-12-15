@@ -110,6 +110,7 @@ function listClientFiles(root) {
 }
 
 function scanClientTree(root, entryRelPath, collectScripts) {
+  const scannedAt = Date.now()
   const files = listClientFiles(root).sort((a, b) => a.relPath.localeCompare(b.relPath))
   const hash = createHash('sha1')
   const sources = new Map()
@@ -140,6 +141,7 @@ function scanClientTree(root, entryRelPath, collectScripts) {
   return {
     rev: hash.digest('hex').slice(0, 12),
     scripts,
+    scannedAt,
   }
 }
 
@@ -314,10 +316,15 @@ class ClientModuleRegistry extends Service {
     return this.table.get(id)?.entry
   }
 
+  scannedAt(id) {
+    return this.table.get(id)?.scannedAt
+  }
+
   rebuilt(id) {
     const record = this.table.get(id)
     if (record === undefined) return undefined
-    const { rev, scripts } = scanClientTree(record.meta.clientRoot, record.meta.entryRelPath, record.meta.immediately)
+    const { rev, scripts, scannedAt } = scanClientTree(record.meta.clientRoot, record.meta.entryRelPath, record.meta.immediately)
+    record.scannedAt = scannedAt
     if (rev === record.entry.rev) return rev
     record.entry = graphRow(id, rev, record.meta)
     record.scripts = scripts
@@ -441,8 +448,8 @@ class ClientModuleRegistry extends Service {
     if (this.table.has(entryName)) return false
     const meta = this.resolveMeta(entryName)
     if (meta === null) return false
-    const { rev, scripts } = this.initialBundleRevision(entryName, meta.clientRoot, meta.entryRelPath, meta.immediately)
-    this.table.set(entryName, { entry: graphRow(entryName, rev, meta), meta, scripts })
+    const { rev, scripts, scannedAt } = this.initialBundleRevision(entryName, meta.clientRoot, meta.entryRelPath, meta.immediately)
+    this.table.set(entryName, { entry: graphRow(entryName, rev, meta), meta, scripts, scannedAt })
     return true
   }
 
