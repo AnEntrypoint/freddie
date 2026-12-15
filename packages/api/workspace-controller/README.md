@@ -15,6 +15,7 @@ Requires `ctx.workspaceRegistry`.
 | `insertBefore` | `{ workspaceId, beforeId? }` | `{ workspaceIds }` — the committed order |
 | `insertSessionBefore` | `{ workspaceId, sessionId, beforeSessionId? }` | `{ workspace }` |
 | `archiveSession` | `{ sessionId }` | `{ archivedSessionIds }` |
+| `unarchiveSession` | `{ sessionId }` | `{ archivedSessionIds }` — the set without the id; unchanged for an id that was not archived |
 
 Failures carry the id they are about, never the whole registry: `workspace/not-found`, `workspace/move-invalid`, `workspace/invalid-path`, `session/not-found`, and `workspace/rejected` for anything the registry refuses without a typed error.
 
@@ -42,5 +43,5 @@ No direct effect; a workspace registration is model-visible only as the session'
 
 - `list` is a unary snapshot rather than a change feed: the Typert gateway dispatches unary methods only, so a Client that needs live reordering re-reads after the mutations it makes.
 - No `initializeDefault` verb: freddie has no registry bootstrap call, and a default directory named after one vendor's product is not a neutral default.
-- `pinSession`, `unpinSession`, and `unarchiveSession` are unserved — freddie's workspace entity exposes no seam for them.
+- `pinSession` and `unpinSession` are unserved — freddie's workspace entity exposes no seam for them.
 - `insertSessionBefore` is served only where the entity exposes session ordering; where it does not, the verb answers `workspace/rejected`.

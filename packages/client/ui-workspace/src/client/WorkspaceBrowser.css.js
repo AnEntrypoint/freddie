@@ -32,8 +32,11 @@ const css = {
   empty: 'freddie-workspaceBrowser__empty',
   renameInput: 'freddie-workspaceBrowser__renameInput',
   renameError: 'freddie-workspaceBrowser__renameError',
-  deleteAction: 'freddie-workspaceBrowser__deleteAction',
-  deleteStatus: 'freddie-workspaceBrowser__deleteStatus',
+  archived: 'freddie-workspaceBrowser__archived',
+  archivedToggle: 'freddie-workspaceBrowser__archivedToggle',
+  archivedChevron: 'freddie-workspaceBrowser__archivedChevron',
+  archivedChevronOpen: 'freddie-workspaceBrowser__archivedChevronOpen',
+  archivedList: 'freddie-workspaceBrowser__archivedList',
 }
 
 export default css

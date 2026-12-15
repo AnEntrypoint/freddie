@@ -475,14 +475,47 @@ freddie-search-results {
   color: var(--freddie-alias-state-error-primary);
 }
 
-.freddie-workspaceBrowser__deleteAction:not(:disabled) {
-  color: var(--freddie-alias-state-error-primary);
+.freddie-workspaceBrowser__archived {
+  flex: none;
+  margin-top: 6px;
+  padding-top: 4px;
+  border-top: 1px solid var(--freddie-alias-border-l2);
 }
 
-.freddie-workspaceBrowser__deleteStatus {
+.freddie-workspaceBrowser__archivedToggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
   font-size: 12px;
-  line-height: 18px;
+  color: var(--freddie-alias-label-tertiary);
+}
+
+.freddie-workspaceBrowser__archivedToggle:hover {
   color: var(--freddie-alias-label-secondary);
+}
+
+.freddie-workspaceBrowser__archivedChevron {
+  display: inline-flex;
+  transition: transform 120ms ease;
+}
+
+.freddie-workspaceBrowser__archivedChevronOpen {
+  transform: rotate(90deg);
+}
+
+.freddie-workspaceBrowser__archivedList {
+  display: flex;
+  flex-direction: column;
+  max-height: 30vh;
+  overflow-y: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {

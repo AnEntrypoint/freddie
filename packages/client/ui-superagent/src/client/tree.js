@@ -5,14 +5,14 @@ function retiredIdsOf(summary) {
   return new Set(summary.projectionValues?.subagentRetirement?.retired ?? [])
 }
 
-function subagentNodes(list, parentId, seen) {
+function subagentNodes(list, parentId, seen, archived) {
   const retired = retiredIdsOf(list.byId[parentId])
   const nodes = []
   for (const id of list.ids) {
     const summary = list.byId[id]
-    if (summary.origin !== 'subagent' || summary.parentId !== parentId || seen.has(id)) continue
+    if (summary.origin !== 'subagent' || summary.parentId !== parentId || seen.has(id) || archived.has(id)) continue
     seen.add(id)
-    const children = subagentNodes(list, id, seen)
+    const children = subagentNodes(list, id, seen, archived)
     nodes.push({
       id,
       title: summary.displayTitle,
@@ -27,9 +27,9 @@ function subagentNodes(list, parentId, seen) {
   return nodes.sort(bySpawn)
 }
 
-function peerNode(list, summary) {
+function peerNode(list, summary, archived) {
   const peer = summary.projectionValues.superagent
-  const subagents = subagentNodes(list, summary.id, new Set([summary.id]))
+  const subagents = subagentNodes(list, summary.id, new Set([summary.id]), archived)
   return {
     id: summary.id,
     name: peer.name,
@@ -54,21 +54,17 @@ export function isPeer(summary) {
   return value !== undefined && value !== null
 }
 
-export function withoutArchived(list, archivedSessionIds) {
-  if (archivedSessionIds.length === 0) return list
+export function deriveSuperagentTree(list, rootPreset, archivedSessionIds = []) {
   const archived = new Set(archivedSessionIds)
-  return { ...list, ids: list.ids.filter(id => !archived.has(id)) }
-}
-
-export function deriveSuperagentTree(list, rootPreset) {
   const roots = []
   for (const id of list.ids) {
     const summary = list.byId[id]
-    if (summary.origin === 'subagent' || summary.agentPreset !== rootPreset) continue
+    if (summary.origin === 'subagent' || summary.agentPreset !== rootPreset || archived.has(id)) continue
     const projects = list.ids
       .map(peerId => list.byId[peerId])
-      .filter(candidate => candidate.parentId === id && candidate.origin !== 'subagent' && isPeer(candidate))
-      .map(candidate => peerNode(list, candidate))
+      .filter(candidate => candidate.parentId === id && candidate.origin !== 'subagent' && isPeer(candidate)
+        && !archived.has(candidate.id))
+      .map(candidate => peerNode(list, candidate, archived))
       .sort(byName)
     roots.push({
       id,
@@ -84,6 +80,30 @@ export function deriveSuperagentTree(list, rootPreset) {
     })
   }
   return roots
+}
+
+function archivedKind(summary, rootPreset) {
+  if (summary.origin === 'subagent') return 'subagent'
+  if (isPeer(summary)) return 'project'
+  return summary.agentPreset === rootPreset ? 'root' : undefined
+}
+
+export function deriveSuperagentArchived(list, rootPreset, archivedSessionIds) {
+  const entries = []
+  for (const id of archivedSessionIds) {
+    const summary = list.byId[id]
+    if (summary === undefined) continue
+    const kind = archivedKind(summary, rootPreset)
+    if (kind === undefined) continue
+    entries.push({
+      id,
+      kind,
+      title: kind === 'project' ? summary.projectionValues.superagent.name : summary.blank ? undefined : summary.displayTitle,
+      running: summary.running,
+      updatedAt: summary.updatedAt,
+    })
+  }
+  return entries.sort((a, b) => b.updatedAt - a.updatedAt)
 }
 
 export function pickRootWorkspace(list, workspaces, rootPreset, recentWorkspaceId) {

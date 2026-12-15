@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { reply } from './support/harness.js'
 import { startWeb } from './support/web.js'
@@ -8,6 +8,11 @@ const note = (ok, message) => { if (!ok) problems.push(message) }
 const text = message => (typeof message.content === 'string' ? message.content : JSON.stringify(message.content))
 const firstUser = request => text(request.messages.find(message => message.role === 'user') ?? { content: '' })
 const steps = request => request.messages.filter(message => message.role === 'assistant' && message.tool_calls !== undefined).length
+const lastUserAt = request => request.messages.findLastIndex(message => message.role === 'user')
+const turnSteps = request => request.messages.slice(lastUserAt(request)).filter(message => message.role === 'assistant' && message.tool_calls !== undefined).length
+const lastUserText = request => text(request.messages[lastUserAt(request)])
+let statusText = ''
+let peerDirs = {}
 
 const respond = (request, res) => {
   if (!Array.isArray(request.tools)) return reply(res, { text: 'Title' })
@@ -17,12 +22,28 @@ const respond = (request, res) => {
     if (steps(request) > 0) return reply(res, { text: 'PARENT-DONE' })
     return reply(res, { text: 'spawning', toolCalls: [0, 1, 2].map(n => ['subagent', { description: `child ${n}`, prompt: `CHILD-TASK ${n}` }]) })
   }
+  if (task.includes('SUPER-ROOT')) {
+    if (lastUserText(request).includes('SUPER-STATUS')) {
+      if (turnSteps(request) === 0) return reply(res, { text: 'reading', toolCalls: [['status', {}]] })
+      statusText = text(request.messages.findLast(message => message.role === 'tool'))
+      return reply(res, { text: 'STATUS-DONE' })
+    }
+    const n = steps(request)
+    if (n === 0) return reply(res, { text: 'opening', toolCalls: [['start', { name: 'alpha', dir: peerDirs.alpha }], ['start', { name: 'beta', dir: peerDirs.beta }]] })
+    if (n === 1) return reply(res, { text: 'instructing', toolCalls: [['instruct', { name: 'alpha', prompt: 'SPAWN-PARENT please' }], ['instruct', { name: 'beta', prompt: 'hello beta' }]] })
+    return reply(res, { text: 'ROOT-DONE' })
+  }
   if (task.includes('SLOW')) return void setTimeout(() => reply(res, { text: 'SLOW-DONE' }), 5000)
   return reply(res, { text: 'ok' })
 }
 
 const web = await startWeb({
   respond,
+  prepare: ({ work }) => {
+    peerDirs = { alpha: join(work, 'alpha'), beta: join(work, 'beta') }
+    mkdirSync(peerDirs.alpha)
+    mkdirSync(peerDirs.beta)
+  },
   overlays: [
     '- id: agent-team\n  disabled: true\n\n- id: tool-agent-team\n  disabled: true\n\n- id: tool-subagent-control\n  disabled: false\n\n- id: tool-subagent-list-agents\n  disabled: false\n\n- id: tool-subagent\n  disabled: false\n  config:\n    provider: spawn\n    toolName: subagent\n    backgroundMode: continuable\n    maxChildren: 3\n    idleRetireMs: 0\n',
   ],
@@ -37,9 +58,9 @@ const logIds = () => {
 const listed = async () => (await web.call('session.list', {})).value.items.map(item => item.sessionId)
 const workspaceSessions = async () => (await web.call('workspace.list', {})).value.items.flatMap(workspace => workspace.sessionIds)
 let workspaceId
-const make = async (sessionId, prompt) => {
+const make = async (sessionId, prompt, extra = {}) => {
   workspaceId ??= (await web.call('workspace.create', { path: web.context.workspace })).value.workspace.workspaceId
-  const created = await web.call('session.create', { sessionId, workspaceId })
+  const created = await web.call('session.create', { sessionId, workspaceId, ...extra })
   note(created.ok, `create ${sessionId}: ${JSON.stringify(created)}`)
   const sent = await web.call('session.prompt', { sessionId, content: [{ type: 'text', text: prompt }] })
   note(sent.ok, `prompt ${sessionId}: ${JSON.stringify(sent)}`)
@@ -109,9 +130,44 @@ try {
   note(![ 'parent-one', ...childIds ].some(id => logIds().includes(id)), `logs after cascade: ${logIds()}`)
   const afterCascade = await listed()
   note(![ 'parent-one', ...childIds ].some(id => afterCascade.includes(id)), `list after cascade: ${afterCascade}`)
+  await make('root-one', 'SUPER-ROOT go', { agentPreset: 'superagent' })
+  await settle('root-one')
+  await new Promise(resolve => setTimeout(resolve, 1500))
+  const peersOf = async () => (await web.call('session.list', {})).value.items.filter(item => item.parentSessionId === 'root-one')
+  const peerSessions = await peersOf()
+  const alpha = peerSessions.find(item => item.sessionId.startsWith('peer-alpha'))?.sessionId
+  const beta = peerSessions.find(item => item.sessionId.startsWith('peer-beta'))?.sessionId
+  note(alpha !== undefined && beta !== undefined, `the root opened two peers: ${peerSessions.map(item => item.sessionId)}`)
+  const alphaKids = (await web.call('session.list', {})).value.items.filter(item => item.parentSessionId === alpha).map(item => item.sessionId)
+  note(alphaKids.length === 3, `peer alpha owns ${alphaKids.length} subagents`)
+  const readStatus = async () => {
+    statusText = ''
+    const sent = await web.call('session.prompt', { sessionId: 'root-one', content: [{ type: 'text', text: 'SUPER-STATUS please' }] })
+    note(sent.ok, `status prompt: ${JSON.stringify(sent)}`)
+    for (let waited = 0; waited < 30000 && statusText === ''; waited += 200) await new Promise(resolve => setTimeout(resolve, 200))
+    await settle('root-one')
+    return statusText
+  }
+  const before = await readStatus()
+  note(before.includes('alpha') && before.includes('beta'), `status lists both peers before deletion: ${before.slice(0, 200)}`)
+  const peerBare = await web.call('session.delete', { sessionId: alpha })
+  note(!peerBare.ok && peerBare.error.code === 'session-has-children' && peerBare.error.details.childCount === 3, `peer without cascade: ${JSON.stringify(peerBare)}`)
+  const peerGone = await web.call('session.delete', { sessionId: alpha, cascade: true })
+  note(peerGone.ok && peerGone.value.deletedSessionIds.length === 4 && peerGone.value.deletedSessionIds.at(-1) === alpha, `peer cascade: ${JSON.stringify(peerGone)}`)
+  const afterPeer = await readStatus()
+  note(!afterPeer.includes('alpha') && afterPeer.includes('beta'), `status drops the deleted peer: ${afterPeer.slice(0, 200)}`)
+  note(![alpha, ...alphaKids].some(id => logIds().includes(id)), 'the peer and its subagents have no log')
+  results['superagent peer'] = 'refused without cascade, cascade removed the peer with its 3 subagents, status drops it'
+
   await web.restart()
   const after = await listed()
-  note(![ 'parent-one', ...childIds, 'slow-one', 'plain-a' ].some(id => after.includes(id)) && after.includes('plain-b'), `after the final restart: ${after}`)
+  note(![ 'parent-one', ...childIds, 'slow-one', 'plain-a', alpha, ...alphaKids ].some(id => after.includes(id)) && after.includes('plain-b') && after.includes(beta), `after the final restart: ${after}`)
+  const restarted = await readStatus()
+  note(!restarted.includes('alpha') && restarted.includes('beta'), `a restart does not bring the deleted peer back: ${restarted.slice(0, 200)}`)
+  const rootGone = await web.call('session.delete', { sessionId: 'root-one', cascade: true })
+  note(rootGone.ok && rootGone.value.deletedSessionIds.join() === [beta, 'root-one'].join(), `root cascade: ${JSON.stringify(rootGone)}`)
+  note(!(await listed()).some(id => id === 'root-one' || id === beta), 'the root and its remaining peer are gone')
+  results['superagent root'] = 'a restart keeps the deleted peer gone; deleting the root cascades over the remaining peer'
   results['cascade'] = `parent with 3 children: refused, one child alone, then cascade removed ${cascade.value?.deletedSessionIds?.length}`
 } catch (error) {
   console.log(web.output().slice(-3000))

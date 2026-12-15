@@ -278,6 +278,17 @@ export const SERVICE_API = [
         description: 'Archive a session into the registry-global set (hidden from grouping surfaces; session log and accounting slot remain). Archiving the current session clears the selection into the New Session view state.',
         parameters: [{ name: 'sessionId', description: 'session to archive.' }],
       },
+      {
+        signature: 'unarchiveSession(sessionId: SessionId): Promise<void>',
+        description: 'Remove a session from the registry-global archive set so grouping surfaces show it again.',
+        parameters: [{ name: 'sessionId', description: 'session to unarchive.' }],
+      },
+      {
+        signature: 'deleteSession(sessionId: SessionId, opts?: { cascade?: boolean }): Promise<SessionId[]>',
+        description: 'Delete a persisted session and its log through `session.delete`. Owned children (subagents and superagent peers, never forks) require `cascade: true`; a running session or running descendant is refused with a `SessionDeleteError` (`session-running`). Every open client drops the deleted rows through `host/session-deleted`.',
+        parameters: [{ name: 'sessionId', description: 'session to delete.' }, { name: 'opts', description: '`cascade` also deletes the session\'s owned descendants.' }],
+        returns: 'the deleted session ids, leaves first and the target last.',
+      },
     ],
   },
 ]

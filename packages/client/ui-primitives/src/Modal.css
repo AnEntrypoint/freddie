@@ -87,6 +87,19 @@
   padding: 0 24px;
 }
 
+.freddie-modal__status {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--freddie-alias-label-secondary);
+}
+
+.freddie-modal__error {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--freddie-alias-state-error-primary);
+}
+
 .freddie-modal__footer {
   display: flex;
   align-items: center;
