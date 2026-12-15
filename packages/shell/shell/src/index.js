@@ -18,6 +18,10 @@ export class ShellExecutor extends Service {
     return undefined
   }
 
+  get stateNote() {
+    return undefined
+  }
+
   resolve(request) {
     throw new Error('not implemented')
   }

@@ -27,13 +27,15 @@ function validateBashArgs(args) {
   validateEscalationArgs(args.sandbox_permissions, args.justification)
 }
 
-function bashDescription(backgroundEnabled, escalationModes) {
+const DEFAULT_STATE_STATEMENT = 'Every call starts in `workdir` (default: the session directory), so `cd` never carries over. '
+  + 'Whether shell variables persist between calls depends on the host: rely on the host\'s own statement (a system-prompt section when the host differs), and otherwise put what a later call needs in files or re-export it. '
+
+function bashDescription(backgroundEnabled, escalationModes, stateNote) {
   const background = backgroundEnabled
     ? 'Set `run_in_background: true` for long-running commands: the call returns a job id immediately; read its output with `job_output` and stop it with `job_kill`.'
     : 'Background execution is not available; long-running commands must finish within the timeout.'
   const base = 'Execute a bash command (`bash -c`) and return its stdout/stderr. '
-    + 'Every call starts in `workdir` (default: the session directory), so `cd` never carries over. '
-    + 'Whether shell variables persist between calls depends on the host: rely on the host\'s own statement (a system-prompt section when the host differs), and otherwise put what a later call needs in files or re-export it. '
+    + (stateNote === undefined ? DEFAULT_STATE_STATEMENT : `${stateNote} `)
     + 'Non-zero exits are reported as `[exit code: N]`. '
     + `Current harness environment facts are exposed through managed \`$${FREDDIE_ENV_PREFIX}*\` variables; inspect them when needed. `
     + 'Commands may run under a file sandbox; a blocked file operation is reported as `[sandbox: file access denied under <mode> mode]` — a policy denial, not a bug in the command; do not retry another way. '
@@ -168,7 +170,7 @@ export function apply(ctx, config = {}) {
 
   ctx.tools.register(defineTool({
     name: 'bash',
-    description: bashDescription(backgroundEnabled, escalationModes),
+    description: bashDescription(backgroundEnabled, escalationModes, ctx.shell.stateNote),
     parameters: {
       command: { type: 'string', required: true, description: 'The bash command to execute.' },
       description: {
