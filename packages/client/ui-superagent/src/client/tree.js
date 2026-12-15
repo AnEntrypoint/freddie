@@ -54,6 +54,12 @@ export function isPeer(summary) {
   return value !== undefined && value !== null
 }
 
+export function withoutArchived(list, archivedSessionIds) {
+  if (archivedSessionIds.length === 0) return list
+  const archived = new Set(archivedSessionIds)
+  return { ...list, ids: list.ids.filter(id => !archived.has(id)) }
+}
+
 export function deriveSuperagentTree(list, rootPreset) {
   const roots = []
   for (const id of list.ids) {

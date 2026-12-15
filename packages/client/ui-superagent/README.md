@@ -10,6 +10,8 @@ The sidebar Superagent section: every root chat with the project sessions it ope
 - **Projects** are rows whose `parentId` is a root and whose `projectionValues.superagent` is set (the projection of [`freddie-superagent`](../../superagent/superagent/README.md)). They sort by name and show the folder name, a busy dot, the last prompt the root sent, and the peer's latest reply, which doubles as live progress while the peer runs. A project's hover title is its folder.
 - **Subagents** are `origin: 'subagent'` rows under a project (or under another subagent), shown with their title, busy dot and a running count on the project row. A subagent the parent closed (listed in the parent's `projectionValues.subagentRetirement.retired`, see [open-child bounds](../../subagent/subagent/README.md#open-child-bounds)) is drawn dimmed and counted as done: with none running the project badge reads `3 open, 12 done` instead of `15 subagents`.
 
+Archived sessions are not drawn: `withoutArchived` drops every id in the `useWorkspaces` archive set before the derivation, so an archived root, project or subagent disappears together with the rows under it. The runtime clears a selection that lands in the archive set ([runtime README](../runtime/README.md)), so a listed archived row would be a row whose click opens nothing.
+
 Dots use the shared `StateDot`: running, waiting for the user, errored, idle. A row opens its session; chevrons collapse a root, a project or a subagent with children (kept per element, not persisted). New rows appear as `host/session-added` frames and projection pushes arrive, with no refresh.
 
 ## Availability
@@ -26,6 +28,7 @@ The header `+` creates a session with `agentPreset: rootPreset` through `ctx.ses
 
 ## Known Limitations and Deferred Work
 
+- **Archiving a root or a project hides its whole subtree here** — its live children stay reachable from the workspace list only while their own rows are not archived.
 - **Roots are found by preset id** — a root with a different preset is not listed, and a non-root session started with the root preset is.
 - **Relay prompts render as a collapsed context injection in the peer's transcript** — the conversation view does not draw a `coordinator` relay as a user bubble; the tree and the `journal` tool show the prompt.
 - **Collapse state is not persisted** and the section scrolls inside a bounded area (46% of the viewport), so very large trees need scrolling.

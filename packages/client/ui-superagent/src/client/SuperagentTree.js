@@ -4,7 +4,7 @@ import {
   IconAgentPresetOutline16, IconPlusOutline16, IconTriangleRightFill14, StateDot,
   defineElement,
 } from '@freddie/freddie-client-ui-primitives'
-import { deriveSuperagentTree } from './tree.js'
+import { deriveSuperagentTree, withoutArchived } from './tree.js'
 import css from './SuperagentTree.css.js'
 
 function dotState(node) {
@@ -181,12 +181,13 @@ class FreddieSuperagentTree extends HTMLElement {
   #render() {
     const props = this.#props
     if (props === null) return
-    const { useSessions, useSuperagentRoster, open, t, wide } = props
+    const { useSessions, useSuperagentRoster, useWorkspaces, open, t, wide } = props
     const available = useSuperagentRoster(state => state.available)
     this.hidden = !available
     if (!available) return
     const list = useSessions(state => state)
-    const roots = deriveSuperagentTree(list, props.rootPreset)
+    const archivedSessionIds = useWorkspaces(state => state.archivedSessionIds)
+    const roots = deriveSuperagentTree(withoutArchived(list, archivedSessionIds), props.rootPreset)
     const vdom = h('div', { class: css.root, 'data-superagent-tree': '' },
       h('div', { class: css.header },
         h(IconAgentPresetOutline16, { size: 14, className: css.headerIcon }),

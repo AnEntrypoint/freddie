@@ -8,14 +8,17 @@ import { assertGone, killGroup, reap, track } from './procs.js'
 
 const PLAIN_LOG = "- id: session-persistence-jsonl\n  config:\n    root: !!js freddieHomePath('sessions')\n    compression: none\n"
 
-export async function startWeb({ prepare, respond }) {
+export async function startWeb({ prepare, respond, overlays = [] }) {
   const work = mkdtempSync(join(tmpdir(), 'web-witness-'))
   const workspace = join(work, 'workspace')
   mkdirSync(workspace)
   const context = { work, workspace }
   await prepare?.(context)
-  const overlay = join(work, 'plain-log.yml')
-  writeFileSync(overlay, PLAIN_LOG)
+  const patches = [PLAIN_LOG, ...overlays].map((overlayText, index) => {
+    const file = join(work, `overlay-${index}.yml`)
+    writeFileSync(file, overlayText)
+    return file
+  })
   const requests = []
   const model = createServer((req, res) => {
     let body = ''
@@ -27,7 +30,7 @@ export async function startWeb({ prepare, respond }) {
     })
   })
   await new Promise(resolve => model.listen(0, '127.0.0.1', resolve))
-  const command = [process.execPath, [BIN, '--patch', overlay, '--profile', 'web', '--no-open', '--port', '0']]
+  const command = [process.execPath, [BIN, ...patches.flatMap(file => ['--patch', file]), '--profile', 'web', '--no-open', '--port', '0']]
   const child = spawn(command[0], command[1], {
     cwd: workspace,
     env: {
