@@ -26,7 +26,7 @@ The first event after the header is `superagent/peer` (`{version: 1, root, name,
 | `status(name?)` | `{peers: [{name, dir, session, sessionSaved, busy, turns, lastTurn?, subagents: {open, running, closed}}]}`; `open` counts the peer's non-retired continuable children, `closed` the retired ones (see [open-child bounds](../../subagent/subagent/README.md#open-child-bounds)). |
 | `stop(name)` | Cancels the peer's running turn; `{name, stopped}`. |
 | `journal(name, count?)` | `{name, entries}`: a `start` entry and one `turn` entry (`prompt`, `exitCode`, `text`, `stderr`) per root-sent turn, last `count` (default 10). |
-| `cycle()` | `{peers, host: {freeMb, totalMb, load1, cpus}}`. |
+| `cycle()` | The whole dispatch state in one call, mirroring gm-lib's `createSuperagent().cycle()`: `{peers, gate: {running, queued, recent: [{id, label, status, exitCode?, tree?, createdAt?}] (last 5 of history.jsonl), dir}, specs: [stem], queues: {peer: numbered-item count}, decisions: [ledger lines], host: {freeMb, totalMb, load1, cpus, swapTotalMb, swapFreeMb, disk: {totalMb, freeMb}, orphans: [pid], cwd}}`. Gate tickets are read from `<home>/.gm/gate/tickets/*.json` plus `history.jsonl`; specs/queues/decisions from `<root cwd>/specs/`. A host whose runtime has no file reading reports explicit empties (`gate {running:0, queued:0, recent:[], dir}`, `specs: []`, `queues: {}`, `decisions: []`) rather than omitting sections; swap and orphans are `0`/`[]` where the runtime exposes no such figure, and `disk` falls back to `{totalMb: 0, freeMb: 0}` when `statfs` is unavailable. |
 
 `ApiProxyService.openSession({sessionId, dir, agentPreset?, parentSession?, agentOptions?})` is the in-process counterpart of `session.create`: it ensures the workspace for `dir`, composes the agent, records the lineage and attaches the session to the workspace.
 
@@ -40,7 +40,7 @@ A service package: the default export is the `Superagent` class; `name` is `supe
 
 ## Runtimes
 
-The service reaches the file system, paths and host figures only through `@freddie/freddie-runtime` (`fs-promises` `opendir` and `stat`, `path`, `os`), so it runs unchanged where that seam is installed by something other than Node. The thebird page host mounts it over the page's virtual file system: project folders are listed with `opendir`, and `cycle.host` carries whatever the installed runtime's `os` reports (the page engine's fixed shim values, not measured ones).
+The service reaches the file system, paths and host figures only through `@freddie/freddie-runtime` (`fs-promises` `opendir`, `readFile`, `stat` and `statfs`, `path`, `os`), so it runs unchanged where that seam is installed by something other than Node. The thebird page host mounts it over the page's virtual file system: project folders are listed with `opendir`, and `cycle.host` carries whatever the installed runtime's `os` reports (the page engine's fixed shim values, not measured ones). A page runtime without `readFile` (the governed fs-promises proxy refuses unlisted surface by name) reads gate/specs/queues/decisions as explicit empties; adding `readFile` to that runtime's governed table is the page-host follow-up.
 
 A root chat only exists on a session composed from an agent preset that carries [`tool-superagent`](../tool-superagent/README.md): the bundled `superagent` directory preset under Node, or the in-process `superagent` preset the page host declares ([Agent Note](../../../.agents/notes/implemented/feature/2026-12-14-superagent-root-chats-in-the-page-host.md)).
 
@@ -65,7 +65,7 @@ Append-only in both conversations. A resumed peer replays its saved history, whi
 ## Known Limitations and Deferred Work
 
 - **`stop` cancels the turn only** — it calls `agent.cancel` on the peer; there is no recorded process id to kill and no process-level stop.
-- **`cycle` is peers plus host memory** — gm-lib's gate tickets, specs and queue files have no Freddie counterpart, so they are absent.
+- **`cycle` host detail is runtime-dependent** — swap, disk and orphan processes are reported where the installed runtime exposes them (`statfs` for disk); a runtime without them reports explicit `0`/`[]` so a dispatcher can trust the shape without mistaking absence for emptiness. Gate/specs/queues/decisions are read through the same file seam the page host governs.
 - **A peer prompts the user for approvals** — peers use the session's approval policy and permission preset; an unattended root needs a permissive preset.
 - **Peers do not inherit later root model switches** — provider and model are copied when the peer is created.
 - **The registry is per process** — a peer started by one Freddie process and live in another is not coordinated.
