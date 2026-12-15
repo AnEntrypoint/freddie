@@ -10,6 +10,10 @@ A function plugin: `name`, `inject = ['superagent', 'systemPrompt', 'tools']`, `
 
 Every tool declares a complete output schema and renders compact text for `start` and `instruct` and indented JSON for the rest. `status` always answers `{peers: [...]}` (one entry when a name is given); each peer's `subagents` is `{open, running, closed}`. `instruct` returns `{name, exitCode, text, stderr}`. The `presentCall` presenters are pure in `args`: card `generic`, a title naming the peer, kind `read` for the read-only verbs and `other` for the rest, and the folder or prompt as `rawInput` for `start` and `instruct`.
 
+## Concurrency
+
+Every tool except `start` declares `isConcurrencySafe`, so calls in one assistant message run in parallel: `instruct` to different peers overlap, and `stop` or `status` can run while an `instruct` to the same peer is still waiting for its turn. A second `instruct` to a peer that is running answers `BUSY`; `stop` on a running peer cancels its turn, which ends the waiting `instruct` with a non-zero exit code. `start` stays an exclusive barrier because it registers a peer and checks the folder against the others.
+
 ## Model Experience
 
 ### Tool schemas

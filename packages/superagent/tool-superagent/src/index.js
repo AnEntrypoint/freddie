@@ -147,6 +147,7 @@ export function apply(ctx) {
       parameters: parametersOf(tool),
       output: { schema: OUTPUTS[tool.name], render: (args, value) => [{ type: 'text', text: render(args, value) }] },
       execute: (args, exec) => tool.run(ctx.superagent.backendFor(exec.agent, exec.signal), args),
+      isConcurrencySafe: () => tool.name !== 'start',
       presentCall: args => ({
         card: 'generic',
         title: TITLES[tool.name](args),
