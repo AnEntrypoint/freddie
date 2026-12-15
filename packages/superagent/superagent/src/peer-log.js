@@ -6,8 +6,10 @@ export function exitCodeOf(end) {
 }
 
 export function reasonOf(end) {
-  const kind = end?.data.reason.kind
-  return kind === undefined || kind === 'completed' ? '' : `turn ended: ${kind}`
+  const reason = end?.data.reason
+  if (reason === undefined || reason.kind === 'completed') return ''
+  const detail = reason.error?.message
+  return detail === undefined ? `turn ended: ${reason.kind}` : `turn ended: ${reason.kind}: ${detail}`
 }
 
 export function replyOf(events) {
