@@ -70,6 +70,35 @@ const OUTPUTS = {
     additionalProperties: false,
     properties: {
       peers: PEERS,
+      gate: {
+        type: 'object',
+        additionalProperties: false,
+        required: true,
+        properties: {
+          running: { type: 'integer', required: true },
+          queued: { type: 'integer', required: true },
+          recent: {
+            type: 'array',
+            required: true,
+            items: {
+              type: 'object',
+              additionalProperties: false,
+              properties: {
+                id: { type: 'string', required: true },
+                label: { type: 'string', required: true },
+                status: { type: 'string', required: true },
+                exitCode: { type: 'integer' },
+                tree: { type: 'string' },
+                createdAt: { type: 'string' },
+              },
+            },
+          },
+          dir: { type: 'string', required: true },
+        },
+      },
+      specs: { type: 'array', required: true, items: { type: 'string' } },
+      queues: { type: 'object', additionalProperties: true, required: true },
+      decisions: { type: 'array', required: true, items: { type: 'string' } },
       host: {
         type: 'object',
         additionalProperties: false,
@@ -79,6 +108,19 @@ const OUTPUTS = {
           totalMb: { type: 'integer', required: true },
           load1: { type: 'number', required: true },
           cpus: { type: 'integer', required: true },
+          swapTotalMb: { type: 'integer', required: true },
+          swapFreeMb: { type: 'integer', required: true },
+          disk: {
+            type: 'object',
+            additionalProperties: false,
+            required: true,
+            properties: {
+              totalMb: { type: 'integer', required: true },
+              freeMb: { type: 'integer', required: true },
+            },
+          },
+          orphans: { type: 'array', required: true, items: { type: 'string' } },
+          cwd: { type: 'string', required: true },
         },
       },
     },
