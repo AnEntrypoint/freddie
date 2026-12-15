@@ -20,6 +20,8 @@ Semantics fixed here:
 - **Trust.** `session.delete` sits in `UNPINNED_BY_DECISION` beside `session.create`/`fork` (the same caller can already prompt the session's tools); `workspace.unarchiveSession`, added so archive is reversible, is pinned with `workspace.*`.
 - **UI.** A danger "Delete session" item on every session row, root, peer and subagent row, one shared `renderConfirmModal` (reused by the workspace delete dialog), and an Archived disclosure with Unarchive in both trees.
 
+A backend that mirrors into another store owns that store's cleanup in its own `deleteStored`: the page host's backend removes its OPFS log and calls `gmSessions.remove(id)`, which removes the gm session record, because `gmSessions.scan` and `import` would otherwise re-list and re-import the deleted session on the next list or load.
+
 ## Alternatives considered
 
 **Delete as a tombstone.** Would keep a replayable log and make every list, search and import skip tombstones; users asked for deletion, and a tombstone leaves the data.

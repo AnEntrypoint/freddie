@@ -201,6 +201,17 @@ export class GmSessions {
     return this.jobs.get(id)?.chain
   }
 
+  async remove(id) {
+    if (!isGmId(id)) return false
+    await this.settled(id)
+    this.jobs.delete(id)
+    this.summaries.delete(id)
+    const path = `${this.dir}/${id}.json`
+    if (!(await this.host.fsOp({ op: 'exists', path })).exists) return false
+    await this.host.fsOp({ op: 'remove', path, force: true })
+    return true
+  }
+
   async write(session) {
     const events = session.events
     const messages = gmMessagesOf(events)
