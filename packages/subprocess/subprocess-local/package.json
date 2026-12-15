@@ -33,7 +33,7 @@
   },
   "dependencies": {
     "@freddie/freddie-runtime": "*",
-    "gm-lib": "github:AnEntrypoint/gm-lib#09b87bc0d380ea8b088fd0f5cfaec8c1b6c7f4d2",
+    "gm-lib": "github:AnEntrypoint/gm-lib#7f4700a0fccd50aed4fa6e1dcc9d11258f1a3406",
     "node-pty": "1.2.0-beta.15"
   },
   "devDependencies": {
