@@ -40,6 +40,10 @@ Use `--dump-default-config` and `--dump-config` to inspect the composed tree wit
 
 The [CLI behavior reference](reference/README.md) owns exact layer precedence, flags, shutdown behavior, deployment defaults, and source execution.
 
+## Startup
+
+`freddie --profile web` starts a child with `--expose-internals` before it loads the runtime or the launcher: [`src/launch.js`](src/launch.js) `selectsWebProfile` reads only the launcher flags and a false negative falls back to the check in `main()`. A profile launch enables Node's compile cache in `$FREDDIE_HOME/cache/compile` (`NODE_DISABLE_COMPILE_CACHE` turns it off, `NODE_COMPILE_CACHE` is Node's own and wins at process start); Node keys each entry by the source's content hash, so an edited file recompiles and a stale entry cannot run. The web profile mounts `hmr` with no roots and adds the workspace `src/` directories through `hmr.watchRoots` once boot has finished. `node scripts/bench-startup.mjs` reports median time-to-URL for `web`, time-to-first-model-request for `headless` against a local stub provider, and peak RSS (`--compare <bin.js>` interleaves two checkouts).
+
 ## Development
 
 The workspace is buildless: from the repository root, `pnpm freddie <args...>` runs `apps/cli/src/bin.js` directly under Node and forwards every argument — no build step is required, in a fresh checkout or otherwise; the [source-execution reference](reference/README.md#source-execution) owns the module-resolution contract.
