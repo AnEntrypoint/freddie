@@ -436,15 +436,16 @@ class ClientModuleRegistry extends Service {
     }
   }
 
-  processOne(entryName) {
-    let qualifies = false
+  mountedEntryNames() {
+    const names = new Set()
     for (const entry of this.ctx.loader.entries()) {
-      if (entry.options.name === entryName && entry.fiber !== undefined && !entry.disabled) {
-        qualifies = true
-        break
-      }
+      if (entry.fiber !== undefined && !entry.disabled) names.add(entry.options.name)
     }
-    if (!qualifies) return this.table.delete(entryName)
+    return names
+  }
+
+  processOne(entryName, mounted) {
+    if (!mounted.has(entryName)) return this.table.delete(entryName)
     if (this.table.has(entryName)) return false
     const meta = this.resolveMeta(entryName)
     if (meta === null) return false
@@ -455,10 +456,11 @@ class ClientModuleRegistry extends Service {
 
   flush(onError) {
     let changed = false
+    const mounted = this.mountedEntryNames()
     for (const entryName of [...this.dirty]) {
       this.dirty.delete(entryName)
       try {
-        if (this.processOne(entryName)) changed = true
+        if (this.processOne(entryName, mounted)) changed = true
       } catch (error) {
         onError(error instanceof Error ? error : new Error(String(error)))
       }

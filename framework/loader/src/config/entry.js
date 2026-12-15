@@ -235,7 +235,7 @@ export class Entry {
       await (this._initTask ??= this._init())
     } finally {
       this._initTask = undefined
-      if (!this.loader.getTasks().length) this.ctx.reflect.notify(['loader'])
+      if (!this.loader.hasTasks()) this.ctx.reflect.notify(['loader'])
     }
     await this._await()
   }
