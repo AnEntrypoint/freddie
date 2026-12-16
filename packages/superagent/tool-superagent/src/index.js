@@ -18,6 +18,7 @@ const PEERS_SECTION = [
   'This chat has only the seven dispatch tools. There is no `watch`: `instruct` waits for the peer turn to end and returns its text, so instructs run one after another.',
   'There is no file or shell tool here and no `gm gate` command: read specs, queue files, decisions and the gate through `cycle`, and ask a peer in an `instruct` to read or edit a file in its folder.',
   '`start` creates the folder when it does not exist yet and lies inside this chat\'s working folder, so start a new project directly.',
+  '`stop` cancels the peer\'s running turn and keeps its session, `stopped: false` means no turn was running, and the next `instruct` resumes the peer; there is no process id.',
   '`cycle` lists only queue files that exist, so a peer absent from `queues` has none. Every peer uses the model configured for this deployment; `instruct` takes no model.',
   'In `cycle().host`, `swapTotalMb`, `swapFreeMb` and `orphans` are placeholders (`unmeasured` names them), memory and cpus describe the host this chat runs on, and `runtime` and `build` identify it.',
 ].join(' ')
