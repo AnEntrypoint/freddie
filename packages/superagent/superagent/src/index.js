@@ -35,6 +35,12 @@ async function isDirectory(path) {
   return (await statOrUndefined(path))?.isDirectory() === true
 }
 
+function homeOf(service) {
+  const home = service?.home
+  const value = typeof home === 'function' ? home.call(service) : home
+  return typeof value === 'string' && value !== '' ? value : undefined
+}
+
 async function textOrUndefined(path) {
   try {
     const text = await readFile(path, 'utf8')
@@ -256,7 +262,7 @@ export default class Superagent extends Service {
   }
 
   async gateOf(root) {
-    const home = this.ctx.get('host')?.home?.() ?? this.ctx.get('thebirdHost')?.home?.() ?? root.session.header.cwd
+    const home = homeOf(this.ctx.get('host')) ?? homeOf(this.ctx.get('thebirdHost')) ?? root.session.header.cwd
     const gateDir = join(home, '.gm', 'gate')
     const tickets = []
     for (const file of await namesIn(join(gateDir, 'tickets'), name => name.endsWith('.json'))) {
