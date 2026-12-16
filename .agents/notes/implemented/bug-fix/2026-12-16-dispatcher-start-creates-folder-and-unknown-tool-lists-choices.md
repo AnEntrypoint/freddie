@@ -15,3 +15,11 @@ The opener was `You are an AI agent powered by Freddie.`, which tells a model no
 - Dispatcher errors carry the next step: `NO_PEER` lists the peers that exist, `BAD_NAME` suggests a valid name, `EXISTS` names the folder, `BUSY` points at status and journal, `NO_DIR` says whether the path is outside the working folder or a file.
 - A turn with no provider or model selected read `agent "session-…" has no provider/model: set AgentOptions…`, which a user in the page cannot act on. It now opens with `No model is selected: choose a provider and model in the model settings before sending` and keeps the embedder hint in parentheses.
 - gm-lib (separate PR): a 401, 403 or 404 names what to check, and an unnamed provider is called by its host instead of `custom`.
+
+## A failed generic tool row names the tool
+
+A failed generic row replaces its summary with the first line of the error, so `Tool call · Error: unknown tool "Bash"…` never said which call failed. `toolRowModel` now titles a failed generic row with the tool name (`Bash · Error: …`); successful rows and the named variants keep their titles.
+
+## The catch-all error code is not shown
+
+The turn-error row printed a `UNKNOWN` badge for every error the loop could not classify, which told the user nothing. The row now shows the code only when it names something.

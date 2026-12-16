@@ -170,7 +170,7 @@ function TurnErrorItem({ node, t }) {
       h('span', { class: css.turnErrorTitle ?? '' }, t('message.turnError')),
       h('span', { class: css.turnErrorMessage ?? '' }, node.message),
     ),
-    node.code !== undefined && h('code', { class: css.turnErrorCode ?? '' }, node.code),
+    node.code !== undefined && node.code !== 'UNKNOWN' && h('code', { class: css.turnErrorCode ?? '' }, node.code),
   )
 }
 
