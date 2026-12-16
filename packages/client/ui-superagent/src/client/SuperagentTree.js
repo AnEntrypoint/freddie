@@ -358,11 +358,11 @@ class FreddieSuperagentTree extends HTMLElement {
           onclick: () => { void this.#startRoot() },
         }, h(IconPlusOutline16, { size: 14 })),
       ),
-      this.#error === null ? null : h('div', { class: css.error, role: 'alert' }, this.#error),
-      roots.length === 0
+      wide && this.#error !== null ? h('div', { class: css.error, role: 'alert' }, this.#error) : null,
+      !wide ? null : roots.length === 0
         ? h('div', { class: css.empty }, this.#starting ? t('root.starting') : t('empty'))
         : h('div', { class: css.tree, role: 'tree' }, roots.map(root => this.#rootRow(root, list.current, open, t))),
-      this.#archivedSection(archived, list.current, open, t),
+      wide ? this.#archivedSection(archived, list.current, open, t) : null,
     )
     applyDiff(this, vdom)
     for (const id of this.#menus.keys()) {

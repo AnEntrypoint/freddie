@@ -41,6 +41,8 @@ function homeOf(service) {
   return typeof value === 'string' && value !== '' ? value : undefined
 }
 
+const LAST_TEXT_CHARS = 2000
+
 async function textOrUndefined(path) {
   try {
     const text = await readFile(path, 'utf8')
@@ -241,7 +243,7 @@ export default class Superagent extends Service {
       sessionSaved: true,
       busy: agent !== undefined && agent.status === 'running',
       turns: turns.length,
-      ...last === undefined ? {} : { lastTurn: { at: last.at, exitCode: last.exitCode } },
+      ...last === undefined ? {} : { lastTurn: { at: last.at, exitCode: last.exitCode, text: last.text.length > LAST_TEXT_CHARS ? `${last.text.slice(0, LAST_TEXT_CHARS)}… [truncated; journal has the full text]` : last.text } },
       subagents: {
         open: children.filter(child => child.kind === 'child' && !child.retired).length,
         running: children.filter(child => child.kind === 'child' && child.activity === 'running').length,
