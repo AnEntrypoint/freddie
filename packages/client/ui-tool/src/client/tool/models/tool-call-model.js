@@ -156,7 +156,7 @@ export function toolRowModel(toolName, block, cwd, home) {
   const errorSummary = state === 'error' && output !== null ? firstLine(output) : null
   return {
     variant,
-    title: toolTitle ?? VARIANT_TITLES[variant],
+    title: toolTitle ?? (state === 'error' && variant === 'others' && toolName !== '' ? toolName : VARIANT_TITLES[variant]),
     summary,
     resultTitle,
     filePath: deriveFilePath(variant, argsRaw),
