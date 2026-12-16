@@ -241,7 +241,7 @@ export default class Superagent extends Service {
       sessionSaved: true,
       busy: agent !== undefined && agent.status === 'running',
       turns: turns.length,
-      ...last === undefined ? {} : { lastTurn: { at: last.at, exitCode: last.exitCode } },
+      ...last === undefined ? {} : { lastTurn: { at: last.at, exitCode: last.exitCode, text: last.text } },
       subagents: {
         open: children.filter(child => child.kind === 'child' && !child.retired).length,
         running: children.filter(child => child.kind === 'child' && child.activity === 'running').length,

@@ -34,7 +34,7 @@ const PEER = {
     lastTurn: {
       type: 'object',
       additionalProperties: false,
-      properties: { at: { type: 'string', required: true }, exitCode: { type: 'integer', required: true } },
+      properties: { at: { type: 'string', required: true }, exitCode: { type: 'integer', required: true }, text: { type: 'string' } },
     },
     subagents: {
       type: 'object',

@@ -10,6 +10,8 @@ The root chat's `superagent:orchestrate` section is gm-lib's `ORCHESTRATE_RULES`
 
 The `superagent:peers` addendum, the deployment-specific section that already follows the unmodified rules, states the differences: instructs run one after another because there is no `watch`, state is read through `cycle` and edited by asking a peer, `queues` lists only queue files that exist, `instruct` takes no model, and the `cycle().host` placeholders, `runtime` and `build` are explained. The shared rules stay unmodified.
 
+`status` and `cycle` peers also carry the last turn's reply as `lastTurn.text`, which gm's rules promise ("each peer's turn state and last text") and which the journal already held, so a dispatcher can read a peer's last report after a restart without re-instructing it.
+
 ## Alternatives considered
 
 - **Fork the rules text.** Loses the shared wording the portable tool table promises.
