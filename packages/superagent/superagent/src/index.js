@@ -1,6 +1,6 @@
-import { opendir, readFile, stat, statfs } from '@freddie/freddie-runtime/fs-promises'
+import { mkdir, opendir, readFile, stat, statfs } from '@freddie/freddie-runtime/fs-promises'
 import { cpus, freemem, loadavg, totalmem } from '@freddie/freddie-runtime/os'
-import { basename, dirname, join, resolve } from '@freddie/freddie-runtime/path'
+import { basename, dirname, join, relative, resolve } from '@freddie/freddie-runtime/path'
 import { randomUUID } from '@freddie/freddie-runtime/crypto'
 import { Service } from '@freddie/cordis'
 import { foldConsumedWork } from '@freddie/freddie-agent'
@@ -182,7 +182,11 @@ export default class Superagent extends Service {
   async start(root, name, dir) {
     if (!PEER_NAME.test(name)) throw new SuperagentError(`peer name must be lowercase letters, digits and dashes: ${name}`, 'BAD_NAME')
     const folder = resolve(root.session.header.cwd, dir)
-    if (!await isDirectory(folder)) throw new SuperagentError(`not a directory: ${folder}`, 'NO_DIR')
+    if (!await isDirectory(folder)) {
+      const outside = relative(root.session.header.cwd, folder).split('/')[0] === '..'
+      if (outside || await statOrUndefined(folder) !== undefined) throw new SuperagentError(`not a directory: ${folder}`, 'NO_DIR')
+      await mkdir(folder, { recursive: true })
+    }
     const peers = await this.peersOf(root)
     if (peers.has(name)) throw new SuperagentError(`peer ${name} already exists`, 'EXISTS')
     const occupant = [...peers.values()].find(peer => resolve(peer.dir) === folder)

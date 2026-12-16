@@ -437,6 +437,11 @@ export class ToolRuntime extends Service {
     return this.view(scope).visible.get(name)
   }
 
+  unknownToolError(exec) {
+    const callable = [...this.view(exec.agent).visible.keys()].filter(name => !this.collapses(name, exec.agent, exec.parent !== undefined))
+    return new ToolNotFoundError(exec.name, callable.length === 0 ? undefined : `this chat can call: ${callable.join(', ')}`)
+  }
+
   resolveExecution(name, scope, nested) {
     const tool = this.get(name, scope)
     if (tool === undefined) return undefined
@@ -662,7 +667,7 @@ export class ToolRuntime extends Service {
     exec.signal = signal
     try {
       const tool = this.resolveExecution(exec.name, exec.agent, exec.parent !== undefined)
-      if (!tool) throw new ToolNotFoundError(exec.name)
+      if (!tool) throw this.unknownToolError(exec)
       state.bodyInvoked = true
       const returned = await tool.execute(exec.arguments, exec)
       const result = this.createSuccessResult(exec, tool, returned)
@@ -821,7 +826,7 @@ export class ToolRuntime extends Service {
         throw new TypeError('tools/post-execute cannot replace the value of a failed result')
       }
       const tool = this.resolveExecution(exec.name, exec.agent, exec.parent !== undefined)
-      if (tool === undefined) throw new ToolNotFoundError(exec.name)
+      if (tool === undefined) throw this.unknownToolError(exec)
       const replaced = this.createSuccessResult(exec, tool, decision.value)
       return this.markCanonical(exec, {
         ...replaced,
@@ -886,7 +891,7 @@ export class ToolRuntime extends Service {
       })
     }
     const tool = this.resolveExecution(exec.name, exec.agent, exec.parent !== undefined)
-    if (tool === undefined) throw new ToolNotFoundError(exec.name)
+    if (tool === undefined) throw this.unknownToolError(exec)
     const normalized = this.createSuccessResult(exec, tool, result.value)
     return this.markCanonical(exec, {
       ...normalized,
