@@ -311,6 +311,7 @@ export default class Superagent extends Service {
       queues[file.slice(0, -3)] = text === undefined ? 0 : text.split('\n').filter(line => /^\d+\. /.test(line)).length
     }))
     const decisions = decisionsText === undefined ? [] : decisionsText.split('\n').filter(line => /^- D\d+ /.test(line))
+    const build = this.ctx.get('thebirdHost')?.build
     const unmeasured = ['swap', 'orphans']
     let disk
     try {
@@ -341,6 +342,7 @@ export default class Superagent extends Service {
         cwd: basename(cwd),
         runtime: typeof window === 'undefined' ? 'node' : 'browser',
         unmeasured,
+        ...typeof build === 'string' ? { build } : {},
       },
     }
   }

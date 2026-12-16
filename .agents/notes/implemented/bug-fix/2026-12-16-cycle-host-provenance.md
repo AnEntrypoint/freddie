@@ -10,6 +10,8 @@ Status: implemented
 
 `host` gains `runtime` (`node` or `browser`) and `unmeasured`, the names of figures that are placeholders: `swap` and `orphans` always, `disk` when `statfs` threw. The shape stays fixed so gm-lib consumers keep working; the new fields are additive and required in Freddie's output schema.
 
+`host.build` is optional: a host that knows the commit it was assembled from (the page host's vendor step stamps the bundle) passes it as `thebirdHost.build`, and a stale host then names itself in every reply. A Node host reports no build.
+
 ## Alternatives considered
 
 - **Omit the placeholder fields.** Breaks the shared `cycle()` shape the gm wording promises.
