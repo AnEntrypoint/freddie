@@ -39,12 +39,20 @@ jobs:
 
       - name: Snapshot the Freddie web client as loose ES modules
         run: |
+          set -eu
+          log="$RUNNER_TEMP/freddie-web.log"
           mkdir -p "$RUNNER_TEMP/freddie-home"
-          FREDDIE_HOME="$RUNNER_TEMP/freddie-home" node apps/cli/src/bin.js web --port 3080 --no-open > "$RUNNER_TEMP/freddie-web.log" 2>&1 &
+          FREDDIE_HOME="$RUNNER_TEMP/freddie-home" node apps/cli/src/bin.js web --port 3080 --no-open > "$log" 2>&1 &
           pid=$!
-          for _ in $(seq 1 90); do curl -sf -o /dev/null http://127.0.0.1:3080/ && break; sleep 1; done
+          trap 'status=$?; [ "$status" -eq 0 ] || { echo "::group::freddie web server log"; cat "$log"; echo "::endgroup::"; }; kill "$pid" 2>/dev/null || true' EXIT
+          ready=
+          for _ in $(seq 1 90); do
+            curl -sf -o /dev/null http://127.0.0.1:3080/ && { ready=1; break; }
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 1
+          done
+          [ -n "$ready" ] || { echo "::error::freddie web did not come up on :3080"; exit 1; }
           node scripts/snapshot-web-client.js --url http://127.0.0.1:3080 --out web-client
-          kill "$pid"
 
       - name: Pack it (tar.gz, tar.br, manifest.json with a sha256 per file)
         run: node gm-lib/scripts/pack-artifact.mjs --name freddie-ui --dir web-client --out artifacts --commit "$GITHUB_SHA" --repository "$GITHUB_REPOSITORY"

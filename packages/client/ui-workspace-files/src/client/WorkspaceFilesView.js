@@ -25,6 +25,7 @@ class FreddieWorkspaceFilesView extends HTMLElement {
   #preview = { status: 'idle' }
   #previewSeq = 0
   #imageUrl = null
+  #unreveal = null
 
   setProps(props) {
     const changedSession = this.#sessionId !== props.sessionId
@@ -34,7 +35,40 @@ class FreddieWorkspaceFilesView extends HTMLElement {
       this.#sessionId = props.sessionId
     }
     this.#ensureRoot()
+    this.#followReveals()
     this.#render()
+  }
+
+  #followReveals() {
+    const reveal = this.#props.reveal
+    if (reveal === undefined) return
+    if (this.#unreveal === null || this.#unreveal.sessionId !== this.#sessionId) {
+      this.#unreveal?.dispose()
+      this.#unreveal = { sessionId: this.#sessionId, dispose: reveal.subscribe(() => this.#consumeReveal()) }
+    }
+    this.#consumeReveal()
+  }
+
+  #consumeReveal() {
+    const path = this.#props.reveal?.take()
+    if (path !== undefined) void this.#reveal(path)
+  }
+
+  async #reveal(path) {
+    if (this.#hostOnly) return
+    const epoch = this.#epoch
+    const segments = path.split('/').filter(segment => segment !== '')
+    if (segments.length === 0) return
+    if (this.#levels.get(ROOT)?.status !== 'ready') await this.#loadLevel(ROOT)
+    let dir = ROOT
+    for (const segment of segments.slice(0, -1)) {
+      dir = joinPath(dir, segment)
+      this.#expanded.add(dir)
+      await this.#loadLevel(dir)
+      if (epoch !== this.#epoch) return
+    }
+    const name = segments.at(-1)
+    await this.#openFile({ path: joinPath(dir, name), name, size: undefined })
   }
 
   connectedCallback() {
@@ -43,6 +77,8 @@ class FreddieWorkspaceFilesView extends HTMLElement {
   }
 
   disconnectedCallback() {
+    this.#unreveal?.dispose()
+    this.#unreveal = null
     this.#reset()
   }
 

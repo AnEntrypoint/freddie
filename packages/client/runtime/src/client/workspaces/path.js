@@ -6,6 +6,12 @@ export function resolveWorkspacePath(cwd, path) {
   return `${base}/${rel}`
 }
 
+export function relativeInside(cwd, absolute) {
+  if (cwd === undefined || cwd === '') return undefined
+  const base = `${cwd.replace(/[/\\]+$/, '')}/`
+  return absolute.startsWith(base) && absolute.length > base.length ? absolute.slice(base.length) : undefined
+}
+
 function isWindowsStylePath(value) {
   return /^[A-Za-z]:[/\\]/.test(value) || value.startsWith('\\\\')
 }

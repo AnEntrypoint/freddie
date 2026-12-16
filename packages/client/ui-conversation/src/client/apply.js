@@ -1,6 +1,6 @@
 
 import { functionSlot, resolveSlotLabel, webjsxSlot } from '@freddie/freddie-client-ui-slots'
-import { resolveWorkspacePath } from '@freddie/freddie-client-runtime/client'
+import { relativeInside, resolveWorkspacePath } from '@freddie/freddie-client-runtime/client'
 import { createChatStore } from './stores.js'
 import { ConversationController, UnsupportedImageMediaTypeError } from './service.js'
 import { ComposerBlockRegistry } from './input/blocks.js'
@@ -87,6 +87,7 @@ export async function apply(ctx, config) {
   const workspaces = ctx.workspaces
   const layout = ctx.layout
   const slots = ctx.slots
+  const connection = ctx.connection
 
   registerConversationNodes(ctx)
   registerChatNodeRenderers(ctx)
@@ -337,7 +338,15 @@ export async function apply(ctx, config) {
         fileMentions: owner => ctx.get('chatFileMentions')?.forClosing(owner),
         openFile: (path) => {
           const cwd = sessions.list.getSnapshot().byId[sessionId]?.cwd
-          return workspaces.openPath(resolveWorkspacePath(cwd, path))
+          const absolute = resolveWorkspacePath(cwd, path)
+          const nativeOpen = connection.isLoopback && connection.hostDescription.getSnapshot()?.canOpenPath === true
+          const reveal = ctx.get('workspaceFilesReveal')
+          if (nativeOpen || reveal === undefined) return workspaces.openPath(absolute)
+          const inside = relativeInside(cwd, absolute)
+          if (inside === undefined) throw new Error(`${absolute} is outside the session's working directory, and this host cannot open files in another application`)
+          reveal.request(sessionId, inside)
+          actions.setView('workspace-files')
+          return undefined
         },
         loadOlder: () => { void scoped.loadOlder() },
         loadImage: attachment => conversation.resolveImage(sessionId, attachment),
