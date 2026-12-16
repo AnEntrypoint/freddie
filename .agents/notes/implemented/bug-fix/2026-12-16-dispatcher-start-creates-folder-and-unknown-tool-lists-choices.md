@@ -9,3 +9,9 @@ A superagent root chat asked to start a peer in `/workspace/tst/midi-adapter` fa
 ## Harness identity says what Freddie is
 
 The opener was `You are an AI agent powered by Freddie.`, which tells a model nothing about what Freddie is, so a name-only guess (Freddie, thebird, birdman) could land on a game or game engine. The opener now states that Freddie is a software development tool giving agents a project's files, shell and tools, and that it is not a game or a game engine. This is the one owner of the identity; the deployment personas stay as they are. The opener grows by about 30 tokens and invalidates prompt-cache prefixes once on rollout.
+
+## Errors that say the next step
+
+- Dispatcher errors carry the next step: `NO_PEER` lists the peers that exist, `BAD_NAME` suggests a valid name, `EXISTS` names the folder, `BUSY` points at status and journal, `NO_DIR` says whether the path is outside the working folder or a file.
+- A turn with no provider or model selected read `agent "session-…" has no provider/model: set AgentOptions…`, which a user in the page cannot act on. It now opens with `No model is selected: choose a provider and model in the model settings before sending` and keeps the embedder hint in parentheses.
+- gm-lib (separate PR): a 401, 403 or 404 names what to check, and an unnamed provider is called by its host instead of `custom`.
