@@ -43,6 +43,11 @@ function homeOf(service) {
 
 const LAST_TEXT_CHARS = 2000
 
+function suggestionFor(name) {
+  const suggested = String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 63)
+  return suggested !== '' && PEER_NAME.test(suggested) && suggested !== name ? `; try ${suggested}` : ''
+}
+
 async function textOrUndefined(path) {
   try {
     const text = await readFile(path, 'utf8')
@@ -159,8 +164,12 @@ export default class Superagent extends Service {
   }
 
   async peerOf(root, name) {
-    const peer = (await this.peersOf(root)).get(name)
-    if (peer === undefined) throw new SuperagentError(`no peer named ${name}`, 'NO_PEER')
+    const peers = await this.peersOf(root)
+    const peer = peers.get(name)
+    if (peer === undefined) {
+      const known = [...peers.keys()]
+      throw new SuperagentError(`no peer named ${name}; ${known.length === 0 ? 'there are no peers yet, start one first' : `peers: ${known.join(', ')}`}`, 'NO_PEER')
+    }
     return peer
   }
 
@@ -180,15 +189,16 @@ export default class Superagent extends Service {
   }
 
   async start(root, name, dir) {
-    if (!PEER_NAME.test(name)) throw new SuperagentError(`peer name must be lowercase letters, digits and dashes: ${name}`, 'BAD_NAME')
+    if (!PEER_NAME.test(name)) throw new SuperagentError(`peer name must be lowercase letters, digits and dashes, starting with a letter or digit: ${name}${suggestionFor(name)}`, 'BAD_NAME')
     const folder = resolve(root.session.header.cwd, dir)
     if (!await isDirectory(folder)) {
       const outside = relative(root.session.header.cwd, folder).split('/')[0] === '..'
-      if (outside || await statOrUndefined(folder) !== undefined) throw new SuperagentError(`not a directory: ${folder}`, 'NO_DIR')
+      if (outside) throw new SuperagentError(`not a directory: ${folder}; this chat creates new folders only inside ${root.session.header.cwd}`, 'NO_DIR')
+      if (await statOrUndefined(folder) !== undefined) throw new SuperagentError(`not a directory: ${folder} is a file`, 'NO_DIR')
       await mkdir(folder, { recursive: true })
     }
     const peers = await this.peersOf(root)
-    if (peers.has(name)) throw new SuperagentError(`peer ${name} already exists`, 'EXISTS')
+    if (peers.has(name)) throw new SuperagentError(`peer ${name} already exists in ${peers.get(name).dir}; instruct it instead of starting another`, 'EXISTS')
     const occupant = [...peers.values()].find(peer => resolve(peer.dir) === folder)
     if (occupant !== undefined) throw new SuperagentError(`peer ${occupant.name} already works in ${folder}; instruct it instead of starting another`, 'DIR_IN_USE')
     const session = SessionId(`peer-${name}-${randomUUID().slice(0, 8)}`)
@@ -209,7 +219,7 @@ export default class Superagent extends Service {
     if (typeof prompt !== 'string' || prompt.trim() === '') throw new SuperagentError('a prompt is required', 'NO_PROMPT')
     const peer = await this.peerOf(root, name)
     const agent = await this.agentOf(root, peer)
-    if (agent.status === 'running') throw new SuperagentError(`peer ${name} is busy; send at its turn end`, 'BUSY')
+    if (agent.status === 'running') throw new SuperagentError(`peer ${name} is busy with a turn; read status or journal, and send after its turn ends`, 'BUSY')
     const boundary = agent.session.events.length
     const stop = () => { agent.cancel({ kind: 'parent' }) }
     signal.addEventListener('abort', stop, { once: true })

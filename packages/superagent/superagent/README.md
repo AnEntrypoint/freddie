@@ -16,7 +16,7 @@ The first event after the header is `superagent/peer` (`{version: 1, root, name,
 
 ## Service API
 
-`backendFor(rootAgent, signal)` returns `{list, start, cycle, stop, status, instruct, journal}` bound to that root. Every method rejects with `SuperagentError` carrying a `code` (`BAD_NAME`, `NO_DIR`, `EXISTS`, `NO_PEER`, `NO_PROMPT`, `BUSY`, `SESSION_MISSING`).
+`backendFor(rootAgent, signal)` returns `{list, start, cycle, stop, status, instruct, journal}` bound to that root. Every method rejects with `SuperagentError` carrying a `code` and a message that says the next step (`NO_PEER` lists the peers that exist, `BAD_NAME` suggests a valid name, `EXISTS` and `DIR_IN_USE` name the peer to instruct, `BUSY` points at status and journal) (`BAD_NAME`, `NO_DIR`, `EXISTS`, `NO_PEER`, `NO_PROMPT`, `BUSY`, `SESSION_MISSING`).
 
 | Method | Behavior |
 |---|---|
