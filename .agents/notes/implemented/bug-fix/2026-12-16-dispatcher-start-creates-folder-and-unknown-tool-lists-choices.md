@@ -19,3 +19,7 @@ The opener was `You are an AI agent powered by Freddie.`, which tells a model no
 ## A failed generic tool row names the tool
 
 A failed generic row replaces its summary with the first line of the error, so `Tool call · Error: unknown tool "Bash"…` never said which call failed. `toolRowModel` now titles a failed generic row with the tool name (`Bash · Error: …`); successful rows and the named variants keep their titles.
+
+## The catch-all error code is not shown
+
+The turn-error row printed a `UNKNOWN` badge for every error the loop could not classify, which told the user nothing. The row now shows the code only when it names something.
