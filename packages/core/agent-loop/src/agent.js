@@ -359,7 +359,7 @@ export class ReactLoopAgent {
     )
     signal.throwIfAborted()
     if (!proposedConfig.provider || !proposedConfig.model) {
-      throw new Error(`agent "${this.id}" has no provider/model: set AgentOptions.provider and AgentOptions.model or supply both via the agent/request waterfall`)
+      throw new Error('No model is selected: choose a provider and model in the model settings before sending (embedders set AgentOptions.provider and AgentOptions.model, or supply both through the agent/request waterfall)')
     }
     let config
     let preparedCall
