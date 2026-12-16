@@ -17,6 +17,7 @@ const PEERS_SECTION = [
   'A cycle reads state; it never needs a new peer or new subagents. When a peer reports many open subagents, ask it to close the finished ones.',
   'This chat has only the seven dispatch tools. There is no `watch`: `instruct` waits for the peer turn to end and returns its text, so instructs run one after another.',
   'There is no file or shell tool here and no `gm gate` command: read specs, queue files, decisions and the gate through `cycle`, and ask a peer in an `instruct` to read or edit a file in its folder.',
+  '`start` creates the folder when it does not exist yet and lies inside this chat\'s working folder, so start a new project directly.',
   '`cycle` lists only queue files that exist, so a peer absent from `queues` has none. Every peer uses the model configured for this deployment; `instruct` takes no model.',
   'In `cycle().host`, `swapTotalMb`, `swapFreeMb` and `orphans` are placeholders (`unmeasured` names them), memory and cpus describe the host this chat runs on, and `runtime` and `build` identify it.',
 ].join(' ')

@@ -1,0 +1,11 @@
+# Dispatcher `start` creates its folder; unknown tools list the real choices
+
+A superagent root chat asked to start a peer in `/workspace/tst/midi-adapter` failed with `not a directory`, then called `Bash` (a tool it does not have) and got a bare `unknown tool "Bash"`, leaving the model with no way forward.
+
+- `Superagent.start` now runs `mkdir -p` when the folder does not exist and lies inside the root's cwd. The dispatcher has no shell, so a new project could never be started otherwise. A folder outside the root's cwd, or a path that is a file, still fails `NO_DIR`: creating folders elsewhere is not the dispatcher's call and stays reversible by leaving the default narrow.
+- `ToolRuntime` names the tools the agent can call in `UNKNOWN_TOOL` errors raised after policy (`this chat can call: …`). Code-mode collapse errors keep their own route-back text.
+- The `superagent:peers` section tells the model that `start` creates the folder.
+
+## Harness identity says what Freddie is
+
+The opener was `You are an AI agent powered by Freddie.`, which tells a model nothing about what Freddie is, so a name-only guess (Freddie, thebird, birdman) could land on a game or game engine. The opener now states that Freddie is a software development tool giving agents a project's files, shell and tools, and that it is not a game or a game engine. This is the one owner of the identity; the deployment personas stay as they are. The opener grows by about 30 tokens and invalidates prompt-cache prefixes once on rollout.

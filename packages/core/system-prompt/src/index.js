@@ -143,7 +143,7 @@ export class SystemPrompt extends Service {
       this.section({
         name: 'harness:identity',
         order: -100,
-        text: 'You are an AI agent powered by Freddie.',
+        text: 'You are an AI agent running in Freddie, a software development tool that gives language-model agents access to a project\'s files, shell and other tools. Freddie is not a game or a game engine.',
       })
     }
     this.section({
