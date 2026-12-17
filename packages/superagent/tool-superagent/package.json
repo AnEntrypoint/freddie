@@ -25,7 +25,7 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "gm-lib": "github:AnEntrypoint/gm-lib#6f21bd915586b589ab59a4e65c12f3e5e4a6caa5"
+    "gm-lib": "github:AnEntrypoint/gm-lib#14a0f6053edb5281b0863e0d4acde94bbf46eaaf"
   },
   "peerDependencies": {
     "@freddie/cordis": "*",
