@@ -13,7 +13,7 @@ export const en = {
   'error.action': 'Model operation failed: {message}',
   'action.reload': 'Reload',
   'warning.groupLoad': '{name} failed to load: {message}',
-  'empty.models': 'No models available.',
+  'empty.models': 'No models available. Add one under Models, Customized settings, Add model, then pick it here.',
   'blocked.composer': 'This model is unavailable — select one to continue',
   'empty.efforts': 'This model provides no reasoning effort levels.',
 }
