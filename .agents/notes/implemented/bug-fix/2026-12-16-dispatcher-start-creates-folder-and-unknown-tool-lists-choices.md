@@ -39,3 +39,11 @@ With no spill file the bash result ended `[output truncated; full output: (unava
 ## A deleted session's gm record is read fresh
 
 `GmSessions.remove` asks `exists` with `fresh: true`, so a window whose in-memory copy of the sandbox file system is stale still removes the record instead of leaving the session to reappear from it.
+
+## One malformed tool call no longer fails every later turn
+
+A small model wrote a tool call as `{"reason": List available projects}` (unquoted). The recorder kept the raw text, and `toGmMessages` parsed it with an unguarded `JSON.parse` on every request that replayed history, so the session failed with `Unexpected token ... is not valid JSON` on every later turn, including "try again". An unparseable recorded `arguments` now replays as `{ __invalid: <raw text> }`, which gm-lib already treats as an invalid call. Checked by feeding `toGmMessages` the exact malformed text and an empty string.
+
+## The dispatcher finishes instead of asking
+
+A live superagent chat on a small model, told "no questions, just keep going" and "you make all decisions", kept ending turns with a menu of options, called an `instruct` error a connectivity problem, and reported a guide "in your clipboard" that no tool had made. The `superagent:peers` section now says a turn ends only when the work is done or only the user can supply something, never with a question or offer; that browser, file and shell steps are `instruct` calls to a peer; to read `status` or `journal` and resend once on an `instruct` error; and to report only what a tool result confirmed. The instruct errors in that run were the malformed-arguments replay failure fixed above.

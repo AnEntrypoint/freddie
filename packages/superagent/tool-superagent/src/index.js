@@ -21,6 +21,7 @@ const PEERS_SECTION = [
   '`stop` cancels the peer\'s running turn and keeps its session, `stopped: false` means no turn was running, and the next `instruct` resumes the peer; there is no process id.',
   '`cycle` lists only queue files that exist, so a peer absent from `queues` has none. Every peer uses the model configured for this deployment; `instruct` takes no model.',
   'In `cycle().host`, `swapTotalMb`, `swapFreeMb` and `orphans` are placeholders (`unmeasured` names them), memory and cpus describe the host this chat runs on, and `runtime` and `build` identify it.',
+  'Finish what you are given. A turn ends when the work is done, or when only the user can supply something you need (a credential, a legal confirmation, a fact no tool can show); say that in one line. Never end a turn with a question, a menu of options or an offer, and when told to decide or keep going, choose and act. You have no browser, file or shell tool of your own: every such step is an `instruct` to a peer. When `instruct` returns an error, read `status` or `journal` for that peer, send once more in plain words, and quote the exact error if it repeats. Report only what a tool result showed; never claim an action, file or result that no result confirmed.',
 ].join(' ')
 
 const PEER = {
