@@ -154,8 +154,15 @@ export class GmSessions {
     return (await this.scan()).records
   }
 
-  load(id) {
-    return isGmId(id) ? this.store.load(id) : Promise.resolve(null)
+  async load(id) {
+    if (!isGmId(id)) return null
+    try {
+      return await this.store.load(id)
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error
+      this.logger.warn(`agent-gm: the gm record of session "${id}" is not valid JSON (${error.message}); it is ignored until the next mirror write replaces it`)
+      return null
+    }
   }
 
   headerOf(summary) {
