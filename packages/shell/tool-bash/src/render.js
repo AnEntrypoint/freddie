@@ -2,7 +2,9 @@ import { escalationHintMarker, sandboxDenialMarker } from '@freddie/freddie-sand
 
 function streamText(output) {
   if (!output.truncated) return output.text
-  return `${output.text}\n[output truncated; full output: ${output.spillPath ?? '(unavailable)'}]`
+  if (output.spillPath !== undefined) return `${output.text}\n[output truncated; full output: ${output.spillPath}]`
+  const whole = output.text.slice(output.text.indexOf('\n') + 1)
+  return `[earlier output was cut and is not saved; only the tail is shown. To see all of it, redirect the command's output to a file and read that file]\n${whole}`
 }
 
 export function renderResult(
@@ -46,7 +48,7 @@ export function renderProcessRead(
   const notices = []
   if (read.lossy) {
     const paths = [read.stdoutSpillPath, read.stderrSpillPath].filter((path) => path !== undefined)
-    notices.push(`[some output was dropped from memory; full output: ${paths.length > 0 ? paths.join(', ') : '(unavailable)'}]`)
+    notices.push(`[some output was dropped from memory; ${paths.length > 0 ? `full output: ${paths.join(', ')}` : 'it is not saved; redirect the command output to a file to keep all of it'}]`)
   }
   if (sandbox?.runnerFailed) {
     notices.push(`[sandbox: the sandbox runner itself failed under ${sandbox.mode} mode — the command did not run; this is a sandbox problem, not a command failure]`)

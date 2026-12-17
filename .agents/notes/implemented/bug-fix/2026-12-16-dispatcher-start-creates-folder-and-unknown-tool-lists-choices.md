@@ -27,3 +27,15 @@ The turn-error row printed a `UNKNOWN` badge for every error the loop could not 
 ## A modal focuses its autofocus control
 
 `FreddieModal` focused the first focusable element, which is the close button, so the rename dialog's `autofocus` input never had focus and typing plus Enter closed the dialog. It now prefers an enabled `[autofocus]` element inside the dialog.
+
+## Subagent tools refuse blank input and name the way out of an unknown id
+
+QA found `interrupt_agent` of an id that never existed reporting `accepted: true`, `send_message` and `subagent` accepting a blank message or prompt, and an unknown id in `send_message` ending in `subagent "x" is unavailable` with no pointer to the ids that work. `interrupt_agent` now errors when neither the agent registry nor the sessions know the id (an already-settled known agent stays an accepted no-op), blank messages and prompts are errored results, and the unknown-id errors from `retire` and `coldResume` end with `list_agents shows the ids you can use`.
+
+## A cut bash tail says so and starts on a whole line
+
+With no spill file the bash result ended `[output truncated; full output: (unavailable)]` and began mid-line. Without a spill file the result now opens with a line saying the earlier output is not saved and how to keep all of it, and drops the cut first line; with a spill file it is unchanged.
+
+## A deleted session's gm record is read fresh
+
+`GmSessions.remove` asks `exists` with `fresh: true`, so a window whose in-memory copy of the sandbox file system is stale still removes the record instead of leaving the session to reappear from it.
