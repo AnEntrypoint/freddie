@@ -23,3 +23,7 @@ A failed generic row replaces its summary with the first line of the error, so `
 ## The catch-all error code is not shown
 
 The turn-error row printed a `UNKNOWN` badge for every error the loop could not classify, which told the user nothing. The row now shows the code only when it names something.
+
+## A modal focuses its autofocus control
+
+`FreddieModal` focused the first focusable element, which is the close button, so the rename dialog's `autofocus` input never had focus and typing plus Enter closed the dialog. It now prefers an enabled `[autofocus]` element inside the dialog.

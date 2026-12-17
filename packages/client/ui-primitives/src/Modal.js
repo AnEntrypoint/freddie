@@ -65,7 +65,7 @@ export class FreddieModal extends HTMLElement {
     if (open) {
       this.#returnFocusTo = document.activeElement instanceof HTMLElement ? document.activeElement : null
       const dialog = this.querySelector('[role="dialog"]')
-      const target = dialog?.querySelector(FOCUSABLE_SELECTOR) ?? dialog
+      const target = dialog?.querySelector('[autofocus]:not([disabled])') ?? dialog?.querySelector(FOCUSABLE_SELECTOR) ?? dialog
       target?.focus()
     } else {
       this.#returnFocusTo?.focus()
