@@ -240,7 +240,7 @@ export class SubagentContinuationManager {
     signal.throwIfAborted()
     const row = rows.find(candidate => candidate.kind === 'child' && candidate.id === childId)
     if (row === undefined || row.mode !== 'continuable') {
-      throw new SubagentError(`"${childId}" is not one of your subagents`, 'UNKNOWN_CHILD')
+      throw new SubagentError(`"${childId}" is not one of your subagents; list_agents shows their ids`, 'UNKNOWN_CHILD')
     }
     this.cancelIdleRetire(childId)
     if (row.retired) return
@@ -583,7 +583,7 @@ export class SubagentContinuationManager {
       loaded = await persistence.inspect(childId, options.signal)
     } catch (error) {
       options.signal.throwIfAborted()
-      throw new SubagentError(`subagent "${childId}" is unavailable`, 'NOT_RESUMABLE', { cause: error })
+      throw new SubagentError(`subagent "${childId}" is unavailable: it does not exist or cannot be resumed; list_agents shows the ids you can use`, 'NOT_RESUMABLE', { cause: error })
     }
     options.signal.throwIfAborted()
     this.assertAdmitting(parent)

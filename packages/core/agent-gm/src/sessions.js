@@ -214,7 +214,7 @@ export class GmSessions {
     this.jobs.delete(id)
     this.summaries.delete(id)
     const path = `${this.dir}/${id}.json`
-    if (!(await this.host.fsOp({ op: 'exists', path })).exists) return false
+    if (!(await this.host.fsOp({ op: 'exists', path, fresh: true })).exists) return false
     await this.host.fsOp({ op: 'remove', path, force: true })
     return true
   }

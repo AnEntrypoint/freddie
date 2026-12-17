@@ -249,6 +249,8 @@ export function apply(ctx, config) {
           throw new Error('subagent tool requires a calling agent (exec.agent was undefined)')
         }
 
+        if (args.prompt.trim() === '') throw new Error('prompt must not be empty: give the subagent a complete, standalone task')
+
         const maxDepth = typeof config.maxDepth === 'number' ? config.maxDepth : undefined
         const request = {
           label: args.description,

@@ -2,7 +2,7 @@ import { defineTool } from '@freddie/freddie-tools'
 import { SessionId } from '@freddie/freddie-session'
 
 export const name = 'tool-subagent-control'
-export const inject = ['tools', 'subagents']
+export const inject = ['tools', 'subagents', 'agents']
 
 export function apply(ctx) {
   ctx.tools.register(defineTool({
@@ -43,6 +43,7 @@ export function apply(ctx) {
       if (!parent) {
         throw new Error('send_message requires a calling agent (exec.agent was undefined)')
       }
+      if (args.message.trim() === '') throw new Error('message must not be empty: say what the subagent should do next')
       const message = [{ type: 'text', text: args.message }]
       const messageId = await ctx.subagents.followup(
         parent,
@@ -128,7 +129,11 @@ export function apply(ctx) {
       if (!caller) {
         throw new Error('interrupt_agent requires a calling agent (exec.agent was undefined)')
       }
-      ctx.subagents.interrupt(SessionId(args.agent_id), { kind: 'ancestor', agent: caller })
+      const target = SessionId(args.agent_id)
+      if (ctx.agents.get(target) === undefined && ctx.get('sessions')?.get(target) === undefined) {
+        throw new Error(`no agent with id "${args.agent_id}"; list_agents shows the ids you can interrupt`)
+      }
+      ctx.subagents.interrupt(target, { kind: 'ancestor', agent: caller })
       return Promise.resolve({ accepted: true })
     },
   }))
