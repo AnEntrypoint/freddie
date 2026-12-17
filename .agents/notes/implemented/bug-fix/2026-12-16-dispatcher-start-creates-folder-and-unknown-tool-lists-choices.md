@@ -39,3 +39,7 @@ With no spill file the bash result ended `[output truncated; full output: (unava
 ## A deleted session's gm record is read fresh
 
 `GmSessions.remove` asks `exists` with `fresh: true`, so a window whose in-memory copy of the sandbox file system is stale still removes the record instead of leaving the session to reappear from it.
+
+## One malformed tool call no longer fails every later turn
+
+A small model wrote a tool call as `{"reason": List available projects}` (unquoted). The recorder kept the raw text, and `toGmMessages` parsed it with an unguarded `JSON.parse` on every request that replayed history, so the session failed with `Unexpected token ... is not valid JSON` on every later turn, including "try again". An unparseable recorded `arguments` now replays as `{ __invalid: <raw text> }`, which gm-lib already treats as an invalid call. Checked by feeding `toGmMessages` the exact malformed text and an empty string.

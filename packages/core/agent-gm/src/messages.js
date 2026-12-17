@@ -7,6 +7,14 @@ const resultContentOf = (content) => {
   return content.map(block => (block.type === 'image' ? { type: 'image', mediaType: block.mediaType ?? block.media_type, data: block.data } : { type: 'text', text: String(block.text ?? '') }))
 }
 
+const inputOf = (raw) => {
+  try {
+    return JSON.parse(raw || '{}')
+  } catch {
+    return { __invalid: raw }
+  }
+}
+
 export function toGmMessages(messages, { annotate = false } = {}) {
   const out = []
   const names = new Map()
@@ -29,7 +37,7 @@ export function toGmMessages(messages, { annotate = false } = {}) {
         role: 'assistant',
         text: textOf(message.content),
         reasoning: (message.content ?? []).filter(block => block.type === 'reasoning').map(block => block.text).join(''),
-        toolCalls: calls.map(call => ({ id: call.id, name: call.name, input: JSON.parse(call.arguments || '{}') })),
+        toolCalls: calls.map(call => ({ id: call.id, name: call.name, input: inputOf(call.arguments) })),
       })
     }
   }
