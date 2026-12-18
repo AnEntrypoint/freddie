@@ -1,5 +1,6 @@
 const css = {
   root: 'freddie-superagentTree__root',
+  rail: 'freddie-superagentTree__rail',
   header: 'freddie-superagentTree__header',
   headerIcon: 'freddie-superagentTree__headerIcon',
   headerLabel: 'freddie-superagentTree__headerLabel',

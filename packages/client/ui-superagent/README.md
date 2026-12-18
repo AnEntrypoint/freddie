@@ -30,5 +30,6 @@ The header `+` creates a session with `agentPreset: rootPreset` through `ctx.ses
 
 - **Roots are found by preset id** — a root with a different preset is not listed, and a non-root session started with the root preset is.
 - **Relay prompts render as a collapsed context injection in the peer's transcript** — the conversation view does not draw a `coordinator` relay as a user bubble; the tree and the `journal` tool show the prompt.
+- **The collapsed rail stacks the Superagent icon above its "+"**, on the same 36px column as the other rail buttons, so the add button stays inside the rail.
 - **Collapse state is not persisted** and the section scrolls inside a bounded area (46% of the viewport), so very large trees need scrolling.
 - **Subagent rows show their title only** — their own prompts are not projected.

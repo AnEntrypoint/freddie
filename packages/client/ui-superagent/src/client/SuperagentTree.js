@@ -344,7 +344,7 @@ class FreddieSuperagentTree extends HTMLElement {
     const roots = deriveSuperagentTree(list, props.rootPreset, archivedSessionIds)
     const archived = deriveSuperagentArchived(list, props.rootPreset, archivedSessionIds)
     this.#liveMenus = new Set()
-    const vdom = h('div', { class: css.root, 'data-superagent-tree': '' },
+    const vdom = h('div', { class: clsx(css.root, !wide && css.rail), 'data-superagent-tree': '' },
       h('div', { class: css.header },
         h(IconAgentPresetOutline16, { size: 14, className: css.headerIcon }),
         wide && h('span', { class: css.headerLabel }, t('section.title')),

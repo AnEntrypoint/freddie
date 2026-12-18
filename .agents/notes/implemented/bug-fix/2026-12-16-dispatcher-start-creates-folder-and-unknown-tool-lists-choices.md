@@ -47,3 +47,7 @@ A small model wrote a tool call as `{"reason": List available projects}` (unquot
 ## The dispatcher finishes instead of asking
 
 A live superagent chat on a small model, told "no questions, just keep going" and "you make all decisions", kept ending turns with a menu of options, called an `instruct` error a connectivity problem, and reported a guide "in your clipboard" that no tool had made. The `superagent:peers` section now says a turn ends only when the work is done or only the user can supply something, never with a question or offer; that browser, file and shell steps are `instruct` calls to a peer; to read `status` or `journal` and resend once on an `instruct` error; and to report only what a tool result confirmed. The instruct errors in that run were the malformed-arguments replay failure fixed above.
+
+## Rail tooltips sit by their button and the Superagent plus fits the rail
+
+On the deployed page the collapsed rail showed "New session" clipped at the top-left corner of the window, and the Superagent "+" hung 24px past the 55px rail beside its icon. `Tooltip` measured its `display: contents` anchor, which has no box and reports 0,0; it now measures the anchor's first element child (measured live: anchors `[0,0,0,0]`, the button `[10,66,36,36]`). `SuperagentTree` gets a `rail` class when not wide that stacks the icon above a 36px "+", on the same 10px column and 36px size as the other rail buttons (measured: add `[10,142,36,36]` against New session `[10,66,36,36]`; before, `[40,116,24,24]`).
