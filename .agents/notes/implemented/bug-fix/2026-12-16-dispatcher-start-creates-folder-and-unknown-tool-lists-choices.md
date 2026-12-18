@@ -51,3 +51,7 @@ A live superagent chat on a small model, told "no questions, just keep going" an
 ## Rail tooltips sit by their button and the Superagent plus fits the rail
 
 On the deployed page the collapsed rail showed "New session" clipped at the top-left corner of the window, and the Superagent "+" hung 24px past the 55px rail beside its icon. `Tooltip` measured its `display: contents` anchor, which has no box and reports 0,0; it now measures the anchor's first element child (measured live: anchors `[0,0,0,0]`, the button `[10,66,36,36]`). `SuperagentTree` gets a `rail` class when not wide that stacks the icon above a 36px "+", on the same 10px column and 36px size as the other rail buttons (measured: add `[10,142,36,36]` against New session `[10,66,36,36]`; before, `[40,116,24,24]`).
+
+## Agents are not limited by default
+
+`tool-subagent` capped open continuable children at 6 and closed idle ones after ten minutes. The owner's direction is not to limit agents, so `maxChildren` and `idleRetireMs` now default to `0`, meaning no cap and no idle close; a positive value still enforces it exactly as before (the admission check and timers are unchanged for non-zero bounds). The prompt section names a limit only when one is set; the advice to check `list_agents` and reuse a subagent stays, as guidance rather than enforcement. The thebird page host passes `0` for both.

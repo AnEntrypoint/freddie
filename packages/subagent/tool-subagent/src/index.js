@@ -24,17 +24,17 @@ export const Config = z.object({
     deny: z.array(z.string()).default(undefined),
   }).default(undefined),
   maxDepth: z.union([z.natural().max(Number.MAX_SAFE_INTEGER), z.const('provider-managed')]).default(3),
-  maxChildren: z.natural().min(1).max(Number.MAX_SAFE_INTEGER).default(6),
-  idleRetireMs: z.natural().max(MAX_TIMER_DELAY_MS).default(600000),
+  maxChildren: z.natural().max(Number.MAX_SAFE_INTEGER).default(0),
+  idleRetireMs: z.natural().max(MAX_TIMER_DELAY_MS).default(0),
 })
 
 function reuseGuidance(ctx, scope, config) {
-  const limit = ` At most ${config.maxChildren} subagents can be open at once.`
+  const limit = config.maxChildren === 0 ? '' : ` At most ${config.maxChildren} subagents can be open at once.`
   if (ctx.tools.get('send_message', scope) === undefined) return limit
   const close = ctx.tools.get('close_agent', scope) === undefined
     ? ''
     : ` Close a subagent you are finished with using close_agent${config.idleRetireMs === 0 ? '' : `; one left idle for ${Math.round(config.idleRetireMs / 60000)} minutes is closed for you`}. A closed subagent keeps its conversation and send_message reopens it.`
-  return `${limit} Before starting another, check list_agents and give follow-up work to an existing subagent with send_message — it keeps its context; start a new one only for work no open subagent fits.${close}`
+  return `${limit} Before starting another, check list_agents and give follow-up work to an existing subagent with send_message — it keeps its context; start a new one only for work no open subagent fits.${close}`.trimStart()
 }
 
 function outputValueText(values) {

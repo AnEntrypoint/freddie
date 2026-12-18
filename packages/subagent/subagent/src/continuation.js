@@ -131,7 +131,7 @@ export class SubagentContinuationManager {
       const open = rows.filter(row => row.kind === 'child' && row.mode === 'continuable'
         && !row.retired && !reserved.has(row.id))
       const count = open.length + reserved.size
-      if (count >= bounds.maxChildren) throw tooManyChildren(count, bounds.maxChildren)
+      if (bounds.maxChildren !== 0 && count >= bounds.maxChildren) throw tooManyChildren(count, bounds.maxChildren)
       this.armUntracked(parent.id, open, bounds.idleRetireMs)
       reserved.add(childId)
       this.opening.set(parent.id, reserved)
