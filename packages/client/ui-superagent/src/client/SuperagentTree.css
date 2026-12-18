@@ -10,6 +10,29 @@
   font-size: 14px;
 }
 
+.freddie-superagentTree__rail {
+  align-items: flex-start;
+  margin: 0 0 8px;
+}
+
+.freddie-superagentTree__rail .freddie-superagentTree__header {
+  flex-direction: column;
+  gap: 0;
+  width: 36px;
+  height: auto;
+  padding: 0;
+}
+
+.freddie-superagentTree__rail .freddie-superagentTree__headerIcon {
+  margin: 7px 0;
+}
+
+.freddie-superagentTree__rail .freddie-superagentTree__add {
+  width: 36px;
+  height: 36px;
+  margin-left: 0;
+}
+
 .freddie-superagentTree__header {
   display: flex;
   align-items: center;

@@ -51,7 +51,7 @@ export class FreddieTooltip extends HTMLElement {
     if (this.#props.disabled === true) return
     const el = this.#anchorEl()
     if (el === null) return
-    const r = el.getBoundingClientRect()
+    const r = (el.firstElementChild ?? el).getBoundingClientRect()
     this.#placement = this.#props.side ?? 'right'
     this.#pos = { x: this.#placement === 'right' ? r.right + 10 : r.left + r.width / 2, top: r.top, bottom: r.bottom }
     this.#bindFit()
