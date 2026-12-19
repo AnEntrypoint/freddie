@@ -26,7 +26,7 @@ Two independent defects caused this.
 
 **Unregister the agent before its scope stops.** The factory's lifecycle chain places the unregistration deliberately, so the agent stays registered while its final turn drains.
 
-**Add a console exporter to the server logger.** It would have made the failure visible. The [config-inspect note](../feature/2026-12-14-config-inspect-provider-for-self-edits.md) leaves that as a product decision, and it would not have prevented either defect.
+**Add a console exporter to the server logger.** It would have made the failure visible. The [config-inspect note](../feature/2026-12-14-config-inspect-provider-for-self-edits.md) leaves that as a product decision, and it would not have prevented either defect. The user then chose errors only, which the [logger errors note](../feature/2026-12-19-logger-errors-reach-stderr.md) adds.
 
 ## Consequences
 

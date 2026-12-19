@@ -16,6 +16,19 @@ import {
 } from '@freddie/freddie-app-boot'
 import { resolveFreddieHome } from '@freddie/freddie-home-paths'
 import { ModuleLoader } from '@freddie/cordis-plugin-loader'
+import { Logger } from '@freddie/cordis'
+
+const LOGGER_ERROR_LEVEL = 0
+
+function exportLoggerErrorsToStderr(ctx) {
+  const exporter = {
+    levels: { default: LOGGER_ERROR_LEVEL },
+    export: (message) => {
+      process.stderr.write(`${NAME}: [${message.name}] ${Logger.format(exporter, message)}\n`)
+    },
+  }
+  ctx.logger.exporter(exporter)
+}
 
 const reloadsModules = internal => internal !== undefined && internal.hot !== false
 
@@ -171,6 +184,7 @@ export async function runProfile(options) {
   ])
   const ctx = await boot(NAME, rootConfig, structuredClone(allPatches(composed)), (hostCtx) => {
     app.current = hostCtx
+    exportLoggerErrorsToStderr(hostCtx)
     hostCtx.provide(FREDDIE_LAUNCH_ENVIRONMENT_KEY, options.environment)
     provideCmdline(hostCtx, {
       args: options.args,
