@@ -12,7 +12,7 @@
     "user/message x3",
     "request/header",
     "request/context",
-    "assistant/chunk x7",
+    "assistant/chunk x8",
     "assistant/message",
     "tool/call",
     "tool/result",
@@ -24,7 +24,7 @@
     "compaction/start",
     "compaction/end",
     "step/start",
-    "assistant/chunk x4",
+    "assistant/chunk x5",
     "assistant/message",
     "step/end",
     "turn/end"

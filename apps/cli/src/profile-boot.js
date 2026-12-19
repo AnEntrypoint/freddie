@@ -40,6 +40,7 @@ function findSrcDirs(root) {
 import { FREDDIE_LAUNCH_ENVIRONMENT_KEY } from '@freddie/freddie-launch-environment'
 import { provideCmdline } from '@freddie/freddie-cmdline'
 import { createProcessShutdown } from './process-shutdown.js'
+import { onLauncherExit } from './launch.js'
 
 const NAME = 'freddie'
 
@@ -139,8 +140,13 @@ export async function runProfile(options) {
     signalShutdown.abort()
     shutdown.interrupt(code)
   }
-  process.on('SIGTERM', () => { interrupt(0) })
+  const terminatedCode = options.profile === 'web' ? 0 : 143
+  process.on('SIGTERM', () => { interrupt(terminatedCode) })
   process.on('SIGINT', () => { interrupt(130) })
+  onLauncherExit(process, () => {
+    signalShutdown.abort()
+    void shutdown.shutdown(terminatedCode)
+  })
   installFailLoud(NAME, process, async () => {
     await app.current?.fiber.dispose()
   })

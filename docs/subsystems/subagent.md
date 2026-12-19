@@ -492,8 +492,8 @@ Named provider registry with one-shot runs, durable discovery, and continuable-c
  * @param spec - provider, delegation request, optional open-child bounds, and caller cancellation.
  * @returns the durable child id and the accepted prompt's message id.
  * @throws when continuation services are unavailable or materialization fails;
- *   `TOO_MANY_CHILDREN` when `spec.bounds` is set and the parent already has
- *   `bounds.maxChildren` open children.
+ *   `TOO_MANY_CHILDREN` when `spec.bounds.maxChildren` is positive and the
+ *   parent already has that many open children (`0` admits without a limit).
  */
 async startContinuable(spec: ContinuableStartSpec): Promise<ContinuableStart>
 

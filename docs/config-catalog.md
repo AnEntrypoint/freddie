@@ -307,6 +307,14 @@ Requires: `clientModules` · `webServer`
 export interface Config {
   /** Bundle stat-poll interval in milliseconds (default 500, the build-side watcher's polling default). */
   pollIntervalMs?: number
+  /** Delay in milliseconds before a changed watch root is rescanned (default 50). */
+  scanDebounceMs?: number
+  /** Interval in milliseconds between heartbeat frames on the events socket (default 15000), sent to the browser in the `graph` frame. */
+  heartbeatIntervalMs?: number
+  /** Buffered bytes at which a slow events socket is dropped (default 1048576). */
+  maxBufferedEventBytes?: number
+  /** Path of the shell `index.html` whose directory is watched as the `apps/web` static root; default resolves `@freddie/freddie-web-frontend/index.html`. */
+  distIndex?: string
 }
 ```
 
@@ -411,7 +419,7 @@ export interface ModelCompactPolicyConfig extends CompactionPolicyConfig {
 }
 ```
 
-Source: [`packages/compaction/compaction-basic/src/types.js`](../packages/compaction/compaction-basic/src/types.js)
+Source: [`packages/compaction/compaction-basic/src/config.js`](../packages/compaction/compaction-basic/src/config.js)
 
 <a id="freddie-compaction-tool-result-pruner"></a>
 
@@ -1411,7 +1419,7 @@ Source: [`packages/context/tmux-context/src/index.js`](../packages/context/tmux-
 export type TokenMeterConfig = Record<string, never>
 ```
 
-Source: [`packages/llm/token-meter/src/types.js`](../packages/llm/token-meter/src/types.js)
+Source: [`packages/llm/token-meter/src/index.js`](../packages/llm/token-meter/src/index.js)
 
 <a id="freddie-tool-bash"></a>
 
@@ -1690,6 +1698,17 @@ export interface Config {
    * budget belongs to the child runtime or its own deployment.
    */
   maxDepth?: number | 'provider-managed'
+  /**
+   * Cap on open continuable children per calling session (default `0`: no
+   * limit). A positive value is passed as `bounds.maxChildren` on every
+   * continuable start; a start beyond it fails with `TOO_MANY_CHILDREN`.
+   */
+  maxChildren?: number
+  /**
+   * Milliseconds a finished continuable child may sit idle before the service
+   * closes it for the parent (default `0`: never; at most `2147483647`).
+   */
+  idleRetireMs?: number
 }
 ```
 
@@ -1782,6 +1801,8 @@ export interface Config {
   toolName?: string
   /** Rendered-result ceiling, in characters: a longer JSON value is truncated with a notice (default 50000). */
   maxResultChars?: number
+  /** Expose `run_in_background` (default true). A disabled instance omits the parameter and rejects forced background calls. */
+  enableRunInBackground?: boolean
 }
 ```
 

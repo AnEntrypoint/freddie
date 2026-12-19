@@ -34,7 +34,10 @@ host cannot read report explicit empties (`gate` counts 0 with
 `recent: []`, `specs: []`, `queues: {}`, `decisions: []`, swap/disk `0`,
 `orphans: []`) rather than being omitted, so the shape is stable and an
 empty section is distinguishable from an unimplemented one. Corrupt
-ticket or history lines are skipped, never fatal to the read.
+ticket or history lines are skipped, never fatal to the read, and so is a
+line that parses to anything but an object with string `id`, `label` and
+`status`: the tool's output schema requires those three, so one foreign
+or `null` line would otherwise fail the whole `cycle` call.
 
 `list()` scans both the parent of the root cwd (the documented
 beside-the-workspace case) and the cwd itself (marked children of an

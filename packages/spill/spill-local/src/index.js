@@ -14,12 +14,12 @@ class LocalSpillStore extends SpillStore {
 
   constructor(ctx, config) {
     super(ctx)
-    this.root = config.root !== undefined ? resolve(config.root) : privateRoot()
+    this.root = config.root === undefined ? undefined : resolve(config.root)
   }
 
   async saveText(input) {
     const saved = await saveTextFile({
-      root: this.root,
+      root: this.root ?? privateRoot(),
       sessionId: input.owner.sessionId,
       suggestedName: input.suggestedName,
       content: input.content,

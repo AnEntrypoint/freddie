@@ -73,9 +73,3 @@ class FreddieAgentPresetRow extends HTMLElement {
 }
 
 defineElement('freddie-agent-preset-row', FreddieAgentPresetRow)
-
-export function AgentPresetRow(props) {
-  const el = document.createElement('freddie-agent-preset-row')
-  el.setProps(props)
-  return el
-}

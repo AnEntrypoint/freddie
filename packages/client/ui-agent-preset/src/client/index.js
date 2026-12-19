@@ -1,9 +1,9 @@
 
-import { functionSlot } from '@freddie/freddie-client-ui-slots'
+import { functionSlot, webjsxSlot } from '@freddie/freddie-client-ui-slots'
 import { AgentPresetLabel } from './AgentPresetLabel.js'
-import { AgentPresetRow } from './AgentPresetRow.js'
-import { AgentPresetSeat } from './AgentPresetSeat.js'
-import { AgentPresetSection } from './AgentPresetSection.js'
+import './AgentPresetRow.js'
+import './AgentPresetSeat.js'
+import './AgentPresetSection.js'
 import { AgentPresetSeatController } from './seat-store.js'
 import { AgentPresetSectionController } from './section-store.js'
 import { en } from './locales.js'
@@ -97,7 +97,7 @@ export function apply(ctx) {
         name: 'conversation.hero.agentPreset',
         locale: 'settings.agentPreset',
         inject: seatInjected,
-      }, AgentPresetSeat))
+      }, webjsxSlot('freddie-agent-preset-seat')))
       yield scope.slots.inject('conversation.session.header.actions', () => scope.slots.register({
         name: 'conversation.session.header.actions',
         id: 'agent-preset',
@@ -131,7 +131,7 @@ export function apply(ctx) {
     order: -25,
     locale: 'settings.agentPreset',
     inject: injected,
-  }, AgentPresetRow))
+  }, webjsxSlot('freddie-agent-preset-row')))
   ctx.slots.inject('settings.section', () => ctx.slots.register({
     name: 'settings.section',
     id: 'agent-presets',
@@ -139,5 +139,5 @@ export function apply(ctx) {
     label: () => ctx.locale.bind('settings.agentPreset')('nav'),
     locale: 'settings.agentPreset',
     inject: sectionInjected,
-  }, AgentPresetSection))
+  }, webjsxSlot('freddie-agent-preset-section')))
 }

@@ -271,6 +271,7 @@
 .freddie-conversationRoot__composerHero {
   align-self: center;
   gap: 8px;
+  margin-inline: auto;
   padding-bottom: 32px;
   width: min(calc(var(--freddie-composer-card-max-width) + 2 * var(--freddie-composer-side-clearance)), 100%);
   z-index: 1;

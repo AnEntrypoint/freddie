@@ -12,6 +12,10 @@ class FreddiePluginCard extends HTMLElement {
     this.#render()
   }
 
+  set cardProps(props) {
+    this.setProps(props)
+  }
+
   connectedCallback() {
     this.#render()
   }
@@ -75,9 +79,3 @@ class FreddiePluginCard extends HTMLElement {
 }
 
 defineElement('freddie-plugin-card', FreddiePluginCard)
-
-export function PluginCard(props) {
-  const el = document.createElement('freddie-plugin-card')
-  el.setProps(props)
-  return el
-}

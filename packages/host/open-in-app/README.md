@@ -86,4 +86,3 @@ None; the package never assembles or sends a provider request.
 **Route paths keep upstream's `/open-in-app/*` spelling** (there is no freddie app-route convention to fold into) and registration follows `ctx.effect(() => ctx.webServer.register(route), label)`, the webserver's own idiom.
 
 </details>
-

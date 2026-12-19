@@ -90,7 +90,7 @@ export class AgentPresetSectionController {
     const row = this.store.getSnapshot().rows.find(candidate => candidate.id === from)
     this.set({
       error: null,
-      copy: { from, fromTitle: row?.name ?? from, id: '', name: '', saving: false, error: null },
+      copy: { from, fromTitle: row?.name ?? from, id: '', idEdited: false, name: '', saving: false, error: null },
     })
   }
 
@@ -99,7 +99,7 @@ export class AgentPresetSectionController {
   }
 
   setCopyId(id) {
-    this.patchCopy({ id, error: null })
+    this.patchCopy({ id, idEdited: true, error: null })
   }
 
   setCopyName(name) {

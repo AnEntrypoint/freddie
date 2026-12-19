@@ -80,7 +80,3 @@ No test suite, coverage gate or `verify-*` script exists. Verify in the same cha
 ## Comments
 
 No comments in source: make the code self-explanatory; a fact a name cannot carry goes to the package's `AGENTS.md` (`## Rationale`, `## CSS rationale`).
-
-## Known gaps
-
-- `ui-settings-general/package.json` `files` lists `lib/client.js`, which no build produces.

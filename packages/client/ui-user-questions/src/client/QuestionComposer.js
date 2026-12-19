@@ -98,6 +98,7 @@ class FreddieQuestionFlow extends HTMLElement {
   #minimized = false
   #focusedQuestions = new Set()
   #detailEls = new Map()
+  #claimFocus = false
 
   setProps(props) {
     const pendingChanged = this.#props === null || this.#props.pending !== props.pending
@@ -109,8 +110,21 @@ class FreddieQuestionFlow extends HTMLElement {
       this.#error = null
       this.#minimized = false
       this.#focusedQuestions = new Set()
+      this.#claimFocus = true
     }
     this.#render()
+  }
+
+  #claimLostFocus() {
+    this.#claimFocus = false
+    requestAnimationFrame(() => {
+      const active = document.activeElement
+      const seat = this.closest('[data-composer-seat]')
+      const lost = active === null || active === document.body
+      const replaced = seat !== null && seat.contains(active) && !this.contains(active)
+      if (!this.isConnected || !(lost || replaced)) return
+      this.querySelector('[role="radio"]:not(:disabled), [role="checkbox"]:not(:disabled), textarea:not(:disabled)')?.focus()
+    })
   }
 
   connectedCallback() {
@@ -446,6 +460,7 @@ class FreddieQuestionFlow extends HTMLElement {
       )
     )
     applyDiff(this, vdom)
+    if (this.#claimFocus && this.isConnected) this.#claimLostFocus()
   }
 }
 

@@ -58,15 +58,11 @@
     "src/client/index.js",
     "src/client/service.js",
     "src/client/controller.js",
-    "src/client/contract.js",
-    "src/client/slots.js",
     "src/client/locales.js",
     "src/client/MenuView.js",
     "src/client/MenuView.css",
     "src/client/MenuView.css.js",
-    "src/core/contract.js",
     "src/core/detect.js",
-    "src/core/menu.js",
-    "src/types.js"
+    "src/core/menu.js"
   ]
 }

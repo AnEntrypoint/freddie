@@ -1,4 +1,5 @@
-import { SubagentCard } from './SubagentCard.js'
+import { webjsxSlot } from '@freddie/freddie-client-ui-slots'
+import './SubagentCard.js'
 import { SUBAGENT_NS, SubagentCardController } from './subagent-card-controller.js'
 import { en } from './locales.js'
 
@@ -14,5 +15,5 @@ export function apply(ctx) {
     key: SUBAGENT_NS,
     locale: NS,
     inject: () => card.inject(),
-  }, SubagentCard))
+  }, webjsxSlot('freddie-subagent-card')))
 }

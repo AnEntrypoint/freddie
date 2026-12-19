@@ -26,7 +26,7 @@ export async function runWithExposeInternals({ spawn, process }) {
   const child = spawn(
     process.execPath,
     ['--expose-internals', ...process.execArgv, process.argv[1], ...process.argv.slice(2)],
-    { stdio: 'inherit' },
+    { stdio: ['inherit', 'inherit', 'inherit', 'ipc'] },
   )
   const code = await new Promise((resolvePromise) => {
     child.on('exit', (exitCode, signal) => {
@@ -38,4 +38,10 @@ export async function runWithExposeInternals({ spawn, process }) {
     })
   })
   process.exit(code)
+}
+
+export function onLauncherExit(process, onExit) {
+  if (process.channel === undefined) return
+  process.channel.unref()
+  process.once('disconnect', onExit)
 }

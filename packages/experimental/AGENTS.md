@@ -9,4 +9,3 @@ These rules supplement the [package rules](../AGENTS.md). The [experimental Agen
 - Promotion moves a package to its product-role group and removes `experimental-` from its npm name. Update every import and configuration row atomically, then review its public contract, limitations, test evidence, release payload, runtime dependents, and named stable owner.
 
 ## Rationale
-

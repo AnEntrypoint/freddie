@@ -120,4 +120,3 @@ None at upload time. At admission time the image becomes an ordinary image conte
 **No new npm dependency.** Every import is workspace-internal (`@freddie/cordis`, `@freddie/schemastery`, `@freddie/freddie-home-paths`, and the pure request predicate `@freddie/freddie-client-connection/src/api-request-trust.js`, imported directly rather than by injecting the whole connection service). The web server is reached through `ctx.webServer`, declared in `inject`, not imported.
 
 </details>
-

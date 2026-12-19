@@ -1643,7 +1643,7 @@ export const SERVICE_API = [
         description: 'Establish one durable continuable child and deliver its initial prompt. Resolves when the child\'s inbox accepts that prompt, without waiting for the turn to start or for the message to reach the Session log; any earlier failure rejects with no ids and rolls back the child entirely.',
         parameters: [{ name: 'spec', description: 'provider, delegation request, optional open-child bounds, and caller cancellation.' }],
         returns: 'the durable child id and the accepted prompt\'s message id.',
-        throws: ['when continuation services are unavailable or materialization fails.', '{SubagentError} `TOO_MANY_CHILDREN` when `spec.bounds` is set and the parent already has `bounds.maxChildren` open children.'],
+        throws: ['when continuation services are unavailable or materialization fails.', '{SubagentError} `TOO_MANY_CHILDREN` when `spec.bounds` is set and `bounds.maxChildren` is positive and the parent already has that many open children.'],
       },
       {
         signature: 'async retire(parent: Agent, childId: SessionId, options: { readonly signal: AbortSignal }): Promise<void>',

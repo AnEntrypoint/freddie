@@ -19,6 +19,7 @@ export function DisclosureRow({
   leadingClassName,
   chevronClassName,
   titleClassName,
+  toggleLabel,
 }) {
   const rowExpands = expandable && expandOnRowClick
   const toggleFromLeading = (event) => {
@@ -62,6 +63,7 @@ export function DisclosureRow({
             type: 'button',
             class: clsx(css.leading, leadingClassName),
             'aria-expanded': open,
+            'aria-label': toggleLabel,
             onclick: toggleFromLeading,
           },
           leading,

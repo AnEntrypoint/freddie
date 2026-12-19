@@ -84,4 +84,3 @@ export function errorChain(value) {
   }
   return render(value)
 }
-
