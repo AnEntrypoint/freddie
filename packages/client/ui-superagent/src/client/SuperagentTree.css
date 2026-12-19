@@ -253,16 +253,25 @@
 
 .freddie-superagentTree__rowActions {
   flex: none;
-  display: none;
+  display: inline-flex;
   align-items: center;
   margin-left: auto;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .freddie-superagentTree__row:hover .freddie-superagentTree__rowActions,
 .freddie-superagentTree__row:focus-visible .freddie-superagentTree__rowActions,
 .freddie-superagentTree__row:has(:focus-visible) .freddie-superagentTree__rowActions,
 .freddie-superagentTree__rowActionsOpen {
-  display: inline-flex;
+  position: static;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  clip-path: none;
 }
 
 .freddie-superagentTree__archived {
