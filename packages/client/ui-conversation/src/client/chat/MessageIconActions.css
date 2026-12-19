@@ -5,19 +5,29 @@
   height: 28px;
 }
 
+.freddie-messageIconActions__actions > :not(.freddie-messageIconActions__timeStart, .freddie-messageIconActions__timeEnd) {
+  flex-shrink: 0;
+}
+
 .freddie-messageIconActions__timeStart {
+  min-width: 0;
+  overflow: hidden;
   padding-right: 12px;
   font-size: 14px;
   line-height: 24px;
   color: var(--freddie-alias-label-tertiary);
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .freddie-messageIconActions__timeEnd {
+  min-width: 0;
+  overflow: hidden;
   padding-left: 12px;
   font-size: 14px;
   line-height: 24px;
   color: var(--freddie-alias-label-tertiary);
+  text-overflow: ellipsis;
   white-space: nowrap;
 }
 
