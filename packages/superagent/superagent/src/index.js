@@ -87,16 +87,18 @@ async function projectFolders(parent) {
   return found
 }
 
-function parseJsonOrUndefined(text) {
+function gateTicketOf(text) {
+  let ticket
   try {
-    return JSON.parse(text)
+    ticket = JSON.parse(text)
   } catch {
     return undefined
   }
+  return typeof ticket?.id === 'string' && typeof ticket.label === 'string' && typeof ticket.status === 'string' ? ticket : undefined
 }
 
-function jsonLines(text) {
-  return text.split('\n').filter(line => line.trim() !== '').map(parseJsonOrUndefined).filter(entry => entry !== undefined)
+function ticketLines(text) {
+  return text.split('\n').filter(line => line.trim() !== '').map(gateTicketOf).filter(ticket => ticket !== undefined)
 }
 
 function ticketSummary(ticket) {
@@ -282,12 +284,12 @@ export default class Superagent extends Service {
     for (const file of await namesIn(join(gateDir, 'tickets'), name => name.endsWith('.json'))) {
       const text = await textOrUndefined(join(gateDir, 'tickets', file))
       if (text === undefined) continue
-      const ticket = parseJsonOrUndefined(text)
+      const ticket = gateTicketOf(text)
       if (ticket !== undefined) tickets.push(ticket)
     }
     tickets.sort((a, b) => String(a.createdAt ?? '').localeCompare(String(b.createdAt ?? '')) || String(a.id ?? '').localeCompare(String(b.id ?? '')))
     const historyText = await textOrUndefined(join(gateDir, 'history.jsonl'))
-    const history = historyText === undefined ? [] : jsonLines(historyText).slice(-5).map(ticketSummary)
+    const history = historyText === undefined ? [] : ticketLines(historyText).slice(-5).map(ticketSummary)
     return {
       running: tickets.filter(ticket => ticket.status === 'running').length,
       queued: tickets.filter(ticket => ticket.status === 'queued').length,
