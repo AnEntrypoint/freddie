@@ -139,7 +139,7 @@ export async function runProfile(options) {
     signalShutdown.abort()
     shutdown.interrupt(code)
   }
-  process.on('SIGTERM', () => { interrupt(0) })
+  process.on('SIGTERM', () => { interrupt(options.profile === 'web' ? 0 : 143) })
   process.on('SIGINT', () => { interrupt(130) })
   installFailLoud(NAME, process, async () => {
     await app.current?.fiber.dispose()
