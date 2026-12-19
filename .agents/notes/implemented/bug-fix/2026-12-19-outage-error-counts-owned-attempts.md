@@ -8,13 +8,13 @@ With the provider unreachable, a turn failed after about 66 s of `llm-retry` bac
 
 ## Decision
 
-`GmEngine` counts the owned requests it sends per session for the current turn and step; `llm-retry` re-enters `engine.step` with the same turn and step, so the count rises across retries and restarts at a new step. `AttemptProbe` replaces gm-lib's single-attempt phrase with that count when it classifies the failure, so each `llm/retry` failure and the final `turn/end` error carry the true number. The count lives in the engine rather than reading `llm/retry` events, so any `agent/request-error` retry owner is counted.
+`GmEngine` counts the owned requests it sends per session for the current turn and step; `llm-retry` re-enters `engine.step` with the same turn and step, so the count rises across retries and restarts at a new step. The engine passes the requests already sent as gm-lib's `retry.priorAttempts` beside `attempts: 1`, and gm-lib adds them to the count in its outage message, so each `llm/retry` failure and the final `turn/end` error carry the true number. The count lives in the engine rather than reading `llm/retry` events, so any `agent/request-error` retry owner is counted.
 
 ## Alternatives considered
 
 **Let gm-lib retry and drop `llm-retry` for transport failures.** It would split retry ownership and lose the durable `llm/retry` record of each wait.
 
-**Change the message in gm-lib.** Right long term: `outageError` should take the attempt number from its caller, or omit the count when the caller owns retry. Until gm-lib does, the replacement is limited to its exact `did not answer after 1 attempts` phrase and leaves any other text unchanged.
+**Rewrite gm-lib's message in the engine.** A first version replaced the exact `did not answer after 1 attempts` phrase. It would break silently whenever gm-lib rewords the message, so gm-lib gained `retry.priorAttempts` instead and owns the wording.
 
 ## Consequences
 

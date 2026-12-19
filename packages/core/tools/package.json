@@ -41,7 +41,7 @@
   },
   "dependencies": {
     "@freddie/schemastery": "*",
-    "gm-lib": "github:AnEntrypoint/gm-lib#302483169df4e472a678a3b1df1dcce320fe2895"
+    "gm-lib": "github:AnEntrypoint/gm-lib#5250b899d5be4b05d41ece73e89ea03dd0f210f2"
   },
   "devDependencies": {
     "@freddie/freddie-agent": "*",
