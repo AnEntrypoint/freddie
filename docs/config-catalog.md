@@ -1690,6 +1690,17 @@ export interface Config {
    * budget belongs to the child runtime or its own deployment.
    */
   maxDepth?: number | 'provider-managed'
+  /**
+   * Cap on open continuable children per calling session (default `0`: no
+   * limit). A positive value is passed as `bounds.maxChildren` on every
+   * continuable start; a start beyond it fails with `TOO_MANY_CHILDREN`.
+   */
+  maxChildren?: number
+  /**
+   * Milliseconds a finished continuable child may sit idle before the service
+   * closes it for the parent (default `0`: never; at most `2147483647`).
+   */
+  idleRetireMs?: number
 }
 ```
 
