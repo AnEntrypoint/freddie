@@ -1,5 +1,6 @@
 import { applyDiff, createElement as h } from '@freddie/webjsx'
 import clsx from 'clsx'
+import { diffArrays } from 'diff'
 import { createCopyFeedback } from './use-copy-feedback.js'
 import css from './DiffBlock.css.js'
 import { defineElement } from './define-element.js'
@@ -7,9 +8,11 @@ import { assertNever } from '@freddie/freddie-values'
 import { headTailCap } from './head-tail-cap.js'
 
 export const DEFAULT_DIFF_MAX_LINES = 16
+const DIFF_MAX_EDIT_LENGTH = 1000
 
 const ROW_CLASS = {
   path: css.path,
+  ctx: css.ctx,
   del: css.del,
   add: css.add,
   gap: css.gap,
@@ -26,18 +29,23 @@ function buildRows(diffs) {
     if (diff.path !== prevPath) rows.push({ kind: 'path', text: diff.path })
     else rows.push({ kind: 'gap', text: '⋯' })
     prevPath = diff.path
-    if (diff.oldText !== null) {
-      for (const line of contentLines(diff.oldText)) {
-        rows.push({ kind: 'del', text: line })
-        removed++
-      }
-    }
-    for (const line of contentLines(diff.newText)) {
-      rows.push({ kind: 'add', text: line })
-      added++
+    const parts = diffParts(diff.oldText === null ? [] : contentLines(diff.oldText), contentLines(diff.newText))
+    for (const part of parts) {
+      const kind = part.removed ? 'del' : part.added ? 'add' : 'ctx'
+      for (const line of part.value) rows.push({ kind, text: line })
+      if (kind === 'del') removed += part.value.length
+      if (kind === 'add') added += part.value.length
     }
   }
   return { rows, added, removed, files: paths.size }
+}
+
+function diffParts(oldLines, newLines) {
+  const parts = oldLines.length === 0 ? undefined : diffArrays(oldLines, newLines, { maxEditLength: DIFF_MAX_EDIT_LENGTH })
+  return parts ?? [
+    { added: false, removed: true, value: oldLines },
+    { added: true, removed: false, value: newLines },
+  ]
 }
 
 function contentLines(text) {
@@ -49,6 +57,7 @@ function contentLines(text) {
 function copyText(rows) {
   return rows.map((row) => {
     switch (row.kind) {
+      case 'ctx': return `  ${row.text}`
       case 'del': return `- ${row.text}`
       case 'add': return `+ ${row.text}`
       case 'path': return row.text
