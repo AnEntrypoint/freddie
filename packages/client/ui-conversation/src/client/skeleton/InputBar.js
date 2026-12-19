@@ -100,6 +100,11 @@ class FreddieInputBar extends HTMLElement {
     if (!this.#renderedOnce) return
     this.#render()
     this.#afterRender()
+    requestAnimationFrame(() => {
+      const active = document.activeElement
+      if (!this.isConnected || this.#prevLocked !== false || (active !== null && active !== document.body)) return
+      this.#inputEl?.focus({ preventScroll: true })
+    })
   }
 
   disconnectedCallback() {
