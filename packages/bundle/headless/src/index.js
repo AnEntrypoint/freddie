@@ -78,11 +78,30 @@ async function run(ctx, task, io) {
   await agent.whenIdle()
   await sessions.flush(agent.session)
   const outcome = summarize(agent.session.events, firstSeq)
-  io.stdout.write(outcome.text + '\n')
-  if (outcome.reason?.kind === 'error') {
-    io.stderr.write(`freddie: ${outcome.reason.error.code}: ${outcome.reason.error.message}\n`)
+  if (outcome.text !== '') io.stdout.write(outcome.text + '\n')
+  const failure = turnEndFailure(outcome.reason)
+  if (failure !== undefined) io.stderr.write(`freddie: ${failure}\n`)
+  io.exit(failure === undefined ? 0 : 1)
+}
+
+function turnEndFailure(reason) {
+  if (reason === undefined) return 'the task ended without a recorded turn end'
+  switch (reason.kind) {
+    case 'completed':
+      return undefined
+    case 'error':
+      return `${reason.error.code}: ${reason.error.message}`
+    case 'max-tokens':
+      return 'max-tokens: the model reached its output token limit, so the reply is incomplete'
+    case 'blocked':
+      return 'blocked: a pre-step listener rejected the task before the model saw it'
+    case 'aborted':
+      return `aborted: the turn was cancelled (${reason.reason.kind})`
+    case 'interrupted':
+      return 'interrupted: the turn did not finish'
+    default:
+      return `${reason.kind}: the turn ended without completing`
   }
-  io.exit(outcome.reason?.kind === 'completed' ? 0 : 1)
 }
 
 export function apply(ctx, config) {
