@@ -903,8 +903,8 @@ export class SubagentContinuationManager {
         content: [
           { type: 'text', text: summary },
           ...terminal.output === undefined
-            ? [{ type: 'text', text: 'It left no closing message.' }]
-            : [{ type: 'text', text: 'Its closing message:' }, ...terminal.output],
+            ? [{ type: 'text', text: '\nIt left no closing message.' }]
+            : [{ type: 'text', text: '\nIts closing message:\n' }, ...terminal.output],
         ],
         source: {
           kind: 'subagent-settled',
