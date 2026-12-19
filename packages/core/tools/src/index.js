@@ -438,7 +438,11 @@ export class ToolRuntime extends Service {
   }
 
   unknownToolError(exec) {
-    const callable = [...this.view(exec.agent).visible.keys()].filter(name => !this.collapses(name, exec.agent, exec.parent !== undefined))
+    const nested = exec.parent !== undefined
+    const header = nested ? undefined : exec.agent?.session.requestHeader()
+    const callable = header !== undefined
+      ? (header.tools ?? []).map(tool => tool.name)
+      : [...this.view(exec.agent).visible.keys()].filter(name => !this.collapses(name, exec.agent, nested))
     return new ToolNotFoundError(exec.name, callable.length === 0 ? undefined : `this chat can call: ${callable.join(', ')}`)
   }
 
