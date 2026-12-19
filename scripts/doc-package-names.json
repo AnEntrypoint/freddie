@@ -32,14 +32,6 @@
     "reason": "Example in the user development guide: a tool package for the capability above."
   },
   {
-    "name": "@freddie/freddie-invariants",
-    "reason": "Historical: removed in the 2026-11-22 YAGNI cut."
-  },
-  {
-    "name": "@freddie/freddie-timeout-guard",
-    "reason": "Open decision: packages/guard/timeout-guard/AGENTS.md proposes this name; the package is freddie-timeout-guard until the owner decides."
-  },
-  {
     "name": "@freddie/node-addon-landlock-run-",
     "reason": "Open naming question: native/landlock-run/docs describe a prefix the package name (node-addon-landlock-run-workspace) does not follow; owner decision."
   },
