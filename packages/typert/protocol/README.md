@@ -12,7 +12,7 @@ Compiler-independent declarations shared by business packages, generated Typert 
 
 A Host method opts into cooperative cancellation by declaring `signal: AbortSignal` as its final parameter. `InvocationDescriptor.cancellation` records that reserved injection point; the signal never becomes a JSON parameter or lookup field. SRC recognizes the final parameter name, while strict generation also verifies the global `AbortSignal` type.
 
-Decorator initializers retain markers in a module-private `WeakMap` keyed by the Service prototype. They do not add constructor symbols, prototype properties, parameter metadata, or runtime reflection fields. A `TypertRemoteService` exposes the same public readonly `typertRemote` binding that the explicit helper returns.
+Decorator initializers keep each prototype's markers in a non-enumerable own property keyed by `Symbol.for('freddie.typert.remote-markers')`, so a hot reload that re-evaluates this module reads the markers a Service set through the previous copy, and the Gateway, which is not reloaded, reads the markers of a reloaded Service (a module-private `WeakMap` split them, and a reloaded Remote Service answered 404). They add no constructor symbols, parameter metadata, or runtime reflection fields. `TypertLookupFailure` answers `instanceof` by a `Symbol.for('freddie.typert.lookup-failure')` brand for the same reason. A `TypertRemoteService` exposes the same public readonly `typertRemote` binding that the explicit helper returns.
 
 ## Typert protocol
 

@@ -6,6 +6,10 @@ function isTypertRemoteSegment(value) {
   return value !== '.' && value !== '..' && TYPERT_REMOTE_SEGMENT_PATTERN.test(value)
 }
 
+const LOOKUP_FAILURE_BRAND = Symbol.for('freddie.typert.lookup-failure')
+
+const REMOTE_MARKERS = Symbol.for('freddie.typert.remote-markers')
+
 export class TypertLookupFailure extends Error {
   failure
 
@@ -13,10 +17,17 @@ export class TypertLookupFailure extends Error {
     super('Typert lookup policy rejected the requested identity')
     this.name = 'TypertLookupFailure'
     this.failure = failure
+    Object.defineProperty(this, LOOKUP_FAILURE_BRAND, { value: true })
+  }
+
+  static [Symbol.hasInstance](value) {
+    return typeof value === 'object' && value !== null && value[LOOKUP_FAILURE_BRAND] === true
   }
 }
 
-const markers = new WeakMap()
+function markersOf(prototype) {
+  return Object.hasOwn(prototype, REMOTE_MARKERS) ? prototype[REMOTE_MARKERS] : undefined
+}
 
 function bindTypertRemote(service, serviceKey, options = {}) {
   validateName('service key', serviceKey)
@@ -49,7 +60,7 @@ export function Remote(methodOrExportName, context) {
 export function remoteMethods(service) {
   const found = new Map()
   for (let prototype = Object.getPrototypeOf(service); prototype !== null; prototype = Object.getPrototypeOf(prototype)) {
-    for (const [method, marker] of markers.get(prototype) ?? []) {
+    for (const [method, marker] of markersOf(prototype) ?? []) {
       if (!found.has(method)) found.set(method, { method, ...marker })
     }
   }
@@ -71,10 +82,10 @@ function addMarkerInitializer(context, invocation, exportName) {
 }
 
 function mark(prototype, method, invocation, exportName) {
-  let table = markers.get(prototype)
+  let table = markersOf(prototype)
   if (table === undefined) {
     table = new Map()
-    markers.set(prototype, table)
+    Object.defineProperty(prototype, REMOTE_MARKERS, { value: table })
   }
   const marker = {
     ...(exportName === undefined || exportName === method ? {} : { exportName }),
