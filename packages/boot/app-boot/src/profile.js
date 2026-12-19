@@ -5,6 +5,7 @@ import { basename, dirname, join } from '@freddie/freddie-runtime/path'
 import { applyEntryPatches } from '@freddie/cordis-plugin-include'
 import { resolveFreddieHome } from '@freddie/freddie-home-paths'
 import { loadOverlayPatches } from './index.js'
+import { compositionError } from './composition-error.js'
 
 export const PROFILES_DIR = 'profiles'
 
@@ -13,7 +14,7 @@ export const PROFILE_PATCH_FILENAME = 'cordis.patch.yml'
 export function resolveProfileDir(name, home = resolveFreddieHome()) {
   if (name === '' || name.includes('/') || name.includes('\\') || name === '.' || name === '..'
     || name === 'node_modules') {
-    throw new Error(`freddie: invalid profile name ${JSON.stringify(name)}`)
+    throw compositionError(`freddie: invalid profile name ${JSON.stringify(name)}`)
   }
   return join(home, PROFILES_DIR, name)
 }
@@ -75,7 +76,7 @@ function ensureSymlink(link, target) {
   }
   if (stat !== undefined) {
     if (!stat.isSymbolicLink()) {
-      throw new Error(`freddie: ${link} exists and is not a symlink; remove it so freddie can manage the installation fallback`)
+      throw compositionError(`freddie: ${link} exists and is not a symlink; remove it so freddie can manage the installation fallback`)
     }
     if (readlinkSync(link) === target) return
     unlinkSync(link)
@@ -121,11 +122,16 @@ export function readProfileManifest(binName, dir) {
   try {
     raw = readFileSync(path, 'utf8')
   } catch (error) {
-    throw new Error(`${binName}: failed to read profile manifest ${path}: ${String(error)}`)
+    throw compositionError(`${binName}: failed to read profile manifest ${path}: ${String(error)}`)
   }
-  const parsed = JSON.parse(raw)
+  let parsed
+  try {
+    parsed = JSON.parse(raw)
+  } catch (error) {
+    throw compositionError(`${binName}: failed to parse profile manifest ${path}: ${String(error)}`)
+  }
   if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    throw new Error(`${binName}: profile manifest ${path} must hold a JSON object`)
+    throw compositionError(`${binName}: profile manifest ${path} must hold a JSON object`)
   }
   return parsed
 }
@@ -178,7 +184,7 @@ export function resolveBundleDir(
     const dir = packageDirFromAnchor(anchor, packageName)
     if (dir !== undefined) return dir
   }
-  throw new Error(
+  throw compositionError(
     `${binName}: cannot resolve profile bundle ${JSON.stringify(packageName)} from the freddie installation or ${profileDir}; `
     + `run 'freddie plugin --profile ${basename(profileDir)} install' if its dependency is not installed`,
   )
@@ -192,7 +198,7 @@ export function loadProfile(
   if (!existsSync(join(dir, 'package.json'))) {
     const template = PROFILE_TEMPLATES[name]
     if (template === undefined) {
-      throw new Error(
+      throw compositionError(
         `${binName}: profile ${JSON.stringify(name)} does not exist; create it with 'freddie plugin --profile ${name} add <package>'`,
       )
     }
@@ -205,7 +211,7 @@ export function loadProfile(
     const bundleManifest = JSON.parse(readFileSync(join(packageDir, 'package.json'), 'utf8'))
     const declared = bundleManifest.freddie?.bundle?.patch
     if (declared === undefined) {
-      throw new Error(`${binName}: profile bundle ${JSON.stringify(packageName)} declares no freddie.bundle in its package.json`)
+      throw compositionError(`${binName}: profile bundle ${JSON.stringify(packageName)} declares no freddie.bundle in its package.json`)
     }
     const patchPath = join(packageDir, declared)
     return { packageName, packageDir, patchPath, patches: loadOverlayPatches(binName, patchPath) }
