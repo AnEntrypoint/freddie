@@ -107,9 +107,3 @@ class FreddiePluginsSettingsSection extends HTMLElement {
 }
 
 defineElement('freddie-plugins-settings-section', FreddiePluginsSettingsSection)
-
-export function PluginsSettingsSection(props) {
-  const el = document.createElement('freddie-plugins-settings-section')
-  el.setProps(props)
-  return el
-}

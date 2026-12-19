@@ -170,9 +170,3 @@ class FreddieWebSearchCard extends HTMLElement {
 }
 
 defineElement('freddie-web-search-card', FreddieWebSearchCard)
-
-export function WebSearchCard(props) {
-  const el = document.createElement('freddie-web-search-card')
-  el.setProps(props)
-  return el
-}

@@ -1,5 +1,6 @@
 import { WEB_SEARCH_NS, WebSearchCardController } from './web-search-card-controller.js'
-import { WebSearchCard } from './WebSearchCard.js'
+import { webjsxSlot } from '@freddie/freddie-client-ui-slots'
+import './WebSearchCard.js'
 import { en } from './locales.js'
 
 const NS = 'settings.webSearch'
@@ -31,5 +32,5 @@ export function apply(ctx) {
     key: WEB_SEARCH_NS,
     locale: NS,
     inject: () => card.inject(),
-  }, WebSearchCard))
+  }, webjsxSlot('freddie-web-search-card')))
 }

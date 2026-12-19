@@ -1,8 +1,8 @@
-import { resolveSlotLabel } from '@freddie/freddie-client-ui-slots'
+import { resolveSlotLabel, webjsxSlot } from '@freddie/freddie-client-ui-slots'
 import { AgentLoopCard } from './AgentLoopCard.js'
 import { BashCard } from './BashCard.js'
 import { ConfigurablePluginsTab } from './ConfigurablePluginsTab.js'
-import { PluginsSettingsSection } from './PluginsSettingsSection.js'
+import './PluginsSettingsSection.js'
 import { AGENT_LOOP_NS, AgentLoopCardController } from './agent-loop-card-controller.js'
 import { SHELL_NS, BashCardController } from './bash-card-controller.js'
 import { ConfigurablePluginsTabController } from './tab-store.js'
@@ -72,7 +72,7 @@ export function apply(ctx) {
     locale: NS,
     inject: sectionInjected,
     children: { 'settings.plugins.tab': { kind: 'list', scope: 'root' } },
-  }, PluginsSettingsSection))
+  }, webjsxSlot('freddie-plugins-settings-section')))
 
   ctx.slots.inject('settings.plugins.tab', () => ctx.slots.register({
     name: 'settings.plugins.tab',

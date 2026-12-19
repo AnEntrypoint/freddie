@@ -135,9 +135,3 @@ class FreddieSubagentCard extends HTMLElement {
 }
 
 defineElement('freddie-subagent-card', FreddieSubagentCard)
-
-export function SubagentCard(props) {
-  const el = document.createElement('freddie-subagent-card')
-  el.setProps(props)
-  return el
-}
