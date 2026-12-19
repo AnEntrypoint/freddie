@@ -146,9 +146,3 @@ class FreddieAgentPresetSeat extends HTMLElement {
 }
 
 defineElement('freddie-agent-preset-seat', FreddieAgentPresetSeat)
-
-export function AgentPresetSeat(props) {
-  const el = document.createElement('freddie-agent-preset-seat')
-  el.setProps(props)
-  return el
-}

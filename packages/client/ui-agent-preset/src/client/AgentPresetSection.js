@@ -386,9 +386,3 @@ class FreddieAgentPresetSection extends HTMLElement {
 }
 
 defineElement('freddie-agent-preset-section', FreddieAgentPresetSection)
-
-export function AgentPresetSection(props) {
-  const el = document.createElement('freddie-agent-preset-section')
-  el.setProps(props)
-  return el
-}
