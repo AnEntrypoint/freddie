@@ -6,7 +6,7 @@
 .freddie-appFrame__frame {
   position: relative;
   display: grid;
-  grid-template-rows: 100%;
+  grid-template-rows: auto minmax(0, 1fr);
   height: 100%;
   overflow: hidden;
   background: var(--freddie-alias-bg-base);
@@ -25,6 +25,7 @@
 
 .freddie-appFrame__connectionState {
   grid-column: 1 / -1;
+  grid-row: 1;
   padding: 4px 12px;
   border-bottom: 1px solid var(--freddie-alias-border-l2);
   background: var(--freddie-alias-bg-base);
@@ -32,6 +33,46 @@
   font-size: 12px;
   line-height: 16px;
   text-align: center;
+}
+
+.freddie-appFrame__connectionGate {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  background: var(--freddie-alias-bg-base);
+  text-align: center;
+}
+
+.freddie-appFrame__connectionGate .freddie-appFrame__connectionLabel {
+  color: var(--freddie-alias-state-error-primary);
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 500;
+}
+
+.freddie-appFrame__connectionReason {
+  max-width: 560px;
+  margin: 0 auto;
+  color: var(--freddie-alias-label-secondary);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.freddie-appFrame__connectionGate .freddie-appFrame__connectionReason {
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.freddie-appFrame__sidebarCol,
+.freddie-appFrame__centerCol,
+.freddie-appFrame__detailsCol {
+  grid-row: 2;
 }
 
 .freddie-appFrame__sidebarCol {
