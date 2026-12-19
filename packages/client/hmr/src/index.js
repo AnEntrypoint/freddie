@@ -294,7 +294,7 @@ export function apply(ctx, config) {
   const shellRebuiltListeners = new Set()
   const cssRebuiltListeners = new Set()
   const distIndex = config.distIndex ?? resolveDistIndexIfBuilt()
-  const shellRoot = config.shellRoot ?? (distIndex === undefined ? undefined : dirname(distIndex))
+  const shellRoot = distIndex === undefined ? undefined : dirname(distIndex)
   const staticRoots = new Map([
     ['@freddie/freddie-client-web', resolveStaticSourceRoot('web')],
     ['@freddie/freddie-client-ui-slots', resolveStaticSourceRoot('ui-slots')],
