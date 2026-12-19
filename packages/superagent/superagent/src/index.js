@@ -53,7 +53,6 @@ async function textOrUndefined(path) {
     const text = await readFile(path, 'utf8')
     return typeof text === 'string' ? text : new TextDecoder().decode(text)
   } catch (error) {
-    // A host without readFile (the governed page runtime) refuses by name; an unreadable target reads as absent.
     if (error.code === 'ENOENT' || typeof error.message === 'string' && error.message.includes('is not available')) return undefined
     throw error
   }
@@ -88,17 +87,16 @@ async function projectFolders(parent) {
   return found
 }
 
-function jsonLines(text) {
-  const entries = []
-  for (const line of text.split('\n')) {
-    if (line.trim() === '') continue
-    try {
-      entries.push(JSON.parse(line))
-    } catch {
-      // one corrupt line does not hide the rest of the history
-    }
+function parseJsonOrUndefined(text) {
+  try {
+    return JSON.parse(text)
+  } catch {
+    return undefined
   }
-  return entries
+}
+
+function jsonLines(text) {
+  return text.split('\n').filter(line => line.trim() !== '').map(parseJsonOrUndefined).filter(entry => entry !== undefined)
 }
 
 function ticketSummary(ticket) {
@@ -284,11 +282,8 @@ export default class Superagent extends Service {
     for (const file of await namesIn(join(gateDir, 'tickets'), name => name.endsWith('.json'))) {
       const text = await textOrUndefined(join(gateDir, 'tickets', file))
       if (text === undefined) continue
-      try {
-        tickets.push(JSON.parse(text))
-      } catch {
-        // a ticket mid-write is skipped this cycle, not fatal to the read
-      }
+      const ticket = parseJsonOrUndefined(text)
+      if (ticket !== undefined) tickets.push(ticket)
     }
     tickets.sort((a, b) => String(a.createdAt ?? '').localeCompare(String(b.createdAt ?? '')) || String(a.id ?? '').localeCompare(String(b.id ?? '')))
     const historyText = await textOrUndefined(join(gateDir, 'history.jsonl'))
@@ -304,9 +299,6 @@ export default class Superagent extends Service {
   async list(root) {
     const cwd = root.session.header.cwd
     const known = this.ctx.workspaceRegistry.list().map(workspace => workspace.path).filter(path => path !== cwd)
-    // Beside the workspace (parent scan: the audit shape, /workspace/birdman beside a
-    // /workspace root) plus inside it (cwd scan: marked children of an unmarked root).
-    // Both are one level; the Set dedupes the root itself when it is marked.
     const [beside, inside] = await Promise.all([projectFolders(dirname(cwd)), projectFolders(cwd)])
     return { peers: [...(await this.peersOf(root)).keys()], projects: [...new Set([...known, ...beside, ...inside])] }
   }
