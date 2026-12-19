@@ -154,7 +154,10 @@ class FreddieStatsLine extends HTMLElement {
     const stats = projected ?? deriveStats(useSession(s => s.chat.legacy.nodes))
     const groups = []
     if (stats.steps > 0) {
-      groups.push(t('stats.counts', { turns: stats.turns, steps: stats.steps }))
+      groups.push([
+        t(stats.turns === 1 ? 'stats.turns.one' : 'stats.turns', { count: stats.turns }),
+        t(stats.steps === 1 ? 'stats.steps.one' : 'stats.steps', { count: stats.steps }),
+      ].join(' · '))
       const durations = []
       if (stats.llmMs > 0) durations.push(t('stats.llm', { duration: formatDuration(stats.llmMs) }))
       if (stats.toolMs > 0) durations.push(t('stats.toolCall', { duration: formatDuration(stats.toolMs) }))
