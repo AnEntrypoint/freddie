@@ -8,7 +8,7 @@ Compiler-independent declarations shared by business packages, generated Typert 
 - `@RemoteScope(key)` marks a method whose receiver is selected from a merge-declared scoped Context kind.
 - `TypertRemoteService` binds the Cordis key passed to `super(ctx, serviceKey, options?)` to the same default wire namespace.
 - `bindTypertRemote(this, serviceKey, options?)` provides the same visible, frozen binding for a Service that cannot inherit from `TypertRemoteService`.
-- `remoteMethods(service)` returns a detached declaration-order snapshot used by the Gateway's SRC fallback.
+- `remoteMethods(service)` returns a detached snapshot of the markers along the service's prototype chain, used by the Gateway's SRC fallback: a subclass registered under a marked base's key exports the base's methods, and a method marked on several prototypes keeps the nearest marker.
 
 A Host method opts into cooperative cancellation by declaring `signal: AbortSignal` as its final parameter. `InvocationDescriptor.cancellation` records that reserved injection point; the signal never becomes a JSON parameter or lookup field. SRC recognizes the final parameter name, while strict generation also verifies the global `AbortSignal` type.
 

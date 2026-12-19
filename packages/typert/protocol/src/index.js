@@ -47,9 +47,13 @@ export function Remote(methodOrExportName, context) {
 
 
 export function remoteMethods(service) {
-  const prototype = Object.getPrototypeOf(service)
-  if (prototype === null) return []
-  return [...(markers.get(prototype) ?? [])].map(([method, marker]) => ({ method, ...marker }))
+  const found = new Map()
+  for (let prototype = Object.getPrototypeOf(service); prototype !== null; prototype = Object.getPrototypeOf(prototype)) {
+    for (const [method, marker] of markers.get(prototype) ?? []) {
+      if (!found.has(method)) found.set(method, { method, ...marker })
+    }
+  }
+  return [...found.values()]
 }
 
 function addMarkerInitializer(context, invocation, exportName) {
