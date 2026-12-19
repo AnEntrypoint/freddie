@@ -95,6 +95,7 @@ class FreddieToolRow extends HTMLElement {
             chevronClassName: css.chevron,
             icon: leadingFor(state, icon),
             title: title,
+            toggleLabel: title,
             open: open,
             expandable: expandable,
             expandOnRowClick: !fileLink,
