@@ -2,8 +2,6 @@
 
 `@freddie/freddie-token-meter` exposes one detached replay snapshot for request pressure and positional surface pricing. `logRevision` is the number of durable events consumed for every field in the measurement.
 
-Source: [`packages/llm/token-meter/src/types.js`](../../packages/llm/token-meter/src/types.js)
-
 ## `TokenMeasurement`
 
 ```ts type-equiv
