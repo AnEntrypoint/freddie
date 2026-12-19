@@ -105,7 +105,6 @@ class FreddieSettingsRoot extends HTMLElement {
                   type: 'button',
                   class: clsx(css.navCell, row.id === active && css.active),
                   'aria-current': row.id === active ? 'true' : null,
-                  onfocus: (event) => event.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' }),
                   onclick: () => { this.#activeId = row.id; this.#render() },
                 },
                   navIcon(row.id),
