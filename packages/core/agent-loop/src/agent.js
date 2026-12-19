@@ -240,7 +240,7 @@ export class ReactLoopAgent {
       }
     } catch (error) {
       if (signal.aborted) {
-        turnEnds = { kind: 'aborted', reason: signal.reason }
+        turnEnds = { kind: 'aborted', reason: { ...signal.reason } }
         throw error
       }
       turnEnds = {
