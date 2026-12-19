@@ -185,4 +185,3 @@ export function describeOmitted(omitted, unit) {
       return `More ${unit} were omitted.`
   }
 }
-

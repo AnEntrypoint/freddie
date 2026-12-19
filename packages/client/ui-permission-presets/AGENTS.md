@@ -11,4 +11,3 @@
 - `src/client/index.js` is a popupSelect decoration on the host `/permission` command: it owns only the bare invocation, while the host command keeps its catalog row, the argued path (`/permission <preset>`) and lifecycle logging. A pick submits the `/permission <preset>` command line, so both surfaces write through one path and the pushed projection frame is the one confirmation. The Full access row carries the same explicit risk gate as the composer chip; the shared popup shell owns the modal mechanics.
 
 - `src/client/settings-store.js` takes the permission descriptor from the shared describe mirror because the dynamic preset enum lives in the namespace schema, which per-namespace scopes do not carry; writes target only `defaultPreset`, carry the descriptor revision and fold their answer back into the mirror. A `select` during a save is ignored (the row control is disabled while saving, so only programmatic double-submits are dropped).
-

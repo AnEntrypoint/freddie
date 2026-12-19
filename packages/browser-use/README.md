@@ -7,4 +7,3 @@ Browser-use providers let models inspect and operate web pages. This group owns 
 | [`browser-use/`](browser-use/README.md) | Exclusive named provider registration | `ctx.browserUse` |
 
 The registration seam ships in this group and reserves its slot for a provider that a composition mounts explicitly; no provider package ships in this repository.
-
