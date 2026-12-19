@@ -136,12 +136,6 @@ class FreddieWorkspacePickFlow extends HTMLElement {
     const statusNode = open && !addIsTheOnlyEntry && !menuIsEmpty && workspaceSnapshot.phase === 'pending'
       ? h('div', {class: css.menuStatus ?? '', role: 'status'}, t('picker.loading'))
       : null
-    const vdom = [
-      ...(statusNode === null ? [] : [statusNode]),
-      ...(directoryFlowNode === null ? [] : [directoryFlowNode]),
-    ]
-    applyDiff(this, vdom)
-
     this.#menu = renderMenu(this.#menu, {
       open: open && !addIsTheOnlyEntry && !menuIsEmpty,
       anchor: '',
@@ -154,6 +148,11 @@ class FreddieWorkspacePickFlow extends HTMLElement {
       portal: true,
       getAnchorRect: this.#getAnchorRect,
     })
+    applyDiff(this, [
+      this.#menu,
+      ...(statusNode === null ? [] : [statusNode]),
+      ...(directoryFlowNode === null ? [] : [directoryFlowNode]),
+    ])
 
     this.#errorModal = renderModal(this.#errorModal, {
       open: this.#errorOpen,
