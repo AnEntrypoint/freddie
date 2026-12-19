@@ -14,4 +14,4 @@
 
 ## Rationale
 
-- `InputBar.js` `connectedCallback`: sending the first prompt moves the composer from the hero seat into the active seat, so the existing textarea is reattached rather than recreated and the locked/session-change focus never reruns; the reattach blurs it and focus fell to `<body>`. On reattach it takes focus back one frame later, only while unlocked and only when nothing else holds focus.
+- `InputBar.js` `connectedCallback`: sending the first prompt moves the composer from the hero seat into the active seat, so the same textarea is detached and reattached; its session-change focus runs while it is still detached and does nothing, and focus fell to `<body>`. On reattach it takes focus back one frame later, only while unlocked and only when nothing else holds focus.
