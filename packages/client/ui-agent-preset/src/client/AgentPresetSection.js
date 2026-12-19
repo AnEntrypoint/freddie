@@ -76,7 +76,8 @@ class FreddieAgentPresetSection extends HTMLElement {
     if (props === null) return
     const draft = state.copy
     const blocker = draft === null ? undefined : draftBlocker(draft, state.rows)
-    const message = draft === null ? null : draft.error ?? (blocker === undefined ? null : t(blocker))
+    const shown = blocker === 'idRequired' && !draft.idEdited ? undefined : blocker
+    const message = draft === null ? null : draft.error ?? (shown === undefined ? null : t(shown))
     const source = draft === null ? undefined : state.rows.find(row => row.id === draft.from)
     const sourceTitle = source === undefined ? draft?.fromTitle : presetDisplayText(source, t).name
 
