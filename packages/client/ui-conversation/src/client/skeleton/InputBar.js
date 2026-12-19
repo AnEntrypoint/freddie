@@ -100,14 +100,11 @@ class FreddieInputBar extends HTMLElement {
     if (!this.#renderedOnce) return
     this.#render()
     this.#afterRender()
-    requestAnimationFrame(() => {
-      const active = document.activeElement
-      if (!this.isConnected || this.#prevLocked !== false || (active !== null && active !== document.body)) return
-      this.#inputEl?.focus({ preventScroll: true })
-    })
+    this.#reclaimFocus()
   }
 
   disconnectedCallback() {
+    this.#unbindShown()
     this.#unbindWheel()
     this.#unbindBeforeInput()
     this.#toastEl?.remove()
@@ -167,6 +164,37 @@ class FreddieInputBar extends HTMLElement {
     })
   }
 
+  #reclaimFocus() {
+    requestAnimationFrame(() => {
+      const active = document.activeElement
+      if (!this.isConnected || this.#prevLocked !== false || (active !== null && active !== document.body)) return
+      this.#inputEl?.focus({ preventScroll: true })
+    })
+  }
+
+  #shown = null
+  #shownObserver = null
+  #boundShownEl = null
+
+  #bindShown() {
+    const el = this.#cardEl
+    if (el === null || this.#boundShownEl === el) return
+    this.#unbindShown()
+    this.#shownObserver ??= new ResizeObserver((entries) => {
+      const shown = entries.at(-1).contentRect.width > 0
+      if (this.#shown === false && shown) this.#reclaimFocus()
+      this.#shown = shown
+    })
+    this.#shownObserver.observe(el)
+    this.#boundShownEl = el
+  }
+
+  #unbindShown() {
+    if (this.#boundShownEl !== null) this.#shownObserver.unobserve(this.#boundShownEl)
+    this.#boundShownEl = null
+    this.#shown = null
+  }
+
   #bindWheel() {
     const el = this.#scrollEl
     if (el === null || this.#boundWheelEl === el) return
@@ -217,6 +245,7 @@ class FreddieInputBar extends HTMLElement {
     const parentOffline = continuable && !subagent.parentAvailable
     const locked = removed || inert || !live || blocked !== undefined || parentOffline
 
+    this.#bindShown()
     this.#bindWheel()
     this.#bindBeforeInput()
 

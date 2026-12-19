@@ -15,3 +15,4 @@
 ## Rationale
 
 - `InputBar.js` `connectedCallback`: sending the first prompt moves the composer from the hero seat into the active seat, so the same textarea is detached and reattached; its session-change focus runs while it is still detached and does nothing, and focus fell to `<body>`. On reattach it takes focus back one frame later, only while unlocked and only when nothing else holds focus.
+- `InputBar.js` `#bindShown`: an elected `conversation.composer` takeover (a question or approval card) hides the fallback seat with `display: none` but keeps the InputBar connected, so neither the reattach nor the lock-change focus runs when the card is answered and focus fell to `<body>`. A `ResizeObserver` on the card sees the zero-to-nonzero width of the seat reappearing and takes focus back under the same conditions as reattach.

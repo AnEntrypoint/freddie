@@ -8,7 +8,7 @@ Status: implemented
 
 ## Decision
 
-A `homeOf` helper accepts a string or a function returning one from `host` and then `thebirdHost`, and falls back to the root session's cwd. `gate.dir` already reports which directory won.
+A `homeOf` helper accepts a string or a function returning one from `host` and then `thebirdHost`, and falls back to the root session's cwd. `gate.dir` already reports which directory won. [The gate falls back to the OS home](2026-12-19-cycle-gate-falls-back-to-the-os-home.md) inserts the runtime's home directory before that cwd fallback.
 
 ## Alternatives considered
 

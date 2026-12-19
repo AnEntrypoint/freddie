@@ -8,11 +8,11 @@ Compiler-independent declarations shared by business packages, generated Typert 
 - `@RemoteScope(key)` marks a method whose receiver is selected from a merge-declared scoped Context kind.
 - `TypertRemoteService` binds the Cordis key passed to `super(ctx, serviceKey, options?)` to the same default wire namespace.
 - `bindTypertRemote(this, serviceKey, options?)` provides the same visible, frozen binding for a Service that cannot inherit from `TypertRemoteService`.
-- `remoteMethods(service)` returns a detached declaration-order snapshot used by the Gateway's SRC fallback.
+- `remoteMethods(service)` returns a detached snapshot of the markers along the service's prototype chain, used by the Gateway's SRC fallback: a subclass registered under a marked base's key exports the base's methods, and a method marked on several prototypes keeps the nearest marker.
 
 A Host method opts into cooperative cancellation by declaring `signal: AbortSignal` as its final parameter. `InvocationDescriptor.cancellation` records that reserved injection point; the signal never becomes a JSON parameter or lookup field. SRC recognizes the final parameter name, while strict generation also verifies the global `AbortSignal` type.
 
-Decorator initializers retain markers in a module-private `WeakMap` keyed by the Service prototype. They do not add constructor symbols, prototype properties, parameter metadata, or runtime reflection fields. A `TypertRemoteService` exposes the same public readonly `typertRemote` binding that the explicit helper returns.
+Decorator initializers keep each prototype's markers in a non-enumerable own property keyed by `Symbol.for('freddie.typert.remote-markers')`, so a hot reload that re-evaluates this module reads the markers a Service set through the previous copy, and the Gateway, which is not reloaded, reads the markers of a reloaded Service (a module-private `WeakMap` split them, and a reloaded Remote Service answered 404). They add no constructor symbols, parameter metadata, or runtime reflection fields. `TypertLookupFailure` answers `instanceof` by a `Symbol.for('freddie.typert.lookup-failure')` brand for the same reason. A `TypertRemoteService` exposes the same public readonly `typertRemote` binding that the explicit helper returns.
 
 ## Typert protocol
 

@@ -1,6 +1,6 @@
 # `@freddie/freddie`
 
-The `freddie` command is the product launcher for profiles: ordered stacks of plugin-bundle patch layers under the user's own overrides. [`src/args.js`](src/args.js) owns the command grammar, and [`src/bin.js`](src/bin.js) loads only the selected runner. Invalid commands, options from another mode, configuration errors, and boot failures exit nonzero.
+The `freddie` command is the product launcher for profiles: ordered stacks of plugin-bundle patch layers under the user's own overrides. [`src/args.js`](src/args.js) owns the command grammar, and [`src/bin.js`](src/bin.js) loads only the selected runner. Invalid commands, options from another mode, configuration errors, and boot failures exit nonzero. A composition error (an unknown profile, a missing or malformed `--patch` overlay or patch file) prints its one `freddie: …` line, with no stack, before anything boots. Once a profile boots, every `ctx.logger.error` prints to stderr as `freddie: [<logger name>] <message>`, stack included; warnings, info and debug stay in the logger's in-memory buffer, so a plugin that fails to start or to reload is visible without making routine runs noisy.
 
 ## Entry modes
 

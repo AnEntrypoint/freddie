@@ -199,7 +199,9 @@ class AgentRegistry extends Service {
   }
 
   list() {
-    return [...this.store.values()].map(entry => entry.agent)
+    return [...this.store.values()]
+      .filter(entry => entry.agent.ctx.fiber.state === FiberState.ACTIVE)
+      .map(entry => entry.agent)
   }
 
   roots() {

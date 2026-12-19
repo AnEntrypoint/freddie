@@ -24,6 +24,7 @@ export class ConnectionController {
   backoff = null
   running = false
   lastState = null
+  lastFailure = undefined
 
   constructor(
     api,
@@ -99,18 +100,18 @@ export class ConnectionController {
           ]),
         ])
         timeout.abort()
-        if (!streamsReady) throw new Error('stream readiness timed out')
         const descriptionResult = description.result
-        if (!descriptionResult.ok) {
-          throw new Error(`host.describe failed: ${descriptionResult.error.code}: ${descriptionResult.error.message}`)
-        }
-        if (ac.signal.aborted) throw new Error('generation aborted during readiness handshake')
+        if (!descriptionResult.ok) throw new Error(descriptionResult.error.message)
+        if (!streamsReady) throw new Error(`The host's event streams did not open within ${this.config.streamOpenTimeoutMs} ms.`)
+        if (ac.signal.aborted) throw new Error('The host closed its event streams during the handshake.')
         this.attempt = 0
+        this.emitFailure(undefined)
         this.emitState('connected')
         if (this.isGenerationActive(ac)) {
           this.callSink(() => { this.sinks.onConnected?.(descriptionResult.value) })
         }
-      } catch {
+      } catch (error) {
+        if (this.running) this.emitFailure(error instanceof Error ? error.message : String(error))
         finishGeneration()
       }
 
@@ -118,7 +119,7 @@ export class ConnectionController {
       if (!this.isRunning()) return
       this.emitState('reconnecting')
       this.attempt += 1
-      console.warn(`[web-runtime] connection lost, retry #${this.attempt}`)
+      console.warn(`[web-runtime] connection lost, retry #${this.attempt}${this.lastFailure === undefined ? '' : `: ${this.lastFailure}`}`)
       const backoff = new AbortController()
       this.backoff = backoff
       await sleep(this.backoffDelay(this.attempt), backoff.signal)
@@ -130,6 +131,12 @@ export class ConnectionController {
     if (this.lastState === state) return
     this.lastState = state
     this.callSink(() => this.sinks.onStateChange?.(state))
+  }
+
+  emitFailure(reason) {
+    if (this.lastFailure === reason) return
+    this.lastFailure = reason
+    this.callSink(() => this.sinks.onFailure?.(reason))
   }
 
   async pumpStream(

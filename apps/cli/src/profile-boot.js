@@ -4,6 +4,7 @@ import { join, relative, resolve } from '@freddie/freddie-runtime/path'
 import { fileURLToPath, pathToFileURL } from '@freddie/freddie-runtime/url'
 import {
   boot,
+  COMPOSITION_ERROR_CODE,
   composeEntries,
   healProfilesModuleFallback,
   installFailLoud,
@@ -15,6 +16,19 @@ import {
 } from '@freddie/freddie-app-boot'
 import { resolveFreddieHome } from '@freddie/freddie-home-paths'
 import { ModuleLoader } from '@freddie/cordis-plugin-loader'
+import { Logger } from '@freddie/cordis'
+
+const LOGGER_ERROR_LEVEL = 0
+
+function exportLoggerErrorsToStderr(ctx) {
+  const exporter = {
+    levels: { default: LOGGER_ERROR_LEVEL },
+    export: (message) => {
+      process.stderr.write(`${NAME}: [${message.name}] ${Logger.format(exporter, message)}\n`)
+    },
+  }
+  ctx.logger.exporter(exporter)
+}
 
 const reloadsModules = internal => internal !== undefined && internal.hot !== false
 
@@ -57,6 +71,16 @@ const PROFILE_ROOT_CONFIG = `# freddie profile root — an empty entry list. The
 `
 
 export const PROFILE_ROOT_FILENAME = 'cordis.yml'
+
+export function exitOnCompositionError(compose) {
+  try {
+    return compose()
+  } catch (error) {
+    if (error?.code !== COMPOSITION_ERROR_CODE) throw error
+    process.stderr.write(`${error.message}\n`)
+    return process.exit(1)
+  }
+}
 
 export function prepareProfile(name, userLayer = true) {
   healProfilesModuleFallback(INSTALL_ANCHOR)
@@ -132,7 +156,7 @@ function suppressShutdownError(ctx, signal, error) {
 }
 
 export async function runProfile(options) {
-  const composed = composeProfile(options.profile, options.patchFiles)
+  const composed = exitOnCompositionError(() => composeProfile(options.profile, options.patchFiles))
   const app = {}
   const shutdown = createProcessShutdown(async () => { await app.current?.fiber.dispose() })
   const signalShutdown = new AbortController()
@@ -160,6 +184,7 @@ export async function runProfile(options) {
   ])
   const ctx = await boot(NAME, rootConfig, structuredClone(allPatches(composed)), (hostCtx) => {
     app.current = hostCtx
+    exportLoggerErrorsToStderr(hostCtx)
     hostCtx.provide(FREDDIE_LAUNCH_ENVIRONMENT_KEY, options.environment)
     provideCmdline(hostCtx, {
       args: options.args,

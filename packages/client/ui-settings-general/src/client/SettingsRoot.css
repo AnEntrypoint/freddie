@@ -250,10 +250,9 @@
     grid-row: 2;
     min-width: 0;
     flex-direction: row;
+    flex-wrap: wrap;
     margin: 0 12px 8px;
     padding: 4px;
-    overflow-x: auto;
-    scroll-padding-inline: 4px;
   }
 
   .freddie-settingsRoot__navCell {

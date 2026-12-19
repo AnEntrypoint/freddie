@@ -104,6 +104,7 @@ class FreddieAppFrame extends HTMLElement {
   #resizeRaf = null
   #viewport = typeof window === 'undefined' ? 0 : window.innerWidth
   #lastSession = undefined
+  #everConnected = false
   #lastSelection = undefined
   #navigationOpen = false
   #navigationReturnFocus = null
@@ -157,10 +158,13 @@ class FreddieAppFrame extends HTMLElement {
   #render() {
     const props = this.#props
     if (props === null) return
-    const { useStore, useSessions, useConnectionState, actions, renderSlot } = props
+    const { useStore, useSessions, useConnectionState, useConnectionFailure, actions, renderSlot } = props
 
     const panels = useStore(s => s)
     const connectionState = useConnectionState(state => state)
+    const connectionFailure = useConnectionFailure(reason => reason)
+    if (connectionState === 'connected') this.#everConnected = true
+    const connectionLost = connectionState === 'reconnecting' || connectionState === 'offline'
     const detailsSession = useSessions((s) => {
       const current = s.current
       return current !== undefined && s.byId[current]?.blank === false ? current : undefined
@@ -202,13 +206,16 @@ class FreddieAppFrame extends HTMLElement {
         'data-details-collapsed': cols.details === 0 ? 'true' : null,
         'data-dragging': this.#dragging ? 'true' : null,
       },
-      connectionState === 'reconnecting' || connectionState === 'offline'
+      connectionLost
         ? h('div', {
-          class: css.connectionState ?? '',
+          class: (this.#everConnected ? css.connectionState : css.connectionGate) ?? '',
           role: 'status',
           'aria-live': 'assertive',
           'data-connection-state': connectionState,
-        }, `Connection: ${connectionLabel(connectionState)}`)
+        },
+          h('div', { class: css.connectionLabel ?? '' }, `Connection: ${connectionLabel(connectionState)}`),
+          connectionFailure === undefined ? null : h('div', { class: css.connectionReason ?? '' }, connectionFailure),
+        )
         : null,
       h('div', {
           class: css.sidebarCol ?? '',

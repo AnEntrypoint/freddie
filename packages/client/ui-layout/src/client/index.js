@@ -23,7 +23,7 @@ export function apply(ctx) {
       store: createLayoutStore,
       inject: (actions) => {
         layout.attachPanels(actions)
-        return { hooks: { connectionState: ctx.connection.state } }
+        return { hooks: { connectionState: ctx.connection.state, connectionFailure: ctx.connection.failure } }
       },
     }, webjsxSlot('freddie-app-frame'))
     return () => {

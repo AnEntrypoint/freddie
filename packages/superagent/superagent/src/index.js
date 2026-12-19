@@ -1,5 +1,5 @@
 import { mkdir, opendir, readFile, stat, statfs } from '@freddie/freddie-runtime/fs-promises'
-import { cpus, freemem, loadavg, totalmem } from '@freddie/freddie-runtime/os'
+import { cpus, freemem, homedir, loadavg, totalmem } from '@freddie/freddie-runtime/os'
 import { basename, dirname, join, relative, resolve } from '@freddie/freddie-runtime/path'
 import { randomUUID } from '@freddie/freddie-runtime/crypto'
 import { Service } from '@freddie/cordis'
@@ -278,7 +278,7 @@ export default class Superagent extends Service {
   }
 
   async gateOf(root) {
-    const home = homeOf(this.ctx.get('host')) ?? homeOf(this.ctx.get('thebirdHost')) ?? root.session.header.cwd
+    const home = homeOf(this.ctx.get('host')) ?? homeOf(this.ctx.get('thebirdHost')) ?? homeOf({ home: homedir }) ?? root.session.header.cwd
     const gateDir = join(home, '.gm', 'gate')
     const tickets = []
     for (const file of await namesIn(join(gateDir, 'tickets'), name => name.endsWith('.json'))) {

@@ -10,7 +10,9 @@ import Group from '@freddie/cordis-plugin-group'
 import { freddieHomePath, resolveFreddieHome } from '@freddie/freddie-home-paths'
 import { createLaunchEnvironmentSnapshot } from '@freddie/freddie-launch-environment'
 import { process } from '@freddie/freddie-runtime/process'
+import { compositionError } from './composition-error.js'
 
+export { COMPOSITION_ERROR_CODE, compositionError } from './composition-error.js'
 export {
   composeEntries,
   DEFAULT_PROFILE_BUNDLES,
@@ -150,7 +152,7 @@ export function loadOptionalPatches(binName, file) {
     content = readFileSync(file, 'utf8')
   } catch (error) {
     if (error?.code === 'ENOENT') return undefined
-    throw new Error(`${binName}: failed to read patches ${file}: ${String(error)}`)
+    throw compositionError(`${binName}: failed to read patches ${file}: ${String(error)}`)
   }
   return parsePatchList(binName, file, content, 'patches')
 }
@@ -160,7 +162,7 @@ export function loadOverlayPatches(binName, file) {
   try {
     content = readFileSync(file, 'utf8')
   } catch (error) {
-    throw new Error(`${binName}: failed to read overlay ${file}: ${String(error)}`)
+    throw compositionError(`${binName}: failed to read overlay ${file}: ${String(error)}`)
   }
   return parsePatchList(binName, file, content, 'overlay')
 }
@@ -171,14 +173,14 @@ function parsePatchList(
   try {
     parsed = yaml.load(content, { schema: userPatchesSchema })
   } catch (error) {
-    throw new Error(`${binName}: failed to parse ${label} ${file}: ${String(error)}`)
+    throw compositionError(`${binName}: failed to parse ${label} ${file}: ${String(error)}`)
   }
   if (!Array.isArray(parsed)) {
-    throw new Error(`${binName}: ${label} ${file} must be a top-level YAML array of loader patch entries`)
+    throw compositionError(`${binName}: ${label} ${file} must be a top-level YAML array of loader patch entries`)
   }
   parsed.forEach((entry, index) => {
     if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) {
-      throw new Error(`${binName}: ${label} entry ${index + 1} in ${file} must be a mapping (a loader patch entry)`)
+      throw compositionError(`${binName}: ${label} entry ${index + 1} in ${file} must be a mapping (a loader patch entry)`)
     }
   })
   return parsed

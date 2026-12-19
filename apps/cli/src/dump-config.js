@@ -6,11 +6,15 @@ import {
   loadOverlayPatches,
   renderConfigDump,
 } from '@freddie/freddie-app-boot'
-import { homePatchPath, prepareProfile, PROFILE_ROOT_FILENAME } from './profile-boot.js'
+import { exitOnCompositionError, homePatchPath, prepareProfile, PROFILE_ROOT_FILENAME } from './profile-boot.js'
 
 const NAME = 'freddie'
 
 export function runDumpConfig(profile, defaultOnly, patches) {
+  process.stdout.write(exitOnCompositionError(() => renderDump(profile, defaultOnly, patches)))
+}
+
+function renderDump(profile, defaultOnly, patches) {
   const loaded = prepareProfile(profile, !defaultOnly)
   const layers = loaded.layers.map(layer => ({
     label: layer.packageName,
@@ -30,5 +34,5 @@ export function runDumpConfig(profile, defaultOnly, patches) {
       layers.push({ label: absolute, patches: loadOverlayPatches(NAME, absolute) })
     }
   }
-  process.stdout.write(renderConfigDump(NAME, join(loaded.dir, PROFILE_ROOT_FILENAME), layers))
+  return renderConfigDump(NAME, join(loaded.dir, PROFILE_ROOT_FILENAME), layers)
 }

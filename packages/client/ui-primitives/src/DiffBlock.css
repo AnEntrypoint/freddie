@@ -45,6 +45,14 @@
   color: var(--freddie-alias-label-tertiary);
 }
 
+.freddie-diffBlock__ctx::before {
+  content: '  ';
+}
+
+.freddie-diffBlock__ctx {
+  color: var(--freddie-alias-label-secondary);
+}
+
 .freddie-diffBlock__del::before {
   content: '- ';
   color: var(--freddie-alias-state-error-primary);

@@ -19,8 +19,10 @@ export function apply(ctx) {
   let started = false
   let description
   let state = 'connecting'
+  let failure
   const descriptionListeners = new Set()
   const stateListeners = new Set()
+  const failureListeners = new Set()
   const publishDescription = (next) => {
     if (Object.is(description, next)) return
     description = next
@@ -43,6 +45,17 @@ export function apply(ctx) {
       }
     }
   }
+  const publishFailure = (next) => {
+    if (Object.is(failure, next)) return
+    failure = next
+    for (const listener of [...failureListeners]) {
+      try {
+        listener()
+      } catch (error) {
+        console.error('[web-runtime] connection-failure listener threw:', error)
+      }
+    }
+  }
   const handle = {
     api,
     isLoopback: transport?.isLoopback ?? (pageLocation === undefined || isLoopbackHostname(pageLocation.hostname)),
@@ -58,6 +71,13 @@ export function apply(ctx) {
       subscribe: (listener) => {
         stateListeners.add(listener)
         return () => { stateListeners.delete(listener) }
+      },
+    },
+    failure: {
+      getSnapshot: () => failure,
+      subscribe: (listener) => {
+        failureListeners.add(listener)
+        return () => { failureListeners.delete(listener) }
       },
     },
     rpc,
@@ -77,6 +97,10 @@ export function apply(ctx) {
           if (next === 'reconnecting') publishDescription(undefined)
           sinks.onStateChange?.(next)
         },
+        onFailure: (reason) => {
+          publishFailure(reason)
+          sinks.onFailure?.(reason)
+        },
       }, config ?? {})
       controller.start()
       return {
@@ -88,6 +112,7 @@ export function apply(ctx) {
           }
           publishState('offline')
           publishDescription(undefined)
+          publishFailure(undefined)
         },
       }
     },
