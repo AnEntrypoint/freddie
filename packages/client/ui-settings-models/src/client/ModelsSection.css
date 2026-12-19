@@ -292,6 +292,15 @@
   gap: 10px;
 }
 
+.freddie-modelsSection__addNone {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: 12px;
+  line-height: 18px;
+  text-align: center;
+  color: var(--freddie-alias-label-tertiary);
+}
+
 .freddie-modelsSection__addButton {
   flex: 1 1 0;
   min-width: 180px;

@@ -26,6 +26,7 @@ const css = {
   fieldLabel: 'freddie-modelsSection__fieldLabel',
   linkButton: 'freddie-modelsSection__linkButton',
   advancedHint: 'freddie-modelsSection__advancedHint',
+  addNone: 'freddie-modelsSection__addNone',
   editorActions: 'freddie-modelsSection__editorActions',
   addBlock: 'freddie-modelsSection__addBlock',
   addActions: 'freddie-modelsSection__addActions',

@@ -14,6 +14,7 @@ export const en = {
   deleteConfirm: 'Delete {provider}',
   deleting: 'Deleting {provider}…',
   add: 'Add provider',
+  addNone: 'Every provider this installation supports is already listed.',
   provider: 'Provider',
   close: 'Close',
   cancel: 'Cancel',

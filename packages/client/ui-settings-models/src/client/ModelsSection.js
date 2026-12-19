@@ -79,6 +79,7 @@ export function ModelsSection(props) {
   return renderModelsSectionLoaded(null, { controller, useSnapshot, api, schema, t })
 }
 
+const ADD_NONE_ID = 'freddie-models-add-none'
 const DEFAULT_LOADED_PROPS = {}
 
 class FreddieModelsSectionLoaded extends HTMLElement {
@@ -184,6 +185,7 @@ class FreddieModelsSectionLoaded extends HTMLElement {
     const anyUsable = state.rows.some(providerUsable)
     const configured = state.rows.filter(row => row.configured)
     const addable = state.rows.filter(row => !row.configured && row.entry.settingsNs !== '')
+    const addExhausted = state.writable && state.status === 'ready' && addable.length === 0
     const addTarget = this.#adding ? this.#editing : undefined
     const addNamespace = addTarget === undefined ? undefined : state.namespaces.get(addTarget.settingsNs)
 
@@ -324,6 +326,7 @@ class FreddieModelsSectionLoaded extends HTMLElement {
               type: 'button',
               class: styles['addButton'] ?? '',
               disabled: addable.length === 0 || !state.writable,
+              'aria-describedby': addExhausted ? ADD_NONE_ID : null,
               onclick: () => {
                 const first = addable[0]
                 if (first === undefined) return
@@ -336,6 +339,7 @@ class FreddieModelsSectionLoaded extends HTMLElement {
             h(IconPlusOutline16, { size: 14 }),
             t('add'),
             ),
+            addExhausted ? h('p', { id: ADD_NONE_ID, class: styles['addNone'] ?? '' }, t('addNone')) : null,
           ),
       ),
     )
