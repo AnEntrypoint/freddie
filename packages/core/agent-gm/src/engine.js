@@ -21,6 +21,14 @@ export class GmEngine {
   constructor({ routeFor, transport }) {
     this.routeFor = routeFor
     this.transport = transport
+    this.ownedAttempts = new WeakMap()
+  }
+
+  ownedAttempt(session, turn, step) {
+    const last = this.ownedAttempts.get(session)
+    const count = last?.turn === turn && last.step === step ? last.count + 1 : 1
+    this.ownedAttempts.set(session, { turn, step, count })
+    return count
   }
 
   async call(params) {
@@ -52,7 +60,7 @@ export class GmEngine {
         if (replace !== undefined) messages.splice(0, messages.length, ...toGmMessages(replace))
       }
       const owned = modelStep === 0
-      const probe = new AttemptProbe()
+      const probe = new AttemptProbe(owned ? this.ownedAttempt(session, turn, step) : 1)
       const reply = await this.call({
         provider: owned ? { ...provider, retry: { ...provider.retry, attempts: 1 } } : provider,
         apiKey,
