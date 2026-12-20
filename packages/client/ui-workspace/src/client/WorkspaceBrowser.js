@@ -9,7 +9,7 @@ import {
 import { ownedSessionDescendants } from '@freddie/freddie-client-runtime/client'
 import { deriveArchived, deriveFlat, deriveGroups, deriveSearchResults, UNGROUPED_KEY } from './tree.js'
 import {
-  FreddieProjectRowItem, FreddieSessionNodeItem, SearchResultItem,
+  FreddieProjectRowItem, FreddieSessionNodeItem, SearchResultItem, searchResultElementId,
 } from './rows/Rows.js'
 
 function deleteDescription(target, t) {
@@ -248,6 +248,8 @@ function workspaceGroupHalf(e) {
   const rect = e.currentTarget.getBoundingClientRect()
   return e.clientY < rect.top + rect.height / 2 ? 'before' : 'after'
 }
+
+const SEARCH_RESULTS_ID = 'freddie-session-search-results'
 
 class FreddieSessionTree extends HTMLElement {
   #props = null
@@ -799,7 +801,7 @@ class FreddieSearchResults extends HTMLElement {
     const vdom = (
       h('div', {class: clsx(css.treeBody, css.wide)},
         h('div', {class: css.list ?? ''},
-          h('div', {class: css.searchTree ?? '', role: 'tree', 'aria-label': t('search.results.aria')},
+          h('div', {id: SEARCH_RESULTS_ID, class: css.searchTree ?? '', role: 'tree', 'aria-label': t('search.results.aria')},
             results.items.map(result => (
               h(SearchResultItem, {
                 key: result.id,
@@ -857,6 +859,7 @@ class FreddieWorkspaceBrowser extends HTMLElement {
   #activeSearchResultId = null
   #searchRoot = null
   #searchInput = null
+  #searchButton = null
 
   #wsPickerOpen = false
   #wsPlusEl = null
@@ -1412,6 +1415,7 @@ class FreddieWorkspaceBrowser extends HTMLElement {
               },
                 this.#tooltip('wideSearch', {label: t('search'), side: 'bottom', delayMs: 500, disabled: searchExpanded},
                   h('button', {
+                    ref: (el) => { this.#searchButton = el },
                     type: 'button',
                     class: css.searchButton ?? '',
                     'aria-label': t('search.sessions.aria'),
@@ -1431,6 +1435,10 @@ class FreddieWorkspaceBrowser extends HTMLElement {
                   type: 'text',
                   name: 'workspace-search',
                   placeholder: t('search.placeholder'),
+                  'aria-label': t('search.sessions.aria'),
+                  'aria-autocomplete': 'list',
+                  'aria-controls': normalizedQuery === '' ? null : SEARCH_RESULTS_ID,
+                  'aria-activedescendant': this.#activeSearchResultId === null ? null : searchResultElementId(this.#activeSearchResultId),
                   maxLength: String(SEARCH_QUERY_MAX_CODE_UNITS),
                   value: query,
                   tabIndex: String(searchExpanded ? 0 : -1),
@@ -1455,6 +1463,7 @@ class FreddieWorkspaceBrowser extends HTMLElement {
                         this.#activeSearchResultId = null
                         this.#searchExpanded = false
                         this.#render()
+                        this.#searchButton?.focus({ preventScroll: true })
                         return
                       default:
                         return
@@ -1471,6 +1480,7 @@ class FreddieWorkspaceBrowser extends HTMLElement {
                       this.#query = ''
                       this.#searchExpanded = false
                       this.#render()
+                      this.#searchButton?.focus({ preventScroll: true })
                     },
                   },
                     h(IconCloseFill14),

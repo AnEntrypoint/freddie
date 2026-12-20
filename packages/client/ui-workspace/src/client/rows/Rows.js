@@ -248,12 +248,17 @@ function SessionHoverContent({ node, now, t }) {
   )
 }
 
+export function searchResultElementId(sessionId) {
+  return `freddie-session-search-result-${sessionId}`
+}
+
 export function SearchResultItem({ result, currentId, active, onOpen, t }) {
   const selected = result.id === currentId || active
   const statuses = sessionStatuses(result, t)
   const primaryStatus = statuses[0]
   return (
     h('button', {
+      id: searchResultElementId(result.id),
       type: 'button',
       class: clsx(css.searchResultRow, selected && css.selected),
       role: 'treeitem',
