@@ -25,6 +25,7 @@
   "freddie": {
     "client": {
       "inject": [
+        "@freddie/freddie-client-connection",
         "@freddie/freddie-client-locale",
         "@freddie/freddie-client-ui-conversation",
         "@freddie/freddie-client-ui-primitives"
@@ -47,11 +48,13 @@
   },
   "peerDependencies": {
     "@freddie/cordis": "*",
+    "@freddie/freddie-client-connection": "*",
     "@freddie/freddie-client-locale": "*",
     "@freddie/freddie-client-ui-conversation": "*"
   },
   "devDependencies": {
     "@freddie/cordis": "*",
+    "@freddie/freddie-client-connection": "*",
     "@freddie/freddie-client-locale": "*",
     "@freddie/freddie-client-ui-conversation": "*",
     "@freddie/freddie-client-ui-primitives": "*",

@@ -3,10 +3,10 @@ import './OpenInAppAction.js'
 import { OpenInAppController } from './controller.js'
 import { en, NS } from './locales.js'
 
-export const inject = ['slots', 'locale']
+export const inject = ['slots', 'locale', 'connection']
 
 export function apply(ctx) {
-  const controller = new OpenInAppController()
+  const controller = new OpenInAppController(ctx.get('connection'))
   ctx.effect(() => ctx.locale.register(NS, { en }), 'ui-open-in-app: dictionaries')
   ctx.slots.inject(
     'conversation.session.header.utilities',
