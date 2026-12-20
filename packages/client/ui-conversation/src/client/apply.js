@@ -349,7 +349,7 @@ export async function apply(ctx, config) {
           layout.openDetails()
         },
         fileMentions: owner => ctx.get('chatFileMentions')?.forClosing(owner),
-        openFile: (path) => {
+        openFile: async (path) => {
           const cwd = sessions.list.getSnapshot().byId[sessionId]?.cwd
           const absolute = resolveWorkspacePath(cwd, path)
           const nativeOpen = connection.isLoopback && connection.hostDescription.getSnapshot()?.canOpenPath === true

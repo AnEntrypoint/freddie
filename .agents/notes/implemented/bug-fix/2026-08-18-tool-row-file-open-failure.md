@@ -10,7 +10,7 @@ The [file-open-in-OS decision](../feature/2026-07-28-tool-call-file-open-in-os.m
 
 ## Decision
 
-The inject returns the `workspaces.openPath` promise. The chat view wraps that opener: a rejection opens an in-page Modal with the thrown text (or the unknown-open fallback when that text is empty) and a Retry that repeats the same path; Cancel, Escape, the close control, and a mask click dismiss it. A later settlement after dismiss is ignored, so a cancelled in-flight refusal cannot reopen the dialog.
+The inject is an `async` function, so every branch settles a promise: the `workspaces.openPath` handoff, the Files-view reveal that resolves at once, and the outside-cwd refusal that rejects. A branch that returned `undefined` or threw synchronously made the wrapper's `.then` throw a `TypeError` and left the view busy. The chat view wraps that opener: a rejection opens an in-page Modal with the thrown text (or the unknown-open fallback when that text is empty) and a Retry that repeats the same path; Cancel, Escape, the close control, and a mask click dismiss it. A later settlement after dismiss is ignored, so a cancelled in-flight refusal cannot reopen the dialog.
 
 The dialog lives on the view that owns the Host call, not on each tool row. Produced-file chips and closing-message mentions use the same wrapper because they already share that opener. The produced-files folder action opens `.`, and that refusal uses the folder title and unknown-open copy.
 
