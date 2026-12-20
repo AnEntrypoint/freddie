@@ -198,7 +198,7 @@ function projectUserText(text, sessionLabels) {
       start = text.indexOf(label, start + label.length)
     }
   }
-  const re = /(^|\s)(\/[\w-]+|@"[^"\n]+"|@[^\s]+)/gu
+  const re = /(^|\s)(\/[\w-]+(?![\w/-])|@"[^"\n]+"|@[^\s]+)/gu
   let m
   while ((m = re.exec(text)) !== null) {
     const tokenStart = m.index + (m[1]?.length ?? 0)
