@@ -34,7 +34,7 @@
   "dependencies": {
     "@freddie/freddie-runtime": "*",
     "gm-lib": "github:AnEntrypoint/gm-lib#4b53249f928e438d83e27f998cf75aa38d2cbd24",
-    "node-pty": "1.2.0-beta.15"
+    "node-pty": "1.2.0-beta.19"
   },
   "devDependencies": {
     "@freddie/cordis": "*",
