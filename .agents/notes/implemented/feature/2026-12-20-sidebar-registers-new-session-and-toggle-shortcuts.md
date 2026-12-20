@@ -23,4 +23,4 @@ Both claim the `page` and `editable` regions so they work while the composer has
 
 ## Consequences
 
-The reference lists three commands, and users can rebind both new ones per device. Settings, search and composer focus still have no commands; their owners keep open state inside elements, so a command there first needs a store that both the element and the command can drive.
+Users can rebind both new commands per device. Settings got its own command in the [settings shortcut note](2026-12-20-settings-opens-from-the-keyboard.md); session search and composer focus still have none, because their owners keep that state inside elements, so a command there first needs a channel the command can drive.

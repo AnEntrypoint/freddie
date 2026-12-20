@@ -27,6 +27,7 @@ class FreddieSettingsRoot extends HTMLElement {
   #escapeHandler = null
   #closeButtonFocused = false
   #returnFocusTo = null
+  #seenOpenRequest = undefined
 
   setProps(props) {
     this.#props = props
@@ -133,7 +134,11 @@ class FreddieSettingsRoot extends HTMLElement {
   #render() {
     const props = this.#props
     if (props === null) return
-    const { wide, useSections, useOnboardingSteps, useSessions, renderSlot } = props
+    const { wide, useSections, useOnboardingSteps, useOpenRequests, useSessions, renderSlot } = props
+
+    const openRequest = useOpenRequests(s => s)
+    if (this.#seenOpenRequest !== undefined && openRequest !== this.#seenOpenRequest) this.#open = true
+    this.#seenOpenRequest = openRequest
 
     const rows = useSections(s => s)
     const onboardingSteps = useOnboardingSteps(s => s)

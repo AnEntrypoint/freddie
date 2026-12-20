@@ -1,4 +1,5 @@
 import { resolveSlotLabel, webjsxSlot } from '@freddie/freddie-client-ui-slots'
+import { createSnapshotStore } from '@freddie/freddie-client-runtime/client'
 import './SettingsRoot.js'
 import { CloseLabel, HeaderContent, TriggerContent } from './chrome.js'
 import { GeneralSection } from './GeneralSection.js'
@@ -9,6 +10,8 @@ import { en } from './locales.js'
 export { SettingsDocumentStore } from './settings-document-store.js'
 
 const NS = 'settings'
+
+const everyWebProfile = binding => ({ 'web:macos': binding, 'web:windows': binding, 'web:linux': binding })
 
 export const inject = ['slots', 'locale', 'connection', 'settingsScope']
 
@@ -27,6 +30,7 @@ export function apply(ctx) {
       hooks: { snapshot: documentController.store },
     })
   ctx.effect(() => () => { documentController?.dispose() }, 'ui-settings-general: document action directory')
+  const openRequests = createSnapshotStore(0)
   let rowsVersion = -1
   let rowsRevision = -1
   let rows = []
@@ -34,6 +38,7 @@ export function apply(ctx) {
   let onboardingSteps = []
   const shellInjected = () => ({
     hooks: {
+      openRequests,
       sections: {
         getSnapshot: () => {
           const version = ctx.slots.getVersion('settings.section')
@@ -90,6 +95,17 @@ export function apply(ctx) {
     },
     inject: shellInjected,
   }, webjsxSlot('freddie-settings-root')))
+
+  ctx.inject(['shortcuts'], (scope) => {
+    scope.effect(() => scope.shortcuts.register({
+      id: 'settings.open',
+      label: () => t('command.open'),
+      aliases: ['preferences', 'options', 'configuration'],
+      defaults: everyWebProfile({ code: 'Comma', modifiers: ['primary'] }),
+      regions: ['page', 'editable'],
+      resolve: () => ({ status: 'handled', run: () => { openRequests.set(openRequests.getSnapshot() + 1) } }),
+    }), 'ui-settings-general: open shortcut')
+  })
 
   ctx.slots.inject('settings.trigger', () =>
     ctx.slots.register({ name: 'settings.trigger', locale: NS }, TriggerContent))
