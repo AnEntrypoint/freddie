@@ -379,7 +379,11 @@ class FreddieQuestionFlow extends HTMLElement {
           !minimized && [
             h('div', {class: css.body ?? '', 'data-question-scroll': ''},
               question.detail !== undefined && h('div', {class: css.detail ?? ''}, this.#renderDetail(index, question.detail)),
-              h('div', {class: css.options ?? '', role: question.multiSelect === true ? 'group' : 'radiogroup'},
+              h('div', {
+                class: css.options ?? '',
+                role: question.multiSelect === true ? 'group' : 'radiogroup',
+                'aria-labelledby': `question-${pending.key}-${String(index)}`,
+              },
                 optionButtons,
 
                 hasOptions
