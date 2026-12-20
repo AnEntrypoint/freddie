@@ -46,7 +46,7 @@ function diffChildren(parent, newVNodes) {
                 }
             }
             const keyedNode = keyedMap.get(newKey);
-            if (keyedNode) {
+            if (keyedNode && keyedNode.oldVNode.tagName === newVNode.tagName) {
                 if (keyedNode.oldVNode !== oldVNode) {
                     nodeOrderUnchanged = false;
                 }
