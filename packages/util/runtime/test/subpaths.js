@@ -23,6 +23,7 @@ import * as timersPromises from '../src/timers-promises.js'
 import * as net from '../src/net.js'
 import * as dnsPromises from '../src/dns-promises.js'
 import * as process from '../src/process.js'
+import * as sqlite from '../src/sqlite.js'
 
 export const subpaths = {
   fs: fs,
@@ -50,4 +51,5 @@ export const subpaths = {
   net: net,
   "dns-promises": dnsPromises,
   process: process,
+  sqlite: sqlite,
 }

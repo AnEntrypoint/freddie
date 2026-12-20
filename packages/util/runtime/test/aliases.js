@@ -18,7 +18,7 @@ const keyOf = (specifier) => (specifier.startsWith('node:') ? specifier : builti
 
 const seams = new Map()
 for (const [key, row] of Object.entries(table)) {
-  if (!builtinModules.includes(key.slice(5))) fail(key + ' is not a Node module name')
+  if (!builtinModules.includes(key.slice(5)) && !builtinModules.includes(key)) fail(key + ' is not a Node module name')
   if (row.scope === 'shipped' && row.to === null) fail(key + ' is shipped and maps to nothing')
   if (row.to !== null && row.to !== 'runtime') fail(key + ' maps to ' + row.to)
   if (row.seam === undefined) continue

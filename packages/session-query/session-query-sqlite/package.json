@@ -38,8 +38,7 @@
   },
   "dependencies": {
     "@freddie/freddie-runtime": "*",
-    "@freddie/schemastery": "*",
-    "libsql-plugkit-client": "github:AnEntrypoint/libsql-plugkit-client"
+    "@freddie/schemastery": "*"
   },
   "devDependencies": {
     "@freddie/cordis-plugin-loader": "*",

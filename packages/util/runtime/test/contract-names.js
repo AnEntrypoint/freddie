@@ -24,4 +24,5 @@ export const contract = {
   "net": ['isIP'],
   "dns-promises": ['default'],
   "process": ['process'],
+  "sqlite": ['DatabaseSync'],
 }

@@ -26,12 +26,12 @@ How it works:
 - The two worker entries (`code-runtime-worker-thread`, `workflow-worker-thread`) are bundled separately; the runtime's `Worker` starts them from embedded source with `eval: true`. The build fails when a bundled module names a `worker.js` that is not listed.
 - `@freddie/freddie-typert-loader` is replaced by `scripts/binary/typert-loader.js`, which registers the same manifests from a build-time map instead of resolving `package.json` files.
 - ripgrep is embedded as a SEA asset and extracted to the temp directory on first use (`stubs/ripgrep.js`); the build takes the host platform's `@vscode/ripgrep` binary or `--ripgrep`.
-- `sharp`, `node-pty` and `libsql-plugkit-client` resolve to stubs that throw a named error when called.
+- `sharp` and `node-pty` resolve to stubs that throw a named error when called. Session search uses the embedded Node's `node:sqlite`.
 - `apps/cli/src/main.js` exports `main()` so the launcher has one implementation.
 
 What the binary does not support:
 
-- Image attachments (sharp), PTY sessions (node-pty), and session search (libsql): each fails with the stub's error at use.
+- Image attachments (sharp) and PTY sessions (node-pty): each fails with the stub's error at use.
 - The `landlock-run` launcher is not embedded, and no landlock prebuild exists in this checkout, so on a host without bubblewrap (Linux) or `sandbox-exec` (macOS) the default `workspace-write` mode refuses `bash` exactly as the Node run does; `FREDDIE_PERMISSION_MODE=danger-full-access` runs it. Windows has no sandbox backend.
 - The `web` profile and `freddie plugin`: the web bundle needs the browser assets, and out-of-tree profile plugins cannot resolve against a static map (a name missing from the map fails with `no module bundled for <name>`).
 - Code Mode `run_code` needs `module.stripTypeScriptTypes`, which the embedded Node provides; it prints Node's experimental warning on stderr.

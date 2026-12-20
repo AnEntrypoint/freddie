@@ -2358,6 +2358,7 @@
         "src/net.js",
         "src/dns-promises.js",
         "src/process.js",
+        "src/sqlite.js",
         "src/aliases.json"
       ]
     },

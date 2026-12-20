@@ -21,6 +21,7 @@ import * as timersPromises from 'node:timers/promises'
 import * as net from 'node:net'
 import dnsPromises from 'node:dns/promises'
 import process from 'node:process'
+import * as sqlite from 'node:sqlite'
 
 const http = process.getBuiltinModule('node:http')
 const https = process.getBuiltinModule('node:https')
@@ -51,4 +52,5 @@ export const nodeRuntime = {
   net,
   dnsPromises,
   process,
+  sqlite,
 }

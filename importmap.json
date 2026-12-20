@@ -32,7 +32,7 @@
     "yaml": "node_modules/.pnpm/yaml@2.9.0/node_modules/yaml/browser/index.js",
     "@freddie/freddie-runtime/perf-hooks": "packages/util/runtime/src/perf-hooks.js",
     "@freddie/freddie-runtime/zlib": "packages/util/runtime/src/zlib.js",
-    "libsql-plugkit-client": "node_modules/.pnpm/libsql-plugkit-client@https+++codeload.github.com+AnEntrypoint+libsql-plugkit-client+ta_b46fa71990c1c9886836ec8cab49292e/node_modules/libsql-plugkit-client/src/index.js",
+    "@freddie/freddie-runtime/sqlite": "packages/util/runtime/src/sqlite.js",
     "node-pty": "node_modules/.pnpm/node-pty@1.2.0-beta.15_patch_hash=b40ae545608897914bd25fb009c97eeac478c34e8a910298ddcb01b746534bb0/node_modules/node-pty/lib/index.js",
     "@freddie/freddie-runtime/stream": "packages/util/runtime/src/stream.js",
     "@vscode/ripgrep": "node_modules/.pnpm/@vscode+ripgrep@1.18.0/node_modules/@vscode/ripgrep/lib/index.js",

@@ -5,8 +5,6 @@ updates:
     directory: "/"
     exclude-paths:
       - "framework/**"
-    ignore:
-      - dependency-name: "libsql-plugkit-client"
     schedule:
       interval: "cron"
       cronjob: "0 4 * * *"

@@ -5266,9 +5266,6 @@ importers:
       '@freddie/schemastery':
         specifier: link:../../../framework/schemastery
         version: link:../../../framework/schemastery
-      libsql-plugkit-client:
-        specifier: github:AnEntrypoint/libsql-plugkit-client
-        version: https://codeload.github.com/AnEntrypoint/libsql-plugkit-client/tar.gz/b021e1d715630a6c22705eab9095aea63d02690d
     devDependencies:
       '@freddie/cordis':
         specifier: '*'
@@ -7468,11 +7465,6 @@ packages:
   klaw-sync@6.0.0:
     resolution: {integrity: sha512-nIeuVSzdCCs6TDPTqI8w1Yre34sSq7AkZ4B3sfOBbI2CgVSB4Du4aLQijFU2+lhAFCwt9+42Hel6lQNIv6AntQ==}
 
-  libsql-plugkit-client@https://codeload.github.com/AnEntrypoint/libsql-plugkit-client/tar.gz/b021e1d715630a6c22705eab9095aea63d02690d:
-    resolution: {gitHosted: true, integrity: sha512-g+8SXKCDyQVfLg1wtNSYPeckAPDxu3nxi2GFhIlaD0EQq4aWPdVzsrhFBGOEb1jmRwssSBpA3pUfmkbJCyqnsQ==, tarball: https://codeload.github.com/AnEntrypoint/libsql-plugkit-client/tar.gz/b021e1d715630a6c22705eab9095aea63d02690d}
-    version: 0.0.15
-    engines: {node: '>=20.0.0'}
-
   longest-streak@3.1.0:
     resolution: {integrity: sha512-9Ri+o0JYgehTaVBBDoMqIl8GXtbWg711O3srftcHhZ0dqnETqLaoIK0x17fUw9rFSlK/0NlsKe0Ahhyl5pXE2g==}
 
@@ -8398,8 +8390,6 @@ snapshots:
     dependencies:
       graceful-fs: 4.2.11
 
-  libsql-plugkit-client@https://codeload.github.com/AnEntrypoint/libsql-plugkit-client/tar.gz/b021e1d715630a6c22705eab9095aea63d02690d: {}
-
   longest-streak@3.1.0: {}
 
   markdown-table@3.0.4: {}
@@ -8973,7 +8963,8 @@ snapshots:
 
   trim-lines@3.0.1: {}
 
-  tslib@2.8.1: {}
+  tslib@2.8.1:
+    optional: true
 
   turndown@7.2.4:
     dependencies:
