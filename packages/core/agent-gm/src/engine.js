@@ -76,7 +76,13 @@ export class GmEngine {
           else if (delta.type === 'text_delta') recorder.text('text', delta.delta)
           else if (delta.type === 'tool_args_delta') recorder.toolInputDelta(delta.id ?? `index_${delta.index}`, delta.name, delta.delta)
         },
-      }).catch((error) => { throw owned && !signal?.aborted ? probe.classify(error) : error })
+      }).catch((error) => {
+        if (signal?.aborted) {
+          recorder.interrupt()
+          throw error
+        }
+        throw owned ? probe.classify(error) : error
+      })
       recorder.usage(usageOf(reply.usage))
       if (reply.toolCalls.length === 0) {
         recorder.flush(finishKindOf(reply.stopReason))

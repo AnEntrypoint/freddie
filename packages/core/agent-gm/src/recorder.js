@@ -98,6 +98,13 @@ export class MessageRecorder {
     this.pendingUsage = value
   }
 
+  interrupt() {
+    const content = this.assembler.interruptedBlocks()
+    if (content.length === 0) return
+    const message = createAssistantMessage({ content, source: this.source })
+    this.session.append('assistant/message', { turn: this.turn, step: this.step, message, interrupted: true }, { surfaceOp: 'append', sourceEventSeqs: this.chunkSeqs })
+  }
+
   flush(finishKind) {
     if (this.blocks.length === 0) return undefined
     this.closeOpen()
