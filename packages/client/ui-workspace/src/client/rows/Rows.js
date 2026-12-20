@@ -338,6 +338,7 @@ export class FreddieSessionNodeItem extends HTMLElement {
         role: 'treeitem',
         tabIndex: '0',
         'aria-selected': String(selected),
+        'data-session-id': node.id,
         onclick: () => { if (node.readOnly !== true) onOpen(node.id) },
         onkeydown: (e) => {
           if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return

@@ -860,6 +860,7 @@ class FreddieWorkspaceBrowser extends HTMLElement {
   #searchRoot = null
   #searchInput = null
   #searchButton = null
+  #removalFocus = null
 
   #wsPickerOpen = false
   #wsPlusEl = null
@@ -918,11 +919,35 @@ class FreddieWorkspaceBrowser extends HTMLElement {
 
   disconnectedCallback() {
     this.removeEventListener('keydown', this.#onTreeKeyDown)
+    this.#releaseRemovalFocus()
     this.#unbindOutsideClick()
     if (this.#expandFocusTimer !== null) { window.clearTimeout(this.#expandFocusTimer); this.#expandFocusTimer = null }
     if (this.#searchDebounceTimer !== null) { window.clearTimeout(this.#searchDebounceTimer); this.#searchDebounceTimer = null }
     this.#searchAbort?.abort()
     this.#searchAbort = null
+  }
+
+  #holdFocusThroughRemoval(sessionId) {
+    this.#releaseRemovalFocus()
+    const items = [...this.querySelectorAll('[role="treeitem"]')]
+    const removed = items.find(item => item.dataset.sessionId === sessionId)
+    if (removed === undefined) return
+    const at = items.indexOf(removed)
+    const neighbors = [...items.slice(at + 1), ...items.slice(0, at).reverse()]
+    const observer = new MutationObserver(() => {
+      if (removed.isConnected) return
+      this.#releaseRemovalFocus()
+      const focused = document.activeElement
+      if (focused !== null && focused !== document.body) return
+      neighbors.find(item => item.isConnected)?.focus()
+    })
+    observer.observe(this, { childList: true, subtree: true })
+    this.#removalFocus = observer
+  }
+
+  #releaseRemovalFocus() {
+    this.#removalFocus?.disconnect()
+    this.#removalFocus = null
   }
 
   #onTreeKeyDown = (event) => {
@@ -1051,7 +1076,9 @@ class FreddieWorkspaceBrowser extends HTMLElement {
   #onSessionArchive = (sessionId) => {
     const props = this.#props
     if (props === null) return
+    this.#holdFocusThroughRemoval(sessionId)
     props.archiveSession(sessionId).catch((reason) => {
+      this.#releaseRemovalFocus()
       console.warn('session archive rejected:', reason)
     })
   }
@@ -1188,6 +1215,7 @@ class FreddieWorkspaceBrowser extends HTMLElement {
     this.#deleteCommittedId = null
     this.#deleteError = null
     this.#render()
+    if (deleteTarget.kind === 'session') this.#holdFocusThroughRemoval(deleteTarget.sessionId)
     const settled = deleteTarget.kind === 'session'
       ? props.deleteSession(deleteTarget.sessionId).then(() => {
         this.#deleting = false
@@ -1199,6 +1227,7 @@ class FreddieWorkspaceBrowser extends HTMLElement {
         this.#render()
       })
     settled.catch((reason) => {
+      this.#releaseRemovalFocus()
       this.#deleting = false
       this.#deleteError = reason?.code === 'session-running'
         ? props.t('delete.session.running')
