@@ -321,14 +321,12 @@ export class ReactLoopAgent {
   }
 
   async enterEngineStep(turn, step) {
-    const before = this.session.deriveMessages()
     const decision = await this.preStep('next-step', { turn, step })
     if (decision.kind === 'reject') return decision
     for (const message of decision.messages) {
       this.session.append('user/message', message, { surfaceOp: 'append' })
     }
-    const after = this.session.deriveMessages()
-    return { kind: 'enter', messages: after.length === before.length ? undefined : after }
+    return { kind: 'enter', messages: this.session.deriveMessages() }
   }
 
   async runEngineToolCall(turn, step, block, signal) {
