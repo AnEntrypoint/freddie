@@ -368,8 +368,14 @@ class FreddieInputBar extends HTMLElement {
       return
     }
     if (e.key === 'Escape') {
-      keyboard.dismissPopup()
-      if (keyboard.arbitrate('escape', composing) === 'consumed') e.preventDefault()
+      const dismissed = keyboard.dismissPopup()
+      if (keyboard.arbitrate('escape', composing) === 'consumed' || dismissed) {
+        e.preventDefault()
+        return
+      }
+      if (composing || e.repeat || !running || subagent !== null || props.stop === undefined) return
+      e.preventDefault()
+      props.stop()
       return
     }
     if ((e.metaKey || e.ctrlKey) && (e.key === 'z' || e.key === 'Z' || e.key === 'y')) {
@@ -874,6 +880,7 @@ class FreddieInputBar extends HTMLElement {
                   type: 'button',
                   class: css.primary ?? '',
                   'aria-label': primaryLabel,
+                  'aria-keyshortcuts': primaryStops ? 'Escape' : 'Enter',
                   disabled: primaryStops ? stop === undefined : empty || disabled || machineBusy,
                   onmousedown: (e) => { this.#keepFocus(e) },
                   onclick: () => { onPrimary() },
