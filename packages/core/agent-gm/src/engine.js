@@ -42,7 +42,7 @@ export class GmEngine {
     }
   }
 
-  async step({ request, turn, step, session, signal, runToolCall, compact, headerFor }) {
+  async step({ request, turn, step, session, signal, runToolCall, enterStep, headerFor }) {
     const source = { provider: request.provider, model: request.model }
     const { provider, apiKey } = await this.routeFor(request.provider, request.model)
     let tools = toGmTools(request.tools ?? [])
@@ -52,12 +52,13 @@ export class GmEngine {
     for (let modelStep = 0; ; modelStep++) {
       if (modelStep > 0) {
         session.append('step/end', { turn, step: step + modelStep - 1 })
-        const replace = await compact(step + modelStep)
+        session.append('step/start', { turn, step: step + modelStep })
+        const entered = await enterStep(step + modelStep)
+        if (entered.kind === 'reject') return { kind: 'blocked' }
         current = (await headerFor(modelStep)).request
         tools = toGmTools(current.tools ?? [])
-        session.append('step/start', { turn, step: step + modelStep })
         recorder = new MessageRecorder(session, turn, step + modelStep, source)
-        if (replace !== undefined) messages.splice(0, messages.length, ...toGmMessages(replace))
+        if (entered.messages !== undefined) messages.splice(0, messages.length, ...toGmMessages(entered.messages))
       }
       const owned = modelStep === 0
       const probe = new AttemptProbe()

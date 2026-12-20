@@ -293,7 +293,7 @@ export class ReactLoopAgent {
           signal,
           session: this.session,
           runToolCall: (block, callSignal, callStep) => this.loopCtx.agents.withInitiator(this, () => this.runEngineToolCall(turn, callStep, block, callSignal)),
-          compact: nextStep => this.loopCtx.agents.withInitiator(this, () => this.compactedConversation(turn, nextStep, signal)),
+          enterStep: nextStep => this.loopCtx.agents.withInitiator(this, () => this.enterEngineStep(turn, nextStep)),
           headerFor: fxStep => this.loopCtx.agents.withInitiator(this, async () => {
             const next = await this.loopCtx.systemPrompt.assemble(assembleContextFor(this, signal))
             signal.throwIfAborted()
@@ -320,11 +320,15 @@ export class ReactLoopAgent {
     }
   }
 
-  async compactedConversation(turn, step, signal) {
+  async enterEngineStep(turn, step) {
     const before = this.session.deriveMessages()
-    await this.dispatch.waterfall('agent/pre-step', { messages: [], turn, step, signal }, () => Promise.resolve({ kind: 'enter', messages: [] }))
+    const decision = await this.preStep('next-step', { turn, step })
+    if (decision.kind === 'reject') return decision
+    for (const message of decision.messages) {
+      this.session.append('user/message', message, { surfaceOp: 'append' })
+    }
     const after = this.session.deriveMessages()
-    return after.length === before.length ? undefined : after
+    return { kind: 'enter', messages: after.length === before.length ? undefined : after }
   }
 
   async runEngineToolCall(turn, step, block, signal) {

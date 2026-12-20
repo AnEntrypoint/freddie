@@ -8,7 +8,7 @@ The agent loop hands a whole step to `agentEngine.step()`, and the gm engine run
 
 ## Decision
 
-The engine passes the model step it is running: `runToolCall(block, signal, step)` and `compact(step)`, where `compact` receives the step about to start. The loop closes the step from the session log, its authoritative record: `closeOpenStep(turn)` finds the turn's latest `step/start` or `step/end`, appends `step/end` only when that step is still open, and sets `phase.step` to it, so a following loop step continues the numbering.
+The engine passes the model step it is running: `runToolCall(block, signal, step)` and `enterStep(step)`, where `enterStep` receives the step about to start (it was `compact(step)` until [injected input reached the next reply](2026-12-20-engine-steps-claim-steering-and-injected-context.md)). The loop closes the step from the session log, its authoritative record: `closeOpenStep(turn)` finds the turn's latest `step/start` or `step/end`, appends `step/end` only when that step is still open, and sets `phase.step` to it, so a following loop step continues the numbering.
 
 ## Alternatives considered
 
