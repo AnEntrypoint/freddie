@@ -2,8 +2,8 @@ import { escalationHintMarker, sandboxDenialMarker } from '@freddie/freddie-sand
 
 function streamText(output) {
   if (!output.truncated) return output.text
-  if (output.spillPath !== undefined) return `${output.text}\n[output truncated; full output: ${output.spillPath}]`
   const whole = output.text.slice(output.text.indexOf('\n') + 1)
+  if (output.spillPath !== undefined) return `[earlier output was cut; only the tail is shown. Full output: ${output.spillPath}]\n${whole}`
   return `[earlier output was cut and is not saved; only the tail is shown. To see all of it, redirect the command's output to a file and read that file]\n${whole}`
 }
 
