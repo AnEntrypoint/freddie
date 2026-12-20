@@ -95,7 +95,7 @@ export class FreddieProjectRowItem extends HTMLElement {
       h('div', {
         class: clsx(css.projectRow, menuOpen && css.menuOpen),
         role: 'treeitem',
-        tabIndex: '0',
+        tabIndex: '-1',
         'aria-expanded': String(row.expanded),
         onclick: onToggle,
         onkeydown: (e) => {
@@ -336,7 +336,7 @@ export class FreddieSessionNodeItem extends HTMLElement {
           drag?.marker === 'before' && css.dropBefore, drag?.marker === 'after' && css.dropAfter,
         ),
         role: 'treeitem',
-        tabIndex: '0',
+        tabIndex: '-1',
         'aria-selected': String(selected),
         'data-session-id': node.id,
         onclick: () => { if (node.readOnly !== true) onOpen(node.id) },

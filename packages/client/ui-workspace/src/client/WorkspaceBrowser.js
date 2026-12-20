@@ -572,7 +572,7 @@ class FreddieSessionTree extends HTMLElement {
                 group.sessions.length > COLLAPSED_SESSION_LIMIT && (
                   h('div', {
                     role: 'treeitem',
-                    tabIndex: '0',
+                    tabIndex: '-1',
                     class: css.sessionOverflowButton ?? '',
                     'aria-expanded': String(this.#expandedSessionGroups.includes(group.key)),
                     onclick: () => { this.#expandedSessionGroups = toggled(this.#expandedSessionGroups, group.key); this.#render() },
@@ -905,6 +905,9 @@ class FreddieWorkspaceBrowser extends HTMLElement {
   #deleteError = null
 
   #renderedOnce = false
+  #tabStops = new WeakMap()
+  #tabStopObserver = null
+  #tabStopSyncQueued = false
 
   setProps(props) {
     this.#props = props
@@ -915,10 +918,17 @@ class FreddieWorkspaceBrowser extends HTMLElement {
   connectedCallback() {
     if (this.#renderedOnce) this.#render()
     this.addEventListener('keydown', this.#onTreeKeyDown)
+    this.addEventListener('focusin', this.#onTreeFocusIn)
+    this.#tabStopObserver = new MutationObserver(() => { this.#queueTabStopSync() })
+    this.#tabStopObserver.observe(this, { childList: true, subtree: true })
+    this.#syncTabStops()
   }
 
   disconnectedCallback() {
     this.removeEventListener('keydown', this.#onTreeKeyDown)
+    this.removeEventListener('focusin', this.#onTreeFocusIn)
+    this.#tabStopObserver?.disconnect()
+    this.#tabStopObserver = null
     this.#releaseRemovalFocus()
     this.#unbindOutsideClick()
     if (this.#expandFocusTimer !== null) { window.clearTimeout(this.#expandFocusTimer); this.#expandFocusTimer = null }
@@ -950,17 +960,68 @@ class FreddieWorkspaceBrowser extends HTMLElement {
     this.#removalFocus = null
   }
 
+  #treeItems(tree) {
+    return [...tree.querySelectorAll('[role="treeitem"]:not(:disabled)')]
+      .filter(item => item.closest('[role="tree"]') === tree)
+  }
+
+  #queueTabStopSync() {
+    if (this.#tabStopSyncQueued) return
+    this.#tabStopSyncQueued = true
+    queueMicrotask(() => {
+      this.#tabStopSyncQueued = false
+      if (this.isConnected) this.#syncTabStops()
+    })
+  }
+
+  #syncTabStops() {
+    for (const tree of this.querySelectorAll('[role="tree"]')) {
+      const items = this.#treeItems(tree)
+      const remembered = this.#tabStops.get(tree)
+      const stop = remembered !== undefined && items.includes(remembered)
+        ? remembered
+        : items.find(item => item.getAttribute('aria-selected') === 'true') ?? items[0]
+      for (const item of items) {
+        const tabIndex = item === stop ? '0' : '-1'
+        if (item.getAttribute('tabindex') !== tabIndex) item.setAttribute('tabindex', tabIndex)
+        for (const control of item.querySelectorAll('button, a[href], input, select, textarea')) {
+          if (control.closest('[role="treeitem"]') !== item) continue
+          if (control.getAttribute('tabindex') !== tabIndex) control.setAttribute('tabindex', tabIndex)
+        }
+      }
+    }
+  }
+
+  #onTreeFocusIn = (event) => {
+    if (!(event.target instanceof Element)) return
+    const item = event.target.closest('[role="treeitem"]')
+    const tree = item?.closest('[role="tree"]')
+    if (item === null || item === undefined || tree === null || tree === undefined) return
+    if (this.#tabStops.get(tree) === item) return
+    this.#tabStops.set(tree, item)
+    this.#syncTabStops()
+  }
+
   #onTreeKeyDown = (event) => {
-    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp' && event.key !== 'Home' && event.key !== 'End') return
     if (!(event.target instanceof Element) || event.target.getAttribute('role') !== 'treeitem') return
+    const tree = event.target.closest('[role="tree"]')
+    if (tree === null) return
     event.preventDefault()
-    const items = [...this.querySelectorAll('[role="treeitem"]:not(:disabled)')]
+    const items = this.#treeItems(tree)
     if (items.length === 0) return
     const current = items.indexOf(event.target)
-    const delta = event.key === 'ArrowDown' ? 1 : -1
-    const next = current === -1
-      ? (delta > 0 ? 0 : items.length - 1)
-      : (current + delta + items.length) % items.length
+    let next
+    switch (event.key) {
+      case 'Home': next = 0; break
+      case 'End': next = items.length - 1; break
+      default: {
+        const delta = event.key === 'ArrowDown' ? 1 : -1
+        next = current === -1
+          ? (delta > 0 ? 0 : items.length - 1)
+          : (current + delta + items.length) % items.length
+      }
+    }
     items[next].focus()
   }
 
