@@ -24,6 +24,31 @@ async function loadDependencies(job, ignored = new Set()) {
   return dependencies
 }
 
+async function staleDependencies(job, ignored, changed) {
+  const importers = new Map()
+  async function traverse(job) {
+    if (ignored.has(job.url) || importers.has(job.url)) return
+    if (job.url.startsWith('node:') || job.url.includes('/node_modules/')) return
+    importers.set(job.url, new Set())
+    const children = await job.linked
+    await Promise.all(Array.prototype.map.call(children, async (child) => {
+      await traverse(child)
+      importers.get(child.url)?.add(job.url)
+    }))
+  }
+  await traverse(job)
+  const stale = new Set([...importers.keys()].filter(url => changed.has(url)))
+  const queue = [...stale]
+  while (queue.length > 0) {
+    for (const importer of importers.get(queue.pop())) {
+      if (stale.has(importer)) continue
+      stale.add(importer)
+      queue.push(importer)
+    }
+  }
+  return stale
+}
+
 async function findWatchRoot(filename) {
   let root = dirname(filename)
   let depth = 0
@@ -406,11 +431,11 @@ class Hmr extends Service {
 
     for (const [job, plugin] of pending) {
       this.declined.delete(job.url)
-      const dependencies = [...await loadDependencies(job, this.declined)]
+      const stale = await staleDependencies(job, this.declined, this.accepted)
       this.declined.add(job.url)
 
-      if (!dependencies.some(dep => this.accepted.has(dep))) continue
-      dependencies.forEach(dep => this.accepted.add(dep))
+      if (stale.size === 0) continue
+      stale.forEach(dep => this.accepted.add(dep))
 
       reloads.set(plugin, {
         filename: job.url,
