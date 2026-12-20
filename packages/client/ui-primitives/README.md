@@ -8,7 +8,7 @@ Pure React atoms (zero cordis): StateDot, DisclosureRow, ic_ds_* icons, Button (
 
 ## Menus
 
-`Menu` marks its anchor (the first element its owner passes as `anchor`) as a menu button: it sets `aria-haspopup="menu"` unless the anchor declares its own `aria-haspopup`, and keeps `aria-expanded` equal to `open` while that value is `menu`. Arrow keys move focus through the enabled items and Escape asks the owner to close. When the menu closes, or an item is activated, while focus is inside the list, focus returns to the anchor before the owner's `onSelect` runs, so a dialog the selection opens records the anchor as its return target instead of an item that is about to leave the document.
+`Menu` marks its anchor (the first element its owner passes as `anchor`) as a menu button: it sets `aria-haspopup="menu"` unless the anchor declares its own `aria-haspopup`, and keeps `aria-expanded` equal to `open` while that value is `menu`. Arrow keys move focus through the enabled items and Escape asks the owner to close. When the menu closes, or an item is activated, while focus is inside the list, focus returns to the anchor before the owner's `onSelect` runs, so a dialog the selection opens records the anchor as its return target instead of an item that is about to leave the document. A menu given `selectedId` or `selectedIds` is a choice menu: its `items` without a submenu render as `menuitemradio` with `aria-checked`, so the check mark that shows the current choice is also announced; `footer` entries and submenu parents stay `menuitem` actions.
 
 ## Hover cards
 

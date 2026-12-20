@@ -164,7 +164,7 @@ export class FreddieMenu extends HTMLElement {
 
   #moveFocus(delta) {
     const root = this.#portalList ?? this
-    const items = [...root.querySelectorAll('[role="menuitem"]:not(:disabled)')]
+    const items = [...root.querySelectorAll('[role="menuitem"]:not(:disabled), [role="menuitemradio"]:not(:disabled)')]
     if (items.length === 0) return
     const current = items.indexOf(document.activeElement)
     const next = current === -1
@@ -199,7 +199,7 @@ export class FreddieMenu extends HTMLElement {
     }, 200)
   }
 
-  #renderEntry(entry) {
+  #renderEntry(entry, choice) {
     const { compact = false, selectedId, selectedIds } = this.#props
     if (isSeparator(entry)) {
       return h('div', { key: entry.id, class: css.separator ?? '', role: 'separator' })
@@ -210,6 +210,7 @@ export class FreddieMenu extends HTMLElement {
     const hasSub = entry.submenu !== undefined && entry.submenu.length > 0
     const subOpen = hasSub && this.#openSubmenuId === entry.id
     const selected = entry.id === selectedId || selectedIds?.includes(entry.id) === true
+    const radio = choice && !hasSub
     return h(
       'div',
       {
@@ -222,7 +223,8 @@ export class FreddieMenu extends HTMLElement {
         'button',
         {
           type: 'button',
-          role: 'menuitem',
+          role: radio ? 'menuitemradio' : 'menuitem',
+          'aria-checked': radio ? String(selected) : undefined,
           class: clsx(css.item, selected && css.selected, entry.danger === true && css.danger),
           disabled: entry.disabled ?? false,
           'aria-haspopup': hasSub ? 'menu' : undefined,
@@ -270,7 +272,8 @@ export class FreddieMenu extends HTMLElement {
     if (!open) return null
     const scrollable = !items.some(entry =>
       !isSeparator(entry) && !isLabel(entry) && entry.submenu !== undefined && entry.submenu.length > 0)
-    const { closeOnPointerLeave = false } = this.#props
+    const { closeOnPointerLeave = false, selectedId, selectedIds } = this.#props
+    const choice = selectedId !== undefined || selectedIds !== undefined
     return h(
       'div',
       {
@@ -288,13 +291,13 @@ export class FreddieMenu extends HTMLElement {
       h(
         'div',
         { class: css.viewport ?? '', role: 'presentation' },
-        items.map(entry => this.#renderEntry(entry)),
+        items.map(entry => this.#renderEntry(entry, choice)),
       ),
       footer !== undefined && footer.length > 0 && (
         h(
           'div',
           { class: css.footer ?? '', role: 'presentation' },
-          footer.map(entry => this.#renderEntry(entry)),
+          footer.map(entry => this.#renderEntry(entry, false)),
         )
       ),
     )
