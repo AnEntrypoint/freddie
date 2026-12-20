@@ -58,10 +58,34 @@ export class FreddieMenu extends HTMLElement {
       this.#bindPlacement()
       this.#bindOutsideClose()
     } else {
+      if (this.#listHasFocus()) this.#focusAnchor()
       this.#unbindPlacement()
       this.#unbindOutsideClose()
       this.#cancelGrace()
     }
+  }
+
+  #listHasFocus() {
+    const focused = document.activeElement
+    if (focused === null) return false
+    if (this.#portalList?.contains(focused) === true) return true
+    return this.querySelector('[role="menu"]')?.contains(focused) === true
+  }
+
+  #anchorElement() {
+    const first = this.querySelector('[data-menu-root]')?.firstElementChild ?? null
+    if (first === null || first.getAttribute('role') === 'menu') return null
+    return first
+  }
+
+  #focusAnchor() {
+    const anchor = this.#anchorElement()
+    if (anchor instanceof HTMLElement) anchor.focus({ preventScroll: true })
+  }
+
+  #select(id) {
+    if (this.#listHasFocus()) this.#focusAnchor()
+    this.#props.onSelect(id)
   }
 
   #bindPlacement() {
@@ -176,7 +200,7 @@ export class FreddieMenu extends HTMLElement {
   }
 
   #renderEntry(entry) {
-    const { compact = false, selectedId, selectedIds, onSelect } = this.#props
+    const { compact = false, selectedId, selectedIds } = this.#props
     if (isSeparator(entry)) {
       return h('div', { key: entry.id, class: css.separator ?? '', role: 'separator' })
     }
@@ -210,7 +234,7 @@ export class FreddieMenu extends HTMLElement {
               this.#render()
               return
             }
-            onSelect(entry.id)
+            this.#select(entry.id)
           },
         },
         entry.icon !== undefined && h('span', { class: css.itemIcon ?? '' }, entry.icon),
@@ -230,7 +254,7 @@ export class FreddieMenu extends HTMLElement {
                 role: 'menuitem',
                 class: css.item ?? '',
                 disabled: sub.disabled ?? false,
-                onclick: () => { onSelect(sub.id) },
+                onclick: () => { this.#select(sub.id) },
               },
               sub.icon !== undefined && h('span', { class: css.itemIcon ?? '' }, sub.icon),
               h('span', { class: css.itemLabel ?? '' }, sub.label),
@@ -308,6 +332,11 @@ export class FreddieMenu extends HTMLElement {
       !portal && list,
     )
     applyDiff(this, vdom)
+    const anchorEl = this.#anchorElement()
+    if (anchorEl !== null) {
+      if (!anchorEl.hasAttribute('aria-haspopup')) anchorEl.setAttribute('aria-haspopup', 'menu')
+      if (anchorEl.getAttribute('aria-haspopup') === 'menu') anchorEl.setAttribute('aria-expanded', String(open))
+    }
   }
 }
 
