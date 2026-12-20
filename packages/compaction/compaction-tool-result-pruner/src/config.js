@@ -1,7 +1,7 @@
 
 import { deepFreeze } from '@freddie/freddie-llm'
 
-export const PRUNE_MARKER = '\n\n[... tool result middle pruned ...]\n\n'
+export const PRUNE_MARKER = '\n[… the middle of this tool result was pruned from context to save space; run the tool again to read it …]\n'
 
 export const DEFAULTS = deepFreeze({
   thresholdChars: 8192,
