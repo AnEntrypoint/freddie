@@ -35,3 +35,5 @@ Terminal provider errors still discard their streamed prefix. That asymmetry rem
 ## Testing
 
 `packages/core/agent-loop/tests/cancel.spec.ts` covers content, cited seqs, event order, next-request parity, reasoning-only output, tool-call omission, recovery cancellation, and the empty-prefix case. `packages/llm/llm/tests/assembler.spec.ts` covers `interruptedBlocks()`. `packages/client/ui-conversation/tests/conversation-node-definitions.client.spec.ts` and `packages/client/ui-trajectory/tests/conversation-definitions.client.spec.ts` cover both client projections. The keyless `cancel` ACP snapshot and `goal-round-driver` goal snapshot cover assembled applications.
+
+Follow-up: the interruption notice deferred above now exists as [the stopped-turn notice](../bug-fix/2026-12-20-stopped-turn-notice.md); the gm engine records the prefix as described here since [the engine fix](../bug-fix/2026-12-20-gm-engine-records-the-cancelled-prefix.md).

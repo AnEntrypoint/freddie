@@ -1,6 +1,9 @@
 import { Inbox, agentEvents, assembleContextFor } from '@freddie/freddie-agent'
 import {
   LlmError,
+  assertNever,
+  boundContextSummary,
+  createUserMessage,
   deepFreeze,
   errorChain,
   markAgentLoopRequest,
@@ -19,6 +22,38 @@ function requestProposal(header) {
   if (header.adapterDefaults.reasoningEffort === true) delete proposal.reasoningEffort
   if (header.adapterDefaults.maxTokens === true) delete proposal.maxTokens
   return proposal
+}
+
+function stoppedTurnText(cause) {
+  switch (cause.kind) {
+    case 'user':
+      return 'The user stopped your previous turn before it finished.'
+    case 'parent':
+      return 'The agent that started you stopped your previous turn before it finished.'
+    case 'hook':
+      return `A harness policy stopped your previous turn before it finished: ${cause.reason}.`
+    case 'disposed':
+      return undefined
+    default:
+      return assertNever(cause, 'AgentCancelCause')
+  }
+}
+
+function stoppedTurnNotice(cause) {
+  const stopped = stoppedTurnText(cause)
+  if (stopped === undefined) return undefined
+  return createUserMessage({
+    content: [{
+      type: 'text',
+      text: `${stopped} Its unfinished work was not completed: do not resume or redo it unless you are asked to again. Act on the messages that follow.`,
+    }],
+    source: {
+      kind: 'plugin',
+      plugin: 'agent-loop',
+      form: 'notice',
+      summary: boundContextSummary('previous turn stopped'),
+    },
+  })
 }
 
 const ENGINE_COMMIT_TYPES = new Set(['assistant/chunk', 'assistant/message', 'tool/call', 'tool/result'])
@@ -256,6 +291,8 @@ export class ReactLoopAgent {
       } catch (error) {
         this.throwError(error)
       }
+      const notice = turnEnds?.kind === 'aborted' ? stoppedTurnNotice(turnEnds.reason) : undefined
+      if (notice !== undefined) this.inbox.splice('next-step', 0, 0, [notice])
     }
     if (!this.inbox.hasPending) return false
     phase.abort = new AbortController()
