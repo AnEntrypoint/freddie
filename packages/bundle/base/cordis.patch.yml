@@ -34,7 +34,7 @@
       config:
         targetWords: 5
         maxInputBytes: 4096
-        maxOutputTokens: 64
+        maxOutputTokens: 1024
         timeoutMs: 60000
 
     - id: user-questions

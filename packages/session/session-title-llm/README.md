@@ -32,7 +32,7 @@ The title model receives a fixed system instruction to return one concise unador
 
 #### Token effect
 
-The auxiliary request consumes tokens according to selected input size and `maxOutputTokens`. It is separate from the main agent request and does not add title text or framing to agent history. DeepSeek title calls disable thinking; the main conversation retains its configured thinking mode.
+The auxiliary request consumes tokens according to selected input size and `maxOutputTokens`. It is separate from the main agent request and does not add title text or framing to agent history. DeepSeek title calls disable thinking; the main conversation retains its configured thinking mode. An OpenAI-compatible endpoint that ignores that switch still reasons before it answers, and its reasoning tokens count against `maxOutputTokens`, so the base bundle sets 1024: a cap near the title's own length ends most such calls at `max-tokens` and leaves the fallback title.
 
 #### KV Cache effect
 
