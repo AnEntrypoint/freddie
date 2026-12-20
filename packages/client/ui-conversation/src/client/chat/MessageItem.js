@@ -162,7 +162,7 @@ function ModelRetryItem(props) {
 function TurnErrorItem({ node, t }) {
   return h(
     'div',
-    { class: css.turnErrorRow ?? '', role: 'status' },
+    { class: css.turnErrorRow ?? '', role: 'status', 'data-turn-status-row': node.turn },
     h(StateDot, { state: 'error', className: css.turnErrorDot }),
     h(
       'div',
@@ -174,10 +174,10 @@ function TurnErrorItem({ node, t }) {
   )
 }
 
-function TurnMaxTokensItem({ t }) {
+function TurnMaxTokensItem({ node, t }) {
   return h(
     'div',
-    { class: css.turnErrorRow ?? '', role: 'status' },
+    { class: css.turnErrorRow ?? '', role: 'status', 'data-turn-status-row': node.turn },
     h(StateDot, { state: 'warning', className: css.turnErrorDot }),
     h(
       'div',
@@ -343,8 +343,8 @@ export function TurnErrorNodeView({ node, t }) {
   return h(TurnErrorItem, { node: node.data, t })
 }
 
-export function TurnMaxTokensNodeView({ t }) {
-  return h(TurnMaxTokensItem, { t })
+export function TurnMaxTokensNodeView({ node, t }) {
+  return h(TurnMaxTokensItem, { node: node.data, t })
 }
 
 export function UnknownNodeView({ node, t }) {
