@@ -23,13 +23,29 @@ function ownerSessionId(exec) {
   return exec.agent?.session.header.id
 }
 
-function preview(text, budget) {
-  const headBytes = Math.ceil(budget / 2)
-  const tailBytes = Math.floor(budget / 2)
-  const retainer = new TextRetainer({ kind: 'headTail', headBytes, tailBytes })
+function gapMarker(omitted) {
+  return `[… ${omitted} bytes omitted here …]\n`
+}
+
+function retained(text, kind, maxBytes) {
+  const retainer = new TextRetainer({ kind, maxBytes })
   retainer.push(text)
-  const kept = retainer.finish()
-  return { text: kept.text, omitted: kept.omittedBytes }
+  return retainer.finish().text
+}
+
+function preview(text, budget) {
+  const totalBytes = Buffer.byteLength(text, 'utf8')
+  const inner = budget - Buffer.byteLength(`\n${gapMarker(totalBytes)}`, 'utf8')
+  if (inner <= 0) return { text: '', omitted: { kind: 'exact', count: totalBytes } }
+  let head = retained(text, 'head', Math.ceil(inner / 2))
+  let tail = retained(text, 'tail', Math.floor(inner / 2))
+  const headCut = head.lastIndexOf('\n')
+  if (headCut >= 0) head = head.slice(0, headCut + 1)
+  const tailCut = tail.indexOf('\n')
+  if (tailCut >= 0) tail = tail.slice(tailCut + 1)
+  const omitted = totalBytes - Buffer.byteLength(head, 'utf8') - Buffer.byteLength(tail, 'utf8')
+  const separator = head.length === 0 || head.endsWith('\n') ? '' : '\n'
+  return { text: `${head}${separator}${gapMarker(omitted)}${tail}`, omitted: { kind: 'exact', count: omitted } }
 }
 
 function spillNotice(omitted, ref) {
