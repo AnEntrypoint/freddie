@@ -52,7 +52,7 @@ export class GmEngine {
     for (let modelStep = 0; ; modelStep++) {
       if (modelStep > 0) {
         session.append('step/end', { turn, step: step + modelStep - 1 })
-        const replace = await compact()
+        const replace = await compact(step + modelStep)
         current = (await headerFor(modelStep)).request
         tools = toGmTools(current.tools ?? [])
         session.append('step/start', { turn, step: step + modelStep })
@@ -90,7 +90,7 @@ export class GmEngine {
       let concluded = false
       for (const call of reply.toolCalls) {
         const claimed = recorder.claim(call.id, call.name)
-        const outcome = await runToolCall(claimed, signal)
+        const outcome = await runToolCall(claimed, signal, step + modelStep)
         messages.push({ role: 'tool', id: call.id, content: typeof outcome.content === 'string' ? outcome.content : (outcome.content ?? []).map(block => block.text ?? '').join('') })
         if (outcome.concluded) concluded = true
       }

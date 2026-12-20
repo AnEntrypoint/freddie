@@ -228,7 +228,7 @@ export class ReactLoopAgent {
           const stepEnd = await this.step(decision.assembly)
           if (turnEnds === null || turnEnds.kind !== 'max-tokens') turnEnds = stepEnd
         } finally {
-          this.session.append('step/end', { turn, step })
+          phase.step = this.closeOpenStep(turn)
         }
         signal.throwIfAborted()
         if (turnEnds && this.inbox.nextStep.length === 0) {
@@ -264,6 +264,18 @@ export class ReactLoopAgent {
     return true
   }
 
+  closeOpenStep(turn) {
+    const { events } = this.session
+    for (let index = events.length - 1; ; index--) {
+      const { type, data } = events[index]
+      if (type === 'step/end' && data.turn === turn) return data.step
+      if (type === 'step/start' && data.turn === turn) {
+        this.session.append('step/end', { turn, step: data.step })
+        return data.step
+      }
+    }
+  }
+
   async step(assembly) {
     if (this.phase.kind !== 'running') throw new Error(`agent "${this.id}": step outside running phase`)
     const { turn, step, abort: { signal } } = this.phase
@@ -280,8 +292,8 @@ export class ReactLoopAgent {
           step,
           signal,
           session: this.session,
-          runToolCall: (block, callSignal) => this.loopCtx.agents.withInitiator(this, () => this.runEngineToolCall(turn, step, block, callSignal)),
-          compact: () => this.loopCtx.agents.withInitiator(this, () => this.compactedConversation(turn, step, signal)),
+          runToolCall: (block, callSignal, callStep) => this.loopCtx.agents.withInitiator(this, () => this.runEngineToolCall(turn, callStep, block, callSignal)),
+          compact: nextStep => this.loopCtx.agents.withInitiator(this, () => this.compactedConversation(turn, nextStep, signal)),
           headerFor: fxStep => this.loopCtx.agents.withInitiator(this, async () => {
             const next = await this.loopCtx.systemPrompt.assemble(assembleContextFor(this, signal))
             signal.throwIfAborted()
