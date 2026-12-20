@@ -1,18 +1,18 @@
 import { escalationHintMarker, sandboxDenialMarker } from '@freddie/freddie-sandbox'
 
-function streamText(output) {
+function streamText(output, stream) {
   if (!output.truncated) return output.text
   const whole = output.text.slice(output.text.indexOf('\n') + 1)
-  if (output.spillPath !== undefined) return `[earlier output was cut; only the tail is shown. Full output: ${output.spillPath}]\n${whole}`
-  return `[earlier output was cut and is not saved; only the tail is shown. To see all of it, redirect the command's output to a file and read that file]\n${whole}`
+  if (output.spillPath !== undefined) return `[earlier ${stream} was cut; only its tail is shown. Full ${stream}: ${output.spillPath}]\n${whole}`
+  return `[earlier ${stream} was cut and is not saved; only its tail is shown. To see all of it, redirect the command's output to a file and read that file]\n${whole}`
 }
 
 export function renderResult(
   result,
   escalationModes = [],
 ) {
-  const out = streamText(result.stdout)
-  const err = streamText(result.stderr)
+  const out = streamText(result.stdout, 'stdout')
+  const err = streamText(result.stderr, 'stderr')
 
   let body = out
   if (err.length > 0) {

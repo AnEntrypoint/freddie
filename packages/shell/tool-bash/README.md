@@ -96,7 +96,7 @@ Prefix-stable while visibility, background support, and executor sandbox capabil
 
 #### What the model sees
 
-The renderer emits the data-dependent stdout tail, then optional `[stderr]` and the stderr tail. With no output it emits exactly `(no output)`. Conditional lines are exactly a leading `[earlier output was cut; only the tail is shown. Full output: <path>]` before a truncated stream (`[earlier output was cut and is not saved; …]` when there is no spill file), `[sandbox: file access denied under <mode> mode]`, `[timed out after <timeoutMs>ms]`, `[killed by signal: <signal>]`, and `[exit code: <exitCode>]`; the sandbox escalation and runner-failure lines are quoted in [`freddie-bash-sandbox`](../bash-sandbox/README.md).
+The renderer emits the data-dependent stdout tail, then optional `[stderr]` and the stderr tail. With no output it emits exactly `(no output)`. Conditional lines are exactly a leading `[earlier <stream> was cut; only its tail is shown. Full <stream>: <path>]` before a truncated stream, where `<stream>` is `stdout` or `stderr` (`[earlier <stream> was cut and is not saved; …]` when there is no spill file), `[sandbox: file access denied under <mode> mode]`, `[timed out after <timeoutMs>ms]`, `[killed by signal: <signal>]`, and `[exit code: <exitCode>]`; the sandbox escalation and runner-failure lines are quoted in [`freddie-bash-sandbox`](../bash-sandbox/README.md).
 
 #### Token effect
 
