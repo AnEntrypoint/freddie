@@ -113,6 +113,7 @@
       name: '@freddie/freddie-bash-sandbox'
       config:
         timeoutMs: 60000
+        maxOutputBytes: 24000
 
     - id: approval
       name: '@freddie/freddie-user-approval'
