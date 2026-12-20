@@ -74,7 +74,7 @@ New sessions default to the `workspace-write` permission preset. Bash and filesy
 
 ## Shared deployment behavior
 
-The base bundle mounts the native DeepSeek adapter, settings and credential providers, stable `web_search` and `web_fetch`. Provider credentials resolve from the inherited environment, `$FREDDIE_HOME/.credentials.yaml`, the invoking directory's `.env`, then `$FREDDIE_HOME/.env`; the managed document is never materialized into `process.env`, while both `.env` files are ordinary launch environment layers. Search uses `DEEPSEEK_API_KEY` and accepts `DEEPSEEK_SEARCH_BASE_URL`; `web_fetch` retrieves public HTTP(S) pages only: loopback, private, link-local and other non-public destinations are refused.
+The base bundle mounts the native DeepSeek adapter, settings and credential providers, and `web_fetch`; it offers no `web_search`, because no search provider ships (a profile that installs one enables search in its `tool-web` row). Provider credentials resolve from the inherited environment, `$FREDDIE_HOME/.credentials.yaml`, the invoking directory's `.env`, then `$FREDDIE_HOME/.env`; the managed document is never materialized into `process.env`, while both `.env` files are ordinary launch environment layers. `web_fetch` retrieves public HTTP(S) pages only: loopback, private, link-local and other non-public destinations are refused.
 
 Install external plugin bundles through `freddie plugin --profile <name> add <package-or-git-spec>`. The installed package owns its dependencies and contributes its declared `cordis.patch.yml` layer.
 

@@ -326,8 +326,8 @@
     - id: tool-web
       name: '@freddie/freddie-tool-web'
       config:
+        search: false
         fetch: true
-        searchTimeoutMs: 60000
 
     - id: tools
       name: '@freddie/freddie-tools'
