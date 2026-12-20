@@ -14,3 +14,7 @@
 - Popup rows: failure rows are listed but never selectable; row ids are opaque keys resolved by lookup against the loaded groups, never parsed.
 - `trigger.selectAria` has the same English text as `trigger.fallback` but stays a separate key: the fallback label and the unset trigger's accessible name may diverge per locale.
 - The seat is hidden for addressed subagent sessions (`available` false); `locked` is an owner share supplied by ui-conversation.
+
+## CSS rationale
+
+- `ModelSelect.css` trigger `max-width`: `45cqw` of the composer row keeps the trigger beside the tool chips on wide rows; below a 480px row the trailing group has wrapped onto its own line, so the trigger may take the full width and the composer's trailing group (`InputBar.css`, whose slot outlets have `min-width: 0`) decides how much is left for the label.

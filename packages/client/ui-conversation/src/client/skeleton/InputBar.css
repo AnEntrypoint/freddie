@@ -208,9 +208,13 @@
 }
 
 .freddie-inputBar__trailing {
-  flex: none;
+  flex: 0 1 auto;
   margin-left: auto;
   gap: 12px;
+}
+
+.freddie-inputBar__trailing > [data-ce='freddie-slot-outlet'] {
+  min-width: 0;
 }
 
 .freddie-inputBar__add {
