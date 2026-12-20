@@ -32,7 +32,7 @@ export async function startHostHalf(group, plugin, reportGuardFailure, { settleT
   try {
     await settleOrTimeout(fiber, settleTimeoutMs, signal)
   } catch (error) {
-    if (error instanceof SettleBoundError) fiber.dispose().catch(() => {})
+    if (error instanceof SettleBoundError) Promise.resolve(fiber.dispose()).catch(() => {})
     else await fiber.dispose()
     const failure = failureOf(error)
     if (failure.message.includes('already registered')) {
