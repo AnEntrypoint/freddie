@@ -266,12 +266,8 @@ class FreddieDeepSeekModelsEditor extends HTMLElement {
 
 defineElement('freddie-deepseek-models-editor', FreddieDeepSeekModelsEditor)
 
-function renderDeepSeekModelsEditor(el, props) {
+export function renderDeepSeekModelsEditor(el, props) {
   const target = el ?? document.createElement('freddie-deepseek-models-editor')
   target.setProps(props)
   return target
-}
-
-export function DeepSeekModelsEditor(props) {
-  return renderDeepSeekModelsEditor(null, props)
 }
