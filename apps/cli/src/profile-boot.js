@@ -155,10 +155,24 @@ function suppressShutdownError(ctx, signal, error) {
   throw error
 }
 
+async function quiesceAgents(ctx) {
+  const agents = ctx.fiber.state === FiberState.ACTIVE ? ctx.get('agents') : undefined
+  if (agents === undefined) return
+  const live = agents.list()
+  for (const agent of live) agent.cancel({ kind: 'disposed' })
+  await Promise.all(live.map(agent => agent.whenIdle()))
+}
+
+async function disposeApp(ctx) {
+  if (ctx === undefined) return
+  await quiesceAgents(ctx)
+  await ctx.fiber.dispose()
+}
+
 export async function runProfile(options) {
   const composed = exitOnCompositionError(() => composeProfile(options.profile, options.patchFiles))
   const app = {}
-  const shutdown = createProcessShutdown(async () => { await app.current?.fiber.dispose() })
+  const shutdown = createProcessShutdown(() => disposeApp(app.current))
   const signalShutdown = new AbortController()
   const interrupt = (code) => {
     signalShutdown.abort()
@@ -171,9 +185,7 @@ export async function runProfile(options) {
     signalShutdown.abort()
     void shutdown.shutdown(terminatedCode)
   })
-  installFailLoud(NAME, process, async () => {
-    await app.current?.fiber.dispose()
-  })
+  installFailLoud(NAME, process, () => disposeApp(app.current))
 
   const rootConfig = join(composed.profile.dir, PROFILE_ROOT_FILENAME)
   const composeLive = () => structuredClone([
