@@ -99,7 +99,7 @@ export class FreddieProjectRowItem extends HTMLElement {
         'aria-expanded': String(row.expanded),
         onclick: onToggle,
         onkeydown: (e) => {
-          if (e.key !== 'Enter' && e.key !== ' ') return
+          if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return
           e.preventDefault()
           onToggle()
         },
@@ -335,7 +335,7 @@ export class FreddieSessionNodeItem extends HTMLElement {
         'aria-selected': String(selected),
         onclick: () => { if (node.readOnly !== true) onOpen(node.id) },
         onkeydown: (e) => {
-          if (e.key !== 'Enter' && e.key !== ' ') return
+          if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return
           e.preventDefault()
           if (node.readOnly !== true) onOpen(node.id)
         },
