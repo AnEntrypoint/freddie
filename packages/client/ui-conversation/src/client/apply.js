@@ -112,6 +112,19 @@ export async function apply(ctx, config) {
     }),
   }, webjsxSlot('freddie-enter-behavior-row')))
 
+  ctx.inject(['shortcuts'], (scope) => {
+    const fixed = (id, label, binding) => scope.effect(() => scope.shortcuts.registerFixed({
+      id,
+      label: () => t(label),
+      group: 'input',
+      bindings: [binding],
+      keys: scope.shortcuts.describeBinding(binding).keys,
+    }), `ui-conversation: ${id} reference row`)
+    fixed('composer.send', 'input.send', { code: 'Enter', modifiers: [] })
+    fixed('composer.newline', 'input.newline', { code: 'Enter', modifiers: ['shift'] })
+    fixed('composer.stop', 'input.stop', { code: 'Escape', modifiers: [] })
+  })
+
   const chatScrollPositions = new Map()
 
   const viewTabs = () => {
@@ -336,7 +349,7 @@ export async function apply(ctx, config) {
           layout.openDetails()
         },
         fileMentions: owner => ctx.get('chatFileMentions')?.forClosing(owner),
-        openFile: (path) => {
+        openFile: async (path) => {
           const cwd = sessions.list.getSnapshot().byId[sessionId]?.cwd
           const absolute = resolveWorkspacePath(cwd, path)
           const nativeOpen = connection.isLoopback && connection.hostDescription.getSnapshot()?.canOpenPath === true

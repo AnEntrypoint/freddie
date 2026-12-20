@@ -24,6 +24,7 @@
   "node:net": {"seam":"net","to":"runtime","entry":"net","scope":"shipped","gaps":["G9"]},
   "node:dns/promises": {"seam":"dns-promises","to":"runtime","entry":"dns","scope":"shipped","gaps":[]},
   "node:process": {"seam":"process","to":"runtime","entry":"process_info","scope":"shipped","gaps":["G8"]},
+  "node:sqlite": {"seam":"sqlite","to":"runtime","entry":null,"scope":"shipped","gaps":[]},
   "node:assert/strict": {"to":null,"entry":null,"scope":"tooling","gaps":[]},
   "node:readline": {"to":null,"entry":null,"scope":"tooling","gaps":[]},
   "node:readline/promises": {"to":null,"entry":null,"scope":"tooling","gaps":[]}

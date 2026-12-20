@@ -11,15 +11,16 @@ const provider = scriptedProvider([
 const events = []
 const session = { append(type, data) { events.push({ type, data }); return { seq: events.length } } }
 const engine = new GmEngine({ routeFor: async () => ({ provider: resolveProvider(fakeSettings()), apiKey: 'k' }), transport: provider.fetch })
+const request = { provider: 'fake', model: 'fake/model', system: 's', messages: [{ role: 'user', content: [{ type: 'text', text: 'go' }] }], tools: [{ name: 'read', description: 'r', parameters: { type: 'object' } }] }
 const result = await engine.step({
-  request: { provider: 'fake', model: 'fake/model', system: 's', messages: [{ role: 'user', content: [{ type: 'text', text: 'go' }] }], tools: [{ name: 'read', description: 'r', parameters: { type: 'object' } }] },
+  request,
   turn: 1,
   step: 1,
   session,
   signal: undefined,
   runToolCall: async () => ({ content: 'file body' }),
-  compact: async () => undefined,
-  headerFor: async () => undefined,
+  enterStep: async () => ({ kind: 'enter' }),
+  headerFor: async () => ({ request }),
 })
 assert.deepEqual(result, { kind: 'completed' })
 assert.equal(provider.requests.length, 2)
@@ -32,7 +33,19 @@ const usage = chunks.find(chunk => chunk.type === 'usage').usage
 assert.equal(usage.inputTokens, 60, 'prompt tokens exclude the cached 40')
 assert.equal(usage.cacheReadTokens, 40)
 assert.deepEqual(events.filter(event => event.type.startsWith('step/')).map(event => event.type), ['step/end', 'step/start'])
+const entering = scriptedProvider([
+  { text: 'reading', tools: [{ id: 'call_1', name: 'read', args: { file_path: 'a.txt' } }] },
+  { text: 'done' },
+])
+const enteringEngine = new GmEngine({ routeFor: async () => ({ provider: resolveProvider(fakeSettings()), apiKey: 'k' }), transport: entering.fetch })
+const steered = [...request.messages, { role: 'user', content: [{ type: 'text', text: 'also check b.txt' }] }]
+await enteringEngine.step({ request, turn: 1, step: 1, session, signal: undefined, runToolCall: async () => ({ content: 'file body' }), enterStep: async () => ({ kind: 'enter', messages: steered }), headerFor: async () => ({ request }) })
+assert.ok(JSON.stringify(entering.requests[1].body).includes('also check b.txt'), 'messages entered between replies reach the next request')
+const rejecting = scriptedProvider([{ text: 'reading', tools: [{ id: 'call_1', name: 'read', args: { file_path: 'a.txt' } }] }])
+const rejectingEngine = new GmEngine({ routeFor: async () => ({ provider: resolveProvider(fakeSettings()), apiKey: 'k' }), transport: rejecting.fetch })
+assert.deepEqual(await rejectingEngine.step({ request, turn: 1, step: 1, session, signal: undefined, runToolCall: async () => ({ content: 'file body' }), enterStep: async () => ({ kind: 'reject' }), headerFor: async () => ({ request }) }), { kind: 'blocked' })
+assert.equal(rejecting.requests.length, 1, 'a rejected step sends no further request')
 const overflow = scriptedProvider([{ status: 400, error: 'This model\'s maximum context length is 1000 tokens' }])
 const overflowEngine = new GmEngine({ routeFor: async () => ({ provider: resolveProvider(fakeSettings()), apiKey: 'k' }), transport: overflow.fetch })
 await assert.rejects(() => overflowEngine.call({ provider: resolveProvider(fakeSettings()), apiKey: 'k', messages: [{ role: 'user', content: 'x' }], tools: [] }), error => error.code === 'CONTEXT_WINDOW_EXCEEDED' && error.failure.status === 400)
-console.log('engine over gm-lib: streamed arguments, cached tokens subtracted, tool result returned, two requests, context overflow classified')
+console.log('engine over gm-lib: streamed arguments, cached tokens subtracted, tool result returned, two requests, entered messages forwarded, rejected step stops, context overflow classified')

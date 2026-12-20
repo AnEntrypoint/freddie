@@ -3,14 +3,14 @@ import { access, stat } from '@freddie/freddie-runtime/fs-promises'
 import { tmpdir } from '@freddie/freddie-runtime/os'
 import { delimiter, isAbsolute, join, resolve } from '@freddie/freddie-runtime/path'
 import * as nodePty from 'node-pty'
-import { childEnv as scrubbedChildEnv, createProcessInspector, spawnSubprocess } from 'gm-lib/node/subprocess'
-import { FREDDIE_ENV_PREFIX, SubprocessRuntime } from '@freddie/freddie-subprocess'
+import { createProcessInspector, spawnSubprocess } from 'gm-lib/node/subprocess'
+import { FREDDIE_ENV_PREFIX, SubprocessRuntime, scrubbedParentEnv, withoutGitConfigEnv } from '@freddie/freddie-subprocess'
 import { LocalTerminalHandle } from './terminal.js'
 import { process } from '@freddie/freddie-runtime/process'
 
 const DROP_ENV_PREFIXES = [FREDDIE_ENV_PREFIX]
 
-const childEnv = extra => scrubbedChildEnv(extra, { parentEnv: process.env, dropPrefixes: DROP_ENV_PREFIXES })
+const childEnv = extra => ({ ...scrubbedParentEnv(), ...extra })
 
 let spillDir
 
@@ -106,7 +106,7 @@ export class LocalSubprocessRuntime extends SubprocessRuntime {
 
   spawn(spec) {
     const handle = spawnSubprocess(
-      { ...spec, parentEnv: process.env, dropEnvPrefixes: DROP_ENV_PREFIXES },
+      { ...spec, parentEnv: withoutGitConfigEnv(process.env), dropEnvPrefixes: DROP_ENV_PREFIXES },
       { spillDir: privateSpillDir(), ...this.internals },
     )
     this.live.add(handle)

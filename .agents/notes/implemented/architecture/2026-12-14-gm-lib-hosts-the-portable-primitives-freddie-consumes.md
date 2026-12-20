@@ -30,9 +30,9 @@ One gm-lib commit is named in five Freddie `package.json` files (`agent-gm`, `ll
 
 1. Push the gm-lib commit to its default branch first; a squash merge can orphan a pinned commit.
 2. Replace the sha in every `github:AnEntrypoint/gm-lib#<sha>` specifier. In web-xfce run `scripts/vendor-gm-events.mjs` with `GM_LIB_COMMIT` to refresh the vendored event-sources file and its `sha256`.
-3. Edit `pnpm-lock.yaml` by hand where `pnpm install --lockfile-only` cannot resolve the libsql git dependency: each importer's `specifier` and `version`, the `packages:` and `snapshots:` keys, and the `integrity`, which is the sha512 of the codeload tarball: `curl -sL https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/<sha> | openssl dgst -sha512 -binary | openssl base64 -A`, prefixed `sha512-`.
-4. Prove the lock with `pnpm install --frozen-lockfile --filter '!@freddie/freddie-session-query-sqlite'`.
-5. The `gm-lib`, `gm-lib/schema` and `gm-lib/node/subprocess` rows of `importmap.json` carry the hash-suffixed pnpm directory of the pinned commit: regenerate with `node scripts/gen-importmap.js --write` and keep only the `gm-lib*` lines, since the generator also rewrites unrelated rows on a host without every optional dependency.
+3. Run `pnpm install --lockfile-only`, or edit `pnpm-lock.yaml` by hand: each importer's `specifier` and `version`, the `packages:` and `snapshots:` keys, and the `integrity`, which is the sha512 of the codeload tarball: `curl -sL https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/<sha> | openssl dgst -sha512 -binary | openssl base64 -A`, prefixed `sha512-`.
+4. Prove the lock with `pnpm install --frozen-lockfile`.
+5. The `gm-lib`, `gm-lib/env`, `gm-lib/schema` and `gm-lib/node/subprocess` rows of `importmap.json` carry the hash-suffixed pnpm directory of the pinned commit: regenerate with `node scripts/gen-importmap.js --write`, read the diff, and commit the whole file; `node scripts/gen-importmap.js` without `--write` exits 0 once it matches. Keeping only the `gm-lib*` lines leaves the file drifted, and a row that resolves outside `node_modules` (such as `../gm-lib/src/index.js` from a linked sibling checkout) must not be committed.
 6. Re-run the witnesses below.
 
 ## Alternatives considered

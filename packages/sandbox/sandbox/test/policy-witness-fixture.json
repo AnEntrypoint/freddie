@@ -309,21 +309,21 @@
     "threw": {
      "name": "SandboxUnavailableError",
      "code": "SANDBOX_UNAVAILABLE",
-     "message": "sandbox mode \"read-only\" is requested but no sandbox backend is usable on this host; refusing to run the command unconfined. Install bubblewrap or run a Landlock-enforcing kernel (Linux), or ensure sandbox-exec is usable (macOS) — otherwise switch the consumer to danger-full-access."
+     "message": "sandbox mode \"read-only\" is requested but no sandbox backend is usable on this host, so the command did not run: it is never run unconfined in this mode. Fix: install bubblewrap or run a Landlock-enforcing kernel (Linux), or make sandbox-exec usable (macOS); or switch the session to the danger-full-access permission mode (FREDDIE_PERMISSION_MODE=danger-full-access when launching freddie), which runs commands unconfined."
     }
    },
    "workspace-write": {
     "threw": {
      "name": "SandboxUnavailableError",
      "code": "SANDBOX_UNAVAILABLE",
-     "message": "sandbox mode \"workspace-write\" is requested but no sandbox backend is usable on this host; refusing to run the command unconfined. Install bubblewrap or run a Landlock-enforcing kernel (Linux), or ensure sandbox-exec is usable (macOS) — otherwise switch the consumer to danger-full-access."
+     "message": "sandbox mode \"workspace-write\" is requested but no sandbox backend is usable on this host, so the command did not run: it is never run unconfined in this mode. Fix: install bubblewrap or run a Landlock-enforcing kernel (Linux), or make sandbox-exec usable (macOS); or switch the session to the danger-full-access permission mode (FREDDIE_PERMISSION_MODE=danger-full-access when launching freddie), which runs commands unconfined."
     }
    },
    "danger-full-access": {
     "threw": {
      "name": "SandboxUnavailableError",
      "code": "SANDBOX_UNAVAILABLE",
-     "message": "sandbox mode \"danger-full-access\" is requested but no sandbox backend is usable on this host; refusing to run the command unconfined. Install bubblewrap or run a Landlock-enforcing kernel (Linux), or ensure sandbox-exec is usable (macOS) — otherwise switch the consumer to danger-full-access."
+     "message": "sandbox mode \"danger-full-access\" is requested but no sandbox backend is usable on this host, so the command did not run: it is never run unconfined in this mode. Fix: install bubblewrap or run a Landlock-enforcing kernel (Linux), or make sandbox-exec usable (macOS); or switch the session to the danger-full-access permission mode (FREDDIE_PERMISSION_MODE=danger-full-access when launching freddie), which runs commands unconfined."
     }
    }
   },
@@ -406,21 +406,21 @@
     "threw": {
      "name": "SandboxUnavailableError",
      "code": "SANDBOX_UNAVAILABLE",
-     "message": "sandbox mode \"read-only\" is requested but no sandbox backend is usable on this host; refusing to run the command unconfined. Install bubblewrap or run a Landlock-enforcing kernel (Linux), or ensure sandbox-exec is usable (macOS) — otherwise switch the consumer to danger-full-access."
+     "message": "sandbox mode \"read-only\" is requested but no sandbox backend is usable on this host, so the command did not run: it is never run unconfined in this mode. Fix: install bubblewrap or run a Landlock-enforcing kernel (Linux), or make sandbox-exec usable (macOS); or switch the session to the danger-full-access permission mode (FREDDIE_PERMISSION_MODE=danger-full-access when launching freddie), which runs commands unconfined."
     }
    },
    "workspace-write": {
     "threw": {
      "name": "SandboxUnavailableError",
      "code": "SANDBOX_UNAVAILABLE",
-     "message": "sandbox mode \"workspace-write\" is requested but no sandbox backend is usable on this host; refusing to run the command unconfined. Install bubblewrap or run a Landlock-enforcing kernel (Linux), or ensure sandbox-exec is usable (macOS) — otherwise switch the consumer to danger-full-access."
+     "message": "sandbox mode \"workspace-write\" is requested but no sandbox backend is usable on this host, so the command did not run: it is never run unconfined in this mode. Fix: install bubblewrap or run a Landlock-enforcing kernel (Linux), or make sandbox-exec usable (macOS); or switch the session to the danger-full-access permission mode (FREDDIE_PERMISSION_MODE=danger-full-access when launching freddie), which runs commands unconfined."
     }
    },
    "danger-full-access": {
     "threw": {
      "name": "SandboxUnavailableError",
      "code": "SANDBOX_UNAVAILABLE",
-     "message": "sandbox mode \"danger-full-access\" is requested but no sandbox backend is usable on this host; refusing to run the command unconfined. Install bubblewrap or run a Landlock-enforcing kernel (Linux), or ensure sandbox-exec is usable (macOS) — otherwise switch the consumer to danger-full-access."
+     "message": "sandbox mode \"danger-full-access\" is requested but no sandbox backend is usable on this host, so the command did not run: it is never run unconfined in this mode. Fix: install bubblewrap or run a Landlock-enforcing kernel (Linux), or make sandbox-exec usable (macOS); or switch the session to the danger-full-access permission mode (FREDDIE_PERMISSION_MODE=danger-full-access when launching freddie), which runs commands unconfined."
     }
    }
   },
@@ -526,7 +526,7 @@
   }
  },
  "errors": {
-  "unavailable": "sandbox mode \"workspace-write\" is requested but no sandbox backend is usable on this host; refusing to run the command unconfined. Install bubblewrap or run a Landlock-enforcing kernel (Linux), or ensure sandbox-exec is usable (macOS) — otherwise switch the consumer to danger-full-access. Runner failure: probe failed",
+  "unavailable": "sandbox mode \"workspace-write\" is requested but no sandbox backend is usable on this host, so the command did not run: it is never run unconfined in this mode. Fix: install bubblewrap or run a Landlock-enforcing kernel (Linux), or make sandbox-exec usable (macOS); or switch the session to the danger-full-access permission mode (FREDDIE_PERMISSION_MODE=danger-full-access when launching freddie), which runs commands unconfined. Runner failure: probe failed",
   "configuration": [
    "sandbox: runnerFailureSignatures requires runnerCommand",
    "sandbox: runnerCommand requires at least one runnerFailureSignatures entry",
@@ -630,7 +630,7 @@
    "read-only to workspace-write, user says unavailable": {
     "threw": {
      "name": "Error",
-     "message": "sandbox escalation to \"workspace-write\" requires approval, but no approval channel is available"
+     "message": "sandbox escalation to \"workspace-write\" requires approval, but this session has no approval channel to ask the user, so the command did not run; retrying it with sandbox_permissions fails the same way"
     },
     "asked": 1
    },
@@ -655,7 +655,7 @@
    "read-only to danger-full-access, user says unavailable": {
     "threw": {
      "name": "Error",
-     "message": "sandbox escalation to \"danger-full-access\" requires approval, but no approval channel is available"
+     "message": "sandbox escalation to \"danger-full-access\" requires approval, but this session has no approval channel to ask the user, so the command did not run; retrying it with sandbox_permissions fails the same way"
     },
     "asked": 1
    },
@@ -680,7 +680,7 @@
    "workspace-write to danger-full-access, user says unavailable": {
     "threw": {
      "name": "Error",
-     "message": "sandbox escalation to \"danger-full-access\" requires approval, but no approval channel is available"
+     "message": "sandbox escalation to \"danger-full-access\" requires approval, but this session has no approval channel to ask the user, so the command did not run; retrying it with sandbox_permissions fails the same way"
     },
     "asked": 1
    },

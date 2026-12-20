@@ -31,8 +31,8 @@ export async function openSearchDatabase(path, journalMode) {
     await mkdir(dirname(actual), { recursive: true, mode: 0o700 })
     await createDatabaseFile(actual)
   }
-  const { createClient } = await import('libsql-plugkit-client')
-  const db = wrapClient(createClient({ url: actual === ':memory:' ? ':memory:' : `file:${actual}` }))
+  const { DatabaseSync } = await import('@freddie/freddie-runtime/sqlite')
+  const db = wrapDatabase(new DatabaseSync(actual))
   try {
     const applicationId = await db.scalar('PRAGMA application_id')
     const version = await db.scalar('PRAGMA user_version')
@@ -57,70 +57,28 @@ export async function openSearchDatabase(path, journalMode) {
   }
 }
 
-function wrapClient(client) {
-  const execute = (sql, params) => {
-    if (params === undefined || params.length === 0) return client.execute(sql)
-    const { sql: bound, args } = inlineNullBindings(sql, params)
-    return args.length === 0 ? client.execute(bound) : client.execute({ sql: bound, args })
-  }
+function wrapDatabase(database) {
   return {
-    client,
     async exec(sql) {
-      await execute(sql, [])
+      database.exec(sql)
     },
     async run(sql, ...params) {
-      await execute(sql, params)
+      database.prepare(sql).run(...params)
     },
     async all(sql, ...params) {
-      const { rows } = await execute(sql, params)
-      return rows
+      return database.prepare(sql).all(...params)
     },
     async get(sql, ...params) {
-      const { rows } = await execute(sql, params)
-      return rows[0]
+      return database.prepare(sql).get(...params)
     },
     async scalar(sql, ...params) {
-      const { rows } = await execute(sql, params)
-      return rows[0]?.[0]
+      const row = database.prepare(sql).get(...params)
+      return row === undefined ? undefined : Object.values(row)[0]
     },
     close() {
-      client.close()
+      database.close()
     },
   }
-}
-
-function inlineNullBindings(sql, params) {
-  if (!params.includes(null) && !params.includes(undefined)) return { sql, args: params }
-  const args = []
-  let index = 0
-  let quote
-  let out = ''
-  for (let position = 0; position < sql.length; position += 1) {
-    const character = sql[position]
-    if (quote !== undefined) {
-      if (character === quote) quote = undefined
-      out += character
-      continue
-    }
-    if (character === "'" || character === '"') {
-      quote = character
-      out += character
-      continue
-    }
-    if (character !== '?') {
-      out += character
-      continue
-    }
-    const value = params[index]
-    index += 1
-    if (value === null || value === undefined) out += 'NULL'
-    else {
-      out += '?'
-      args.push(value)
-    }
-  }
-  if (index !== params.length) throw new Error('session-search statement placeholder count does not match its bindings')
-  return { sql: out, args }
 }
 
 async function listUserTables(db) {

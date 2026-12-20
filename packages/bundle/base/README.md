@@ -5,6 +5,10 @@ The shared freddie core as a profile bundle: [`cordis.patch.yml`](cordis.patch.y
 
 The row set and its rationale are documented inline in the patch file; the [generated composition graph](../../../apps/cli/composition.md) renders it.
 
+## Coupled budgets
+
+`bash-sandbox.maxOutputBytes` (24,000 bytes per stream) stays below half of `spill-policy.maxInlineBytes` (50,000 bytes), so a truncated bash result, stdout and stderr tails plus their notices, fits inline and links only the command's complete output. A larger stream cap would make the spill policy cut the already-truncated result again and add a second stored file that holds only the tail. A profile that raises either value re-checks the other.
+
 ## Model Experience
 
 Indirectly, through the inserted rows: this bundle selects the shipped persona-less prompt base, tool set, and DeepSeek `llm-gm` route that mode bundles specialize, and contributes no model-visible text of its own.

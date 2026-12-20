@@ -3,14 +3,14 @@ import { gmSettings, resolveProvider } from 'gm-lib'
 import { GmEngine } from './engine.js'
 import { GmRoutes } from './routes.js'
 import { GmSessions } from './sessions.js'
-import { thinkingOff } from './transport.js'
+import { idleTimeout, thinkingOff } from './transport.js'
 
 export { GmEngine, usageOf } from './engine.js'
 export { toGmMessages, toGmTools } from './messages.js'
 export { MessageRecorder } from './recorder.js'
 export { GmRoutes } from './routes.js'
 export { GmSessions, eventsOfGmMessages, gmMessagesOf } from './sessions.js'
-export { thinkingOff } from './transport.js'
+export { idleTimeout, thinkingOff } from './transport.js'
 
 export const name = 'agent-gm'
 export const inject = ['credentials']
@@ -24,6 +24,7 @@ export const Config = z.object({
     models: z.array(z.string()),
     credentialRef: z.string(),
   })).default([]),
+  streamIdleTimeoutMs: z.natural().default(120_000),
 })
 
 export function apply(ctx, config) {
@@ -33,7 +34,10 @@ export function apply(ctx, config) {
     const route = routes.route(provider)
     return { provider: resolveProvider(gmSettings({ baseUrl: route.baseUrl, model, protocol: route.protocol, apiKey })), apiKey }
   }
-  const engine = new GmEngine({ routeFor, transport: thinkingOff(globalThis.fetch.bind(globalThis)) })
+  if (config.streamIdleTimeoutMs < 1 || config.streamIdleTimeoutMs > 2_147_483_647) {
+    throw new Error(`agent-gm: streamIdleTimeoutMs must be between 1 and 2147483647 (got ${config.streamIdleTimeoutMs})`)
+  }
+  const engine = new GmEngine({ routeFor, transport: idleTimeout(thinkingOff(globalThis.fetch.bind(globalThis)), config.streamIdleTimeoutMs) })
   engine.routes = routes
   ctx.provide('agentEngine', engine)
   const host = ctx.get('gmSessionHost')

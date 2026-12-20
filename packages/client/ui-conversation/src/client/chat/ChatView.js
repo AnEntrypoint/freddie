@@ -1,9 +1,10 @@
 import { applyDiff, createElement as h } from '@freddie/webjsx'
-import { Button, IconChevronDownOutline14, renderModal, defineElement } from '@freddie/freddie-client-ui-primitives'
+import { Button, IconChevronDownOutline14, assertNever, renderModal, defineElement } from '@freddie/freddie-client-ui-primitives'
 import { PendingSteeringBubble } from './MessageItem.js'
 import './ChatNodeSeat.js'
 import { formatRunDuration } from './message-chrome.js'
 import css from './ChatView.css.js'
+import a11yCss from './accessibility.css.js'
 
 const FOLLOW_THRESHOLD = 24
 
@@ -107,6 +108,59 @@ function lastNodeKind(snapshot) {
   return key === undefined ? undefined : snapshot.chat.nodes.get(key)?.kind
 }
 
+function awaitedUserWait(pending) {
+  let awaited
+  for (const wait of pending) {
+    if (wait.kind === 'question') return 'question'
+    awaited ??= wait.kind
+  }
+  return awaited
+}
+
+function turnStatusLabel(awaited, t) {
+  switch (awaited) {
+    case undefined: return t('chat.turnStatus.working')
+    case 'question': return t('chat.turnStatus.waitingAnswer')
+    case 'approval': return t('chat.turnStatus.waitingApproval')
+    default: return assertNever(awaited, 'pending wait kind')
+  }
+}
+
+function latestTurnEnd(timeline) {
+  let latest
+  for (const turn of timeline.turns.values()) {
+    if (turn.end !== undefined && (latest === undefined || turn.end.seq > latest.seq)) latest = turn.end
+  }
+  return latest
+}
+
+function turnEndAnnouncement(reason, t) {
+  switch (reason.kind) {
+    case 'completed': return t('chat.announce.completed')
+    case 'aborted': return t('chat.announce.stopped')
+    case 'error': return t('message.turnError')
+    case 'max-tokens': return t('message.maxTokens')
+    default: return t('chat.announce.ended')
+  }
+}
+
+class FreddieTurnAnnouncer extends HTMLElement {
+  connectedCallback() {
+    this.className = a11yCss.visuallyHidden ?? ''
+    this.setAttribute('role', 'status')
+    this.setAttribute('aria-live', 'polite')
+    this.setAttribute('aria-atomic', 'true')
+  }
+
+  announce(text) {
+    const message = document.createElement('span')
+    message.textContent = text
+    this.replaceChildren(message)
+  }
+}
+
+defineElement('freddie-turn-announcer', FreddieTurnAnnouncer)
+
 function runningTurnStartTime(timeline) {
   let latest = null
   for (const turn of timeline.turns.values()) {
@@ -117,14 +171,16 @@ function runningTurnStartTime(timeline) {
 
 class FreddieTurnStatus extends HTMLElement {
   #startTime = null
+  #awaited = undefined
   #t = (key) => key
   #mountedAt = Date.now()
   #elapsedMs = 0
   #tickId = null
   #clockShown = false
 
-  setProps(startTime, t) {
+  setProps(startTime, awaited, t) {
     this.#startTime = startTime
+    this.#awaited = awaited
     this.#t = t
     this.#elapsedMs = this.#elapsedNow()
     this.#render()
@@ -157,8 +213,12 @@ class FreddieTurnStatus extends HTMLElement {
     this.#clockShown = showClock
     const vdom = h(
       'div',
-      { class: css.turnStatus ?? '', role: 'status', 'aria-live': 'polite' },
-      'Deep diving...',
+      {
+        class: `${css.turnStatus ?? ''}${this.#awaited === undefined ? '' : ` ${css.turnStatusWaiting ?? ''}`}`,
+        role: 'status',
+        'aria-live': 'polite',
+      },
+      turnStatusLabel(this.#awaited, this.#t),
       showClock && (
         h('span', { class: css.turnStatusClock ?? '', 'aria-hidden': true },
           formatRunDuration(this.#elapsedMs, this.#t))
@@ -209,6 +269,9 @@ class FreddieChatView extends HTMLElement {
   #resizeObserver = null
   #boundScrollport = null
   #turnStatus = null
+  #turnAnnouncer = null
+  #announcedSession = undefined
+  #announcedEndSeq = undefined
   #fileOpenModal = null
 
   #windowStart = 0
@@ -236,6 +299,24 @@ class FreddieChatView extends HTMLElement {
     this.#fileOpenModal = null
   }
 
+  #announceTurnEnd(props) {
+    const openState = props.useSession(s => s.openState, Object.is)
+    const ended = props.useSession(s => latestTurnEnd(s.chat.timeline), Object.is)
+    if (openState !== 'open') {
+      this.#announcedSession = undefined
+      return
+    }
+    if (this.#announcedSession !== props.sessionId) {
+      this.#announcedSession = props.sessionId
+      this.#announcedEndSeq = ended?.seq
+      return
+    }
+    if (ended === undefined || (this.#announcedEndSeq !== undefined && ended.seq <= this.#announcedEndSeq)) return
+    this.#announcedEndSeq = ended.seq
+    if (this.querySelector(`[data-turn-status-row="${ended.data.turn}"]`) !== null) return
+    this.#turnAnnouncer?.announce(turnEndAnnouncement(ended.data.reason, props.t))
+  }
+
   #toBottom(el) {
     this.#anchor = null
     const order = this.#props?.useSession(s => s.chat.order, sameItems)
@@ -257,6 +338,7 @@ class FreddieChatView extends HTMLElement {
     const props = this.#props
     if (props === null) return
     const { chatScroll, sessionId: _sessionId } = props
+    this.#announceTurnEnd(props)
     const local = this.#listEl
     if (local === null) return
     const el = scrollerOf(local)
@@ -539,6 +621,7 @@ class FreddieChatView extends HTMLElement {
     const runningTurnStart = useSession(s => runningTurnStartTime(s.chat.timeline), Object.is)
     const cwd = useSessions(s => s.byId[sessionId]?.cwd, Object.is)
     const running = useSession(s => s.running, Object.is)
+    const awaited = useSession(s => awaitedUserWait(s.pending), Object.is)
     const openState = useSession(s => s.openState, Object.is)
     const openError = useSession(s => s.openError, Object.is)
     const hasMore = useSession(s => s.hasMore, Object.is)
@@ -645,7 +728,7 @@ class FreddieChatView extends HTMLElement {
           ),
           running && this.#windowEnd >= order.length && (() => {
             const el = this.#turnStatus ??= document.createElement('freddie-turn-status')
-            el.setProps(runningTurnStart, t)
+            el.setProps(runningTurnStart, awaited, t)
             return el
           })(),
           this.#windowEnd >= order.length && pendingSteering.map(item => h(PendingSteeringBubble, {
@@ -676,6 +759,7 @@ class FreddieChatView extends HTMLElement {
           )
         ),
       ),
+      this.#turnAnnouncer ??= document.createElement('freddie-turn-announcer'),
     )
     applyDiff(this, vdom)
     const fileOpenError = this.#fileOpenError

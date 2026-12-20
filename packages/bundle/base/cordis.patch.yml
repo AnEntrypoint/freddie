@@ -34,7 +34,7 @@
       config:
         targetWords: 5
         maxInputBytes: 4096
-        maxOutputTokens: 64
+        maxOutputTokens: 1024
         timeoutMs: 60000
 
     - id: user-questions
@@ -113,6 +113,7 @@
       name: '@freddie/freddie-bash-sandbox'
       config:
         timeoutMs: 60000
+        maxOutputBytes: 24000
 
     - id: approval
       name: '@freddie/freddie-user-approval'
@@ -325,8 +326,8 @@
     - id: tool-web
       name: '@freddie/freddie-tool-web'
       config:
+        search: false
         fetch: true
-        searchTimeoutMs: 60000
 
     - id: tools
       name: '@freddie/freddie-tools'

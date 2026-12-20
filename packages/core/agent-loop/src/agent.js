@@ -1,6 +1,9 @@
 import { Inbox, agentEvents, assembleContextFor } from '@freddie/freddie-agent'
 import {
   LlmError,
+  assertNever,
+  boundContextSummary,
+  createUserMessage,
   deepFreeze,
   errorChain,
   markAgentLoopRequest,
@@ -19,6 +22,38 @@ function requestProposal(header) {
   if (header.adapterDefaults.reasoningEffort === true) delete proposal.reasoningEffort
   if (header.adapterDefaults.maxTokens === true) delete proposal.maxTokens
   return proposal
+}
+
+function stoppedTurnText(cause) {
+  switch (cause.kind) {
+    case 'user':
+      return 'The user stopped your previous turn before it finished.'
+    case 'parent':
+      return 'The agent that started you stopped your previous turn before it finished.'
+    case 'hook':
+      return `A harness policy stopped your previous turn before it finished: ${cause.reason}.`
+    case 'disposed':
+      return undefined
+    default:
+      return assertNever(cause, 'AgentCancelCause')
+  }
+}
+
+function stoppedTurnNotice(cause) {
+  const stopped = stoppedTurnText(cause)
+  if (stopped === undefined) return undefined
+  return createUserMessage({
+    content: [{
+      type: 'text',
+      text: `${stopped} Its unfinished work was not completed: do not resume or redo it unless you are asked to again. Act on the messages that follow.`,
+    }],
+    source: {
+      kind: 'plugin',
+      plugin: 'agent-loop',
+      form: 'notice',
+      summary: boundContextSummary('previous turn stopped'),
+    },
+  })
 }
 
 const ENGINE_COMMIT_TYPES = new Set(['assistant/chunk', 'assistant/message', 'tool/call', 'tool/result'])
@@ -228,7 +263,7 @@ export class ReactLoopAgent {
           const stepEnd = await this.step(decision.assembly)
           if (turnEnds === null || turnEnds.kind !== 'max-tokens') turnEnds = stepEnd
         } finally {
-          this.session.append('step/end', { turn, step })
+          phase.step = this.closeOpenStep(turn)
         }
         signal.throwIfAborted()
         if (turnEnds && this.inbox.nextStep.length === 0) {
@@ -256,12 +291,26 @@ export class ReactLoopAgent {
       } catch (error) {
         this.throwError(error)
       }
+      const notice = turnEnds?.kind === 'aborted' ? stoppedTurnNotice(turnEnds.reason) : undefined
+      if (notice !== undefined) this.inbox.splice('next-step', 0, 0, [notice])
     }
     if (!this.inbox.hasPending) return false
     phase.abort = new AbortController()
     phase.wakeRequested = false
     phase.step = 0
     return true
+  }
+
+  closeOpenStep(turn) {
+    const { events } = this.session
+    for (let index = events.length - 1; ; index--) {
+      const { type, data } = events[index]
+      if (type === 'step/end' && data.turn === turn) return data.step
+      if (type === 'step/start' && data.turn === turn) {
+        this.session.append('step/end', { turn, step: data.step })
+        return data.step
+      }
+    }
   }
 
   async step(assembly) {
@@ -280,8 +329,8 @@ export class ReactLoopAgent {
           step,
           signal,
           session: this.session,
-          runToolCall: (block, callSignal) => this.loopCtx.agents.withInitiator(this, () => this.runEngineToolCall(turn, step, block, callSignal)),
-          compact: () => this.loopCtx.agents.withInitiator(this, () => this.compactedConversation(turn, step, signal)),
+          runToolCall: (block, callSignal, callStep) => this.loopCtx.agents.withInitiator(this, () => this.runEngineToolCall(turn, callStep, block, callSignal)),
+          enterStep: nextStep => this.loopCtx.agents.withInitiator(this, () => this.enterEngineStep(turn, nextStep)),
           headerFor: fxStep => this.loopCtx.agents.withInitiator(this, async () => {
             const next = await this.loopCtx.systemPrompt.assemble(assembleContextFor(this, signal))
             signal.throwIfAborted()
@@ -308,11 +357,13 @@ export class ReactLoopAgent {
     }
   }
 
-  async compactedConversation(turn, step, signal) {
-    const before = this.session.deriveMessages()
-    await this.dispatch.waterfall('agent/pre-step', { messages: [], turn, step, signal }, () => Promise.resolve({ kind: 'enter', messages: [] }))
-    const after = this.session.deriveMessages()
-    return after.length === before.length ? undefined : after
+  async enterEngineStep(turn, step) {
+    const decision = await this.preStep('next-step', { turn, step })
+    if (decision.kind === 'reject') return decision
+    for (const message of decision.messages) {
+      this.session.append('user/message', message, { surfaceOp: 'append' })
+    }
+    return { kind: 'enter', messages: this.session.deriveMessages() }
   }
 
   async runEngineToolCall(turn, step, block, signal) {

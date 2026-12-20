@@ -178,11 +178,8 @@ export class TeamMailbox {
       const content = this.deliveryContent(message)
       if (message.targetId === root.id) {
         const input = createUserMessage({ content, source })
-        if (message.delivery === 'wakeup') {
-          root.followup(input)
-          return await this.checkpointDelivered(root, root.session, message.id)
-        }
-        root.inject(input)
+        if (message.delivery === 'wakeup') root.steer(input)
+        else root.inject(input)
         return await this.checkpointDelivered(root, root.session, message.id)
       }
       if (message.delivery === 'quiet') {

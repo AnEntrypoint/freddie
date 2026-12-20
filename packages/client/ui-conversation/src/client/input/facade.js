@@ -175,7 +175,11 @@ export class SessionInputShell {
   }
 
   dismissPopup() {
-    this.deps.popup?.()?.dismiss()
+    const popup = this.deps.popup?.()
+    if (popup === undefined) return false
+    const open = popup.state.getSnapshot().open
+    popup.dismiss()
+    return open
   }
 
   beginCommand(claim, span) {

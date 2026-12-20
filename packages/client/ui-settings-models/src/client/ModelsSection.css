@@ -534,7 +534,7 @@ select.freddie-modelsSection__input {
 }
 
 .freddie-modelsSection__input::placeholder {
-  color: var(--freddie-alias-label-dimmed);
+  color: var(--freddie-alias-label-caption);
 }
 
 .freddie-modelsSection__input:disabled {

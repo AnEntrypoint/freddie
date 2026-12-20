@@ -42,7 +42,7 @@ export class GmEngine {
     }
   }
 
-  async step({ request, turn, step, session, signal, runToolCall, compact, headerFor }) {
+  async step({ request, turn, step, session, signal, runToolCall, enterStep, headerFor }) {
     const source = { provider: request.provider, model: request.model }
     const { provider, apiKey } = await this.routeFor(request.provider, request.model)
     let tools = toGmTools(request.tools ?? [])
@@ -52,12 +52,13 @@ export class GmEngine {
     for (let modelStep = 0; ; modelStep++) {
       if (modelStep > 0) {
         session.append('step/end', { turn, step: step + modelStep - 1 })
-        const replace = await compact()
+        session.append('step/start', { turn, step: step + modelStep })
+        const entered = await enterStep(step + modelStep)
+        if (entered.kind === 'reject') return { kind: 'blocked' }
         current = (await headerFor(modelStep)).request
         tools = toGmTools(current.tools ?? [])
-        session.append('step/start', { turn, step: step + modelStep })
         recorder = new MessageRecorder(session, turn, step + modelStep, source)
-        if (replace !== undefined) messages.splice(0, messages.length, ...toGmMessages(replace))
+        if (entered.messages !== undefined) messages.splice(0, messages.length, ...toGmMessages(entered.messages))
       }
       const owned = modelStep === 0
       const probe = new AttemptProbe()
@@ -75,7 +76,13 @@ export class GmEngine {
           else if (delta.type === 'text_delta') recorder.text('text', delta.delta)
           else if (delta.type === 'tool_args_delta') recorder.toolInputDelta(delta.id ?? `index_${delta.index}`, delta.name, delta.delta)
         },
-      }).catch((error) => { throw owned && !signal?.aborted ? probe.classify(error) : error })
+      }).catch((error) => {
+        if (signal?.aborted) {
+          recorder.interrupt()
+          throw error
+        }
+        throw owned ? probe.classify(error) : error
+      })
       recorder.usage(usageOf(reply.usage))
       if (reply.toolCalls.length === 0) {
         recorder.flush(finishKindOf(reply.stopReason))
@@ -90,7 +97,7 @@ export class GmEngine {
       let concluded = false
       for (const call of reply.toolCalls) {
         const claimed = recorder.claim(call.id, call.name)
-        const outcome = await runToolCall(claimed, signal)
+        const outcome = await runToolCall(claimed, signal, step + modelStep)
         messages.push({ role: 'tool', id: call.id, content: typeof outcome.content === 'string' ? outcome.content : (outcome.content ?? []).map(block => block.text ?? '').join('') })
         if (outcome.concluded) concluded = true
       }

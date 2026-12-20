@@ -162,7 +162,7 @@ function ModelRetryItem(props) {
 function TurnErrorItem({ node, t }) {
   return h(
     'div',
-    { class: css.turnErrorRow ?? '', role: 'status' },
+    { class: css.turnErrorRow ?? '', role: 'status', 'data-turn-status-row': node.turn },
     h(StateDot, { state: 'error', className: css.turnErrorDot }),
     h(
       'div',
@@ -174,10 +174,10 @@ function TurnErrorItem({ node, t }) {
   )
 }
 
-function TurnMaxTokensItem({ t }) {
+function TurnMaxTokensItem({ node, t }) {
   return h(
     'div',
-    { class: css.turnErrorRow ?? '', role: 'status' },
+    { class: css.turnErrorRow ?? '', role: 'status', 'data-turn-status-row': node.turn },
     h(StateDot, { state: 'warning', className: css.turnErrorDot }),
     h(
       'div',
@@ -198,7 +198,7 @@ function projectUserText(text, sessionLabels) {
       start = text.indexOf(label, start + label.length)
     }
   }
-  const re = /(^|\s)(\/[\w-]+|@"[^"\n]+"|@[^\s]+)/gu
+  const re = /(^|\s)(\/[\w-]+(?![\w/-])|@"[^"\n]+"|@[^\s]+)/gu
   let m
   while ((m = re.exec(text)) !== null) {
     const tokenStart = m.index + (m[1]?.length ?? 0)
@@ -216,7 +216,7 @@ function projectUserText(text, sessionLabels) {
   for (const range of ranges) {
     if (range.start < cursor) continue
     const { start: tokenStart, end, label, kind } = range
-    if (tokenStart > cursor) parts.push(h(MessageText, { key: cursor, text: text.slice(cursor, tokenStart) }))
+    if (tokenStart > cursor) parts.push(h('span', { key: cursor }, text.slice(cursor, tokenStart)))
     const referenceKind = kind === 'session'
       ? 'session'
       : label.startsWith('@')
@@ -245,8 +245,8 @@ function projectUserText(text, sessionLabels) {
     cursor = end
   }
   if (parts.length === 0) return h(MessageText, { text })
-  if (cursor < text.length) parts.push(h(MessageText, { key: cursor, text: text.slice(cursor) }))
-  return parts
+  if (cursor < text.length) parts.push(h('span', { key: cursor }, text.slice(cursor)))
+  return h(MessageText, {}, ...parts)
 }
 
 function UserStyleBubble({
@@ -343,8 +343,8 @@ export function TurnErrorNodeView({ node, t }) {
   return h(TurnErrorItem, { node: node.data, t })
 }
 
-export function TurnMaxTokensNodeView({ t }) {
-  return h(TurnMaxTokensItem, { t })
+export function TurnMaxTokensNodeView({ node, t }) {
+  return h(TurnMaxTokensItem, { node: node.data, t })
 }
 
 export function UnknownNodeView({ node, t }) {

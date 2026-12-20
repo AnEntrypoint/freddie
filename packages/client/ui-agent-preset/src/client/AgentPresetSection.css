@@ -166,7 +166,7 @@
   margin-top: auto;
   font-family: var(--dsw-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
   font-size: 11px;
-  color: var(--freddie-alias-label-dimmed);
+  color: var(--freddie-alias-label-secondary);
 }
 
 .freddie-agentPresetSection__cardFoot {
@@ -304,7 +304,7 @@
 }
 
 .freddie-agentPresetSection__input::placeholder {
-  color: var(--freddie-alias-label-dimmed);
+  color: var(--freddie-alias-label-caption);
 }
 
 .freddie-agentPresetSection__dialog {

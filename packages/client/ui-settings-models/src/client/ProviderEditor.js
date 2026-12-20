@@ -1,6 +1,6 @@
 import { applyDiff, createElement as h, Fragment } from '@freddie/webjsx'
 import {
-  DeepSeekModelsEditor, modelDrafts, validateDeepSeekModels,
+  renderDeepSeekModelsEditor, modelDrafts, validateDeepSeekModels,
 } from './DeepSeekModelsEditor.js'
 import { apiKeyFailure } from './apiKey.js'
 import { EditorFooter } from './EditorFooter.js'
@@ -82,6 +82,7 @@ class FreddieProviderEditor extends HTMLElement {
   #credentialEpoch = 0
   #lastNamespaceSchema = undefined
   #root = undefined
+  #modelsEditor = null
 
   setProps(props) {
     this.#props = props
@@ -269,7 +270,7 @@ class FreddieProviderEditor extends HTMLElement {
               },
             }),
           ),
-          h(DeepSeekModelsEditor, {
+          this.#modelsEditor = renderDeepSeekModelsEditor(this.#modelsEditor, {
             ...catalogProps,
             defaultContextWindow: typeof defaultContextWindow === 'number'
               ? defaultContextWindow

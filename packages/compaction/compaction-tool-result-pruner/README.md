@@ -43,7 +43,7 @@ export function apply(ctx: Context): void {
 
 #### What the model sees
 
-Once a compaction trigger qualifies, future requests see the retained head, `\n\n[... tool result middle pruned ...]\n\n`, and retained tail in place of the removed text. Rich blocks keep their order. The model does not see a second copy of the original.
+Once a compaction trigger qualifies, future requests see the retained head, `\n[… the middle of this tool result was pruned from context to save space; run the tool again to read it …]\n`, and retained tail in place of the removed text. The removed span grows to whole lines: it starts after the last line break inside the head budget and ends after the first line break inside the tail budget, so neither side shows a partial line; a side with no line break keeps its character cut. Rich blocks keep their order. The model does not see a second copy of the original.
 
 #### Token effect
 

@@ -43,9 +43,9 @@ External packages that a workspace package resolves at runtime. The tier covers 
 | [`diff`](https://github.com/kpdecker/jsdiff) | BSD-3-Clause |
 | [`es-module-lexer`](https://github.com/guybedford/es-module-lexer) | MIT |
 | [`fflate`](https://github.com/101arrowz/fflate) | MIT |
+| [`gm-lib`](https://github.com/AnEntrypoint/gm-lib) | MIT |
 | [`js-yaml`](https://github.com/nodeca/js-yaml) | MIT |
 | [`katex`](https://github.com/KaTeX/KaTeX) | MIT |
-| [`libsql-plugkit-client`](https://github.com/AnEntrypoint/libsql-plugkit-client) | MIT |
 | [`mdast-util-from-markdown`](https://github.com/syntax-tree/mdast-util-from-markdown) | MIT |
 | [`mdast-util-gfm`](https://github.com/syntax-tree/mdast-util-gfm) | MIT |
 | [`mdast-util-math`](https://github.com/syntax-tree/mdast-util-math) | MIT |

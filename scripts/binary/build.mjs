@@ -23,7 +23,6 @@ const WORKERS = [
 const STUBS = {
   sharp: 'stubs/sharp.js',
   'node-pty': 'stubs/node-pty.js',
-  'libsql-plugkit-client': 'stubs/libsql-plugkit-client.js',
   '@vscode/ripgrep': 'stubs/ripgrep.js',
   '@freddie/freddie-typert-loader': 'typert-loader.js',
   '@freddie/freddie-runtime-node/install-node': 'runtime.js',

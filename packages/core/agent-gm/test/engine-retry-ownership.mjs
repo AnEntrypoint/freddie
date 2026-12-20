@@ -11,7 +11,7 @@ const run = (transport, runToolCall = async () => ({ content: 'file body' })) =>
   const events = []
   const session = { append(type, data) { events.push({ type, data }); return { seq: events.length } } }
   const engine = new GmEngine({ routeFor: async () => ({ provider, apiKey: 'k' }), transport })
-  return engine.step({ request, turn: 1, step: 1, session, signal: undefined, runToolCall, compact: async () => undefined, headerFor: async () => undefined })
+  return engine.step({ request, turn: 1, step: 1, session, signal: undefined, runToolCall, enterStep: async () => ({ kind: 'enter' }), headerFor: async () => ({ request }) })
 }
 const failing = (status, headers = {}) => {
   const requests = []

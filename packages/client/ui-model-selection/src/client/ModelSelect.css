@@ -248,6 +248,12 @@
   color: var(--freddie-alias-label-tertiary);
 }
 
+@container (width < 480px) {
+  .freddie-modelSelect__trigger {
+    max-width: 100%;
+  }
+}
+
 @container (width > 0px) {
   .freddie-modelSelect__root {
     position: static;

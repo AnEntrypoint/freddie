@@ -49,7 +49,7 @@ export async function approveEscalation(request, approval) {
     case 'allowed-once': return mode
     case 'rejected': throw new Error(`the user rejected escalating this ${subject} to "${mode}"`)
     case 'cancelled': throw new Error(`approval for escalating to "${mode}" was cancelled`)
-    case 'unavailable': throw new Error(`sandbox escalation to "${mode}" requires approval, but no approval channel is available`)
+    case 'unavailable': throw new Error(`sandbox escalation to "${mode}" requires approval, but this session has no approval channel to ask the user, so the ${subject} did not run; retrying it with sandbox_permissions fails the same way`)
     default: return assertNever(outcome, 'EscalationOutcome')
   }
 }

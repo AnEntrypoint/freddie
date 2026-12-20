@@ -61,6 +61,10 @@
   animation: freddie-chatView__freddie-turn-status-pulse 1.4s ease-in-out infinite;
 }
 
+.freddie-chatView__turnStatusWaiting {
+  animation: none;
+}
+
 .freddie-chatView__turnStatusClock {
   margin-left: 8px;
   font: var(--dsw-font-xs-13);

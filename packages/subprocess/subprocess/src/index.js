@@ -5,8 +5,14 @@ import { process } from '@freddie/freddie-runtime/process'
 
 export { FREDDIE_ENV_PREFIX } from './types.js'
 
+const GIT_CONFIG_ENV = /^GIT_CONFIG_(COUNT|KEY_\d+|VALUE_\d+)$/i
+
+export function withoutGitConfigEnv(env) {
+  return Object.fromEntries(Object.entries(env).filter(([name]) => !GIT_CONFIG_ENV.test(name)))
+}
+
 export function scrubbedParentEnv() {
-  return scrubParentEnv(process.env, { dropPrefixes: [FREDDIE_ENV_PREFIX] })
+  return scrubParentEnv(withoutGitConfigEnv(process.env), { dropPrefixes: [FREDDIE_ENV_PREFIX] })
 }
 
 export class SubprocessRuntime extends Service {

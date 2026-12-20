@@ -2,7 +2,7 @@
 
 Web "Open In..." feature owner: contributes one split button to `conversation.session.header.utilities`. The primary half opens the current session's workspace directory (the session summary's `cwd`) in the remembered application, else the first one the host detected; the chevron lists every detected application with its real icon, marks the primary one "(default)", and launches the one picked. It is the browser half of [`freddie-host-open-in-app`](../../host/open-in-app/README.md); mount the two together.
 
-The package reads three plain-`fetch` routes, no Typert remote:
+The package reads three plain-`fetch` routes, no Typert remote. Those routes exist only where `freddie-host-open-in-app` runs on a Node web server, so before the first read the controller waits for the connection's host description (read over the client transport) and fetches only when the page is loopback and the host reports `canOpenPath: true`, the same gate other native-desktop actions use; otherwise it renders nothing and sends no request. Hosts without a desktop opener, including in-browser hosts that set the gateway's `nativeOpen: false`, therefore never see these requests:
 
 | Route | Use |
 |---|---|

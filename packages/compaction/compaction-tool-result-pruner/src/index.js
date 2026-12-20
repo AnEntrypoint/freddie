@@ -30,12 +30,21 @@ class ToolResultPruner extends Service {
     return chars
   }
 
+  lineSpan(blocks, start, end) {
+    const points = Array.from(blocks.filter(block => block.type === 'text').map(block => block.text).join(''))
+    const headBreak = points.lastIndexOf('\n', start - 1)
+    const tailBreak = points.indexOf('\n', end)
+    return {
+      removedStart: start > 0 && headBreak >= 0 ? headBreak + 1 : start,
+      removedEnd: tailBreak >= 0 && tailBreak + 1 < points.length ? tailBreak + 1 : end,
+    }
+  }
+
   pruneContent(blocks) {
     const totalChars = this.measureContent(blocks)
     if (totalChars <= this.config.thresholdChars) return null
 
-    const removedStart = this.config.headChars
-    const removedEnd = totalChars - this.config.tailChars
+    const { removedStart, removedEnd } = this.lineSpan(blocks, this.config.headChars, totalChars - this.config.tailChars)
     const pruned = []
     let consumed = 0
     let markerInserted = false

@@ -95,11 +95,11 @@ export class FreddieProjectRowItem extends HTMLElement {
       h('div', {
         class: clsx(css.projectRow, menuOpen && css.menuOpen),
         role: 'treeitem',
-        tabIndex: '0',
+        tabIndex: '-1',
         'aria-expanded': String(row.expanded),
         onclick: onToggle,
         onkeydown: (e) => {
-          if (e.key !== 'Enter' && e.key !== ' ') return
+          if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return
           e.preventDefault()
           onToggle()
         },
@@ -248,12 +248,17 @@ function SessionHoverContent({ node, now, t }) {
   )
 }
 
+export function searchResultElementId(sessionId) {
+  return `freddie-session-search-result-${sessionId}`
+}
+
 export function SearchResultItem({ result, currentId, active, onOpen, t }) {
   const selected = result.id === currentId || active
   const statuses = sessionStatuses(result, t)
   const primaryStatus = statuses[0]
   return (
     h('button', {
+      id: searchResultElementId(result.id),
       type: 'button',
       class: clsx(css.searchResultRow, selected && css.selected),
       role: 'treeitem',
@@ -331,11 +336,12 @@ export class FreddieSessionNodeItem extends HTMLElement {
           drag?.marker === 'before' && css.dropBefore, drag?.marker === 'after' && css.dropAfter,
         ),
         role: 'treeitem',
-        tabIndex: '0',
+        tabIndex: '-1',
         'aria-selected': String(selected),
+        'data-session-id': node.id,
         onclick: () => { if (node.readOnly !== true) onOpen(node.id) },
         onkeydown: (e) => {
-          if (e.key !== 'Enter' && e.key !== ' ') return
+          if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return
           e.preventDefault()
           if (node.readOnly !== true) onOpen(node.id)
         },

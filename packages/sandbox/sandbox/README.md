@@ -67,8 +67,10 @@ Through [`freddie-bash-sandbox`](../../shell/bash-sandbox/README.md) and [`fredd
 ##### Exact error
 
 ```markdown
-sandbox mode "<mode>" is requested but no sandbox backend is usable on this host; refusing to run the command unconfined. Install bubblewrap or run a Landlock-enforcing kernel (Linux), or ensure sandbox-exec is usable (macOS) — otherwise switch the consumer to danger-full-access.
+sandbox mode "<mode>" is requested but no sandbox backend is usable on this host, so the command did not run: it is never run unconfined in this mode. Fix: install bubblewrap or run a Landlock-enforcing kernel (Linux), or make sandbox-exec usable (macOS); or switch the session to the danger-full-access permission mode (FREDDIE_PERMISSION_MODE=danger-full-access when launching freddie), which runs commands unconfined.
 ```
+
+An escalation that needs approval in a session with no approval channel (a headless run) fails with `sandbox escalation to "<mode>" requires approval, but this session has no approval channel to ask the user, so the <command|operation> did not run; retrying it with sandbox_permissions fails the same way`, so the model stops retrying and reports the fix to the user.
 
 #### Token effect
 

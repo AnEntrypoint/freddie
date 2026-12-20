@@ -9,6 +9,8 @@ function optionId(source, index) {
   return `freddie-slash-option-${source}-${index}`
 }
 
+let listCount = 0
+
 class FreddieMenuView extends HTMLElement {
   #props = null
   #state = null
@@ -17,6 +19,8 @@ class FreddieMenuView extends HTMLElement {
   #maxHeight = MAX_HEIGHT
   #lastHighlight = null
   #outsidePointer = null
+  #listId = `freddie-slash-menu-${++listCount}`
+  #input = null
 
   setProps(props) {
     const menuChanged = this.#props?.menu !== props.menu
@@ -31,6 +35,7 @@ class FreddieMenuView extends HTMLElement {
   }
 
   disconnectedCallback() {
+    this.#syncInput(null)
     this.#unbindMenu()
     this.#unbindOutsidePointer()
     this.#anchored?.stop()
@@ -60,11 +65,27 @@ class FreddieMenuView extends HTMLElement {
     }
   }
 
+  #syncInput(activeId) {
+    const input = activeId === null ? null : this.closest('[data-composer-card]')?.querySelector('textarea') ?? null
+    if (this.#input !== null && this.#input !== input) {
+      this.#input.removeAttribute('aria-autocomplete')
+      this.#input.removeAttribute('aria-controls')
+      this.#input.removeAttribute('aria-activedescendant')
+    }
+    this.#input = input
+    if (input === null) return
+    input.setAttribute('aria-autocomplete', 'list')
+    input.setAttribute('aria-controls', this.#listId)
+    if (activeId === '') input.removeAttribute('aria-activedescendant')
+    else input.setAttribute('aria-activedescendant', activeId)
+  }
+
   #render() {
     const props = this.#props
     const state = this.#state
     if (props === null || state === null || !state.open) {
       applyDiff(this, h('span', {style: 'display:none'}))
+      this.#syncInput(null)
       this.#unbindOutsidePointer()
       this.#anchored?.stop()
       this.#anchored = null
@@ -88,9 +109,9 @@ class FreddieMenuView extends HTMLElement {
       h('div', {
         class: css.menu ?? '',
         style: `max-height: ${this.#maxHeight}px`,
+        id: this.#listId,
         role: 'listbox',
         'aria-label': t('suggestions.aria'),
-        'aria-activedescendant': highlight !== null ? optionId(highlight.source, highlight.index) : null,
       },
         h('div', {class: css.viewport ?? ''},
           state.groups.map(group => (group.status === 'ready' && group.items.length === 0)
@@ -131,6 +152,7 @@ class FreddieMenuView extends HTMLElement {
       )
     )
     applyDiff(this, vdom)
+    this.#syncInput(highlight === null ? '' : optionId(highlight.source, highlight.index))
 
     if (this.#anchored === null) {
       this.#anchored = createAnchoredMaxHeight({
