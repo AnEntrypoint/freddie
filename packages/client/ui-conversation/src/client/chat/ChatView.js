@@ -1,5 +1,5 @@
 import { applyDiff, createElement as h } from '@freddie/webjsx'
-import { Button, IconChevronDownOutline14, renderModal, defineElement } from '@freddie/freddie-client-ui-primitives'
+import { Button, IconChevronDownOutline14, assertNever, renderModal, defineElement } from '@freddie/freddie-client-ui-primitives'
 import { PendingSteeringBubble } from './MessageItem.js'
 import './ChatNodeSeat.js'
 import { formatRunDuration } from './message-chrome.js'
@@ -107,6 +107,24 @@ function lastNodeKind(snapshot) {
   return key === undefined ? undefined : snapshot.chat.nodes.get(key)?.kind
 }
 
+function awaitedUserWait(pending) {
+  let awaited
+  for (const wait of pending) {
+    if (wait.kind === 'question') return 'question'
+    awaited ??= wait.kind
+  }
+  return awaited
+}
+
+function turnStatusLabel(awaited, t) {
+  switch (awaited) {
+    case undefined: return t('chat.turnStatus.working')
+    case 'question': return t('chat.turnStatus.waitingAnswer')
+    case 'approval': return t('chat.turnStatus.waitingApproval')
+    default: return assertNever(awaited, 'pending wait kind')
+  }
+}
+
 function runningTurnStartTime(timeline) {
   let latest = null
   for (const turn of timeline.turns.values()) {
@@ -117,14 +135,16 @@ function runningTurnStartTime(timeline) {
 
 class FreddieTurnStatus extends HTMLElement {
   #startTime = null
+  #awaited = undefined
   #t = (key) => key
   #mountedAt = Date.now()
   #elapsedMs = 0
   #tickId = null
   #clockShown = false
 
-  setProps(startTime, t) {
+  setProps(startTime, awaited, t) {
     this.#startTime = startTime
+    this.#awaited = awaited
     this.#t = t
     this.#elapsedMs = this.#elapsedNow()
     this.#render()
@@ -157,8 +177,12 @@ class FreddieTurnStatus extends HTMLElement {
     this.#clockShown = showClock
     const vdom = h(
       'div',
-      { class: css.turnStatus ?? '', role: 'status', 'aria-live': 'polite' },
-      'Deep diving...',
+      {
+        class: `${css.turnStatus ?? ''}${this.#awaited === undefined ? '' : ` ${css.turnStatusWaiting ?? ''}`}`,
+        role: 'status',
+        'aria-live': 'polite',
+      },
+      turnStatusLabel(this.#awaited, this.#t),
       showClock && (
         h('span', { class: css.turnStatusClock ?? '', 'aria-hidden': true },
           formatRunDuration(this.#elapsedMs, this.#t))
@@ -539,6 +563,7 @@ class FreddieChatView extends HTMLElement {
     const runningTurnStart = useSession(s => runningTurnStartTime(s.chat.timeline), Object.is)
     const cwd = useSessions(s => s.byId[sessionId]?.cwd, Object.is)
     const running = useSession(s => s.running, Object.is)
+    const awaited = useSession(s => awaitedUserWait(s.pending), Object.is)
     const openState = useSession(s => s.openState, Object.is)
     const openError = useSession(s => s.openError, Object.is)
     const hasMore = useSession(s => s.hasMore, Object.is)
@@ -645,7 +670,7 @@ class FreddieChatView extends HTMLElement {
           ),
           running && this.#windowEnd >= order.length && (() => {
             const el = this.#turnStatus ??= document.createElement('freddie-turn-status')
-            el.setProps(runningTurnStart, t)
+            el.setProps(runningTurnStart, awaited, t)
             return el
           })(),
           this.#windowEnd >= order.length && pendingSteering.map(item => h(PendingSteeringBubble, {

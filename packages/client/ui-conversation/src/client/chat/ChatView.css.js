@@ -5,6 +5,7 @@ const css = {
   flowItem: 'freddie-chatView__flowItem',
   callRow: 'freddie-chatView__callRow',
   turnStatus: 'freddie-chatView__turnStatus',
+  turnStatusWaiting: 'freddie-chatView__turnStatusWaiting',
   turnStatusClock: 'freddie-chatView__turnStatusClock',
   hint: 'freddie-chatView__hint',
   openError: 'freddie-chatView__openError',
