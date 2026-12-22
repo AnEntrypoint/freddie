@@ -109,7 +109,7 @@ if (url !== undefined) {
   check('the page carries the plugin graph', page.includes('__FREDDIE_BOOT__') && page.includes('@freddie/freddie-client-ui-conversation'))
   const listed = await fetch(`${url}/api/workspace.list`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type: 'client-request', rpcId: 'smoke', method: 'workspace.list', payload: {} }) })
   const text = await listed.text()
-  check('--workspace registers the directory', text.includes(JSON.stringify(realpathSync(workspace))), `${listed.status} ${text.slice(0, 200)}`)
+  check('--workspace registers the directory', text.includes(JSON.stringify(realpathSync.native(workspace))), `${listed.status} ${text.slice(0, 200)}`)
   const exited = new Promise(resolveExit => web.once('exit', resolveExit))
   web.kill()
   await exited
