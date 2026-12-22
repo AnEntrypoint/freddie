@@ -2,7 +2,7 @@ const CONNECTION_DEFAULTS = {
   backoffBaseMs: 500,
   backoffFactor: 2,
   backoffMaxMs: 10_000,
-  streamOpenTimeoutMs: 3_000,
+  streamOpenTimeoutMs: 15_000,
 }
 
 function sleep(ms, signal) {
@@ -92,15 +92,12 @@ export class ConnectionController {
 
       try {
         const timeout = new AbortController()
-        const [description, streamsReady] = await Promise.all([
-          this.api.host.describe({}),
-          Promise.race([
-            streamsOpen.then(() => true),
-            sleep(this.config.streamOpenTimeoutMs, timeout.signal).then(() => false),
-          ]),
+        const { result: descriptionResult } = await this.api.host.describe({}, ac.signal)
+        const streamsReady = await Promise.race([
+          streamsOpen.then(() => true),
+          sleep(this.config.streamOpenTimeoutMs, timeout.signal).then(() => false),
         ])
         timeout.abort()
-        const descriptionResult = description.result
         if (!descriptionResult.ok) throw new Error(descriptionResult.error.message)
         if (!streamsReady) throw new Error(`The host's event streams did not open within ${this.config.streamOpenTimeoutMs} ms.`)
         if (ac.signal.aborted) throw new Error('The host closed its event streams during the handshake.')

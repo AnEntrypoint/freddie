@@ -101,7 +101,10 @@ export class LocalSubprocessRuntime extends SubprocessRuntime {
   }
 
   executableCandidates(command, env) {
-    return (env.PATH ?? '').split(delimiter).map(directory => resolve(process.cwd(), directory, command))
+    const windows = process.platform === 'win32'
+    const path = windows ? Object.entries(env).find(([key]) => key.toUpperCase() === 'PATH')?.[1] : env.PATH
+    const names = windows ? [`${command}.exe`, command] : [command]
+    return (path ?? '').split(delimiter).flatMap(directory => names.map(name => resolve(process.cwd(), directory, name)))
   }
 
   spawn(spec) {

@@ -1,7 +1,6 @@
 import { ConnectionController } from './connection.js'
 import { WebApiClient } from './web-api-client.js'
 import { createWebConnectionRpc } from './rpc.js'
-import { isLoopbackHostname } from '../loopback-hostname.js'
 
 export {
   RpcId,
@@ -12,10 +11,8 @@ export {
 export const inject = []
 
 export function apply(ctx) {
-  const pageLocation = typeof location === 'undefined' ? undefined : location
-  const transport = globalThis.__FREDDIE_TRANSPORT__
-  const api = transport?.createApiClient() ?? new WebApiClient()
-  const rpc = createWebConnectionRpc(transport?.fetch)
+  const api = new WebApiClient()
+  const rpc = createWebConnectionRpc()
   let started = false
   let description
   let state = 'connecting'
@@ -58,7 +55,7 @@ export function apply(ctx) {
   }
   const handle = {
     api,
-    isLoopback: transport?.isLoopback ?? (pageLocation === undefined || isLoopbackHostname(pageLocation.hostname)),
+    isLoopback: globalThis.__FREDDIE_HOST_IS_LOOPBACK__ === true,
     hostDescription: {
       getSnapshot: () => description,
       subscribe: (listener) => {

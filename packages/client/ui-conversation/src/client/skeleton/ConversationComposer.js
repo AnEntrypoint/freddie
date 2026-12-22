@@ -20,6 +20,7 @@ class FreddieConversationComposer extends HTMLElement {
   #renderedKey = null
 
   #renderedOnce = false
+  #preselected = false
 
   setProps(props) {
     this.#props = props
@@ -45,6 +46,25 @@ class FreddieConversationComposer extends HTMLElement {
       || (workspaces.phase === 'ready' && pendingWorkspace === undefined)) {
       this.#pendingWorkspaceId = undefined
     }
+  }
+
+  #pickWorkspace(workspaceId) {
+    const { selectWorkspace } = this.#props
+    this.#pickerOpen = false
+    this.#pendingWorkspaceId = workspaceId
+    this.#render()
+    void selectWorkspace(workspaceId).catch(() => {
+      if (this.#pendingWorkspaceId === workspaceId) this.#pendingWorkspaceId = undefined
+      this.#render()
+    })
+  }
+
+  #preselectOnlyWorkspace({ hero, sessionId, workspaces }) {
+    if (this.#preselected || !hero || sessionId !== undefined || workspaces.phase !== 'ready' || workspaces.items.length !== 1) return
+    this.#preselected = true
+    queueMicrotask(() => {
+      if (this.isConnected && this.#props.sessionId === undefined && this.#pendingWorkspaceId === undefined) this.#pickWorkspace(workspaces.items[0].workspaceId)
+    })
   }
 
   #render(skipWhenUnchanged = false) {
@@ -107,15 +127,7 @@ class FreddieConversationComposer extends HTMLElement {
         open: pickerOpen,
         anchorRef: pickerAnchor,
         selectedId: pendingWorkspaceId ?? sessionWorkspace?.workspaceId,
-        onPick: (workspaceId) => {
-          this.#pickerOpen = false
-          this.#pendingWorkspaceId = workspaceId
-          this.#render()
-          void selectWorkspace(workspaceId).catch(() => {
-            if (this.#pendingWorkspaceId === workspaceId) this.#pendingWorkspaceId = undefined
-            this.#render()
-          })
-        },
+        onPick: workspaceId => this.#pickWorkspace(workspaceId),
         onClose: () => { this.#pickerOpen = false; this.#render() },
       }),
       renderSlot('conversation.hero.agentPreset', {}),
@@ -159,6 +171,7 @@ class FreddieConversationComposer extends HTMLElement {
     applyDiff(this, composer)
     this.#renderedKey = renderKey
     this.#renderedOnce = true
+    this.#preselectOnlyWorkspace({ hero, sessionId, workspaces })
   }
 }
 

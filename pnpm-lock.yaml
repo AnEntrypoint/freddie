@@ -62,6 +62,9 @@ importers:
       '@freddie/freddie-agent-gm':
         specifier: '*'
         version: link:../../packages/core/agent-gm
+      '@freddie/freddie-agent-harness':
+        specifier: '*'
+        version: link:../../packages/harness/agent-harness
       '@freddie/freddie-agent-instructions':
         specifier: '*'
         version: link:../../packages/context/agent-instructions
@@ -856,6 +859,28 @@ importers:
         specifier: '*'
         version: link:../../../framework/cordis
 
+  packages/browser-use/browser-use-agent-browser:
+    dependencies:
+      '@freddie/freddie-command-tool':
+        specifier: '*'
+        version: link:../../subprocess/command-tool
+    devDependencies:
+      '@freddie/cordis':
+        specifier: '*'
+        version: link:../../../framework/cordis
+      '@freddie/freddie-browser-use':
+        specifier: '*'
+        version: link:../browser-use
+      '@freddie/freddie-sandbox':
+        specifier: '*'
+        version: link:../../sandbox/sandbox
+      '@freddie/freddie-subprocess':
+        specifier: '*'
+        version: link:../../subprocess/subprocess
+      '@freddie/freddie-tools':
+        specifier: '*'
+        version: link:../../core/tools
+
   packages/bundle/agent-team-profile:
     dependencies:
       '@freddie/freddie-experimental-agent-team':
@@ -910,6 +935,9 @@ importers:
       '@freddie/freddie-browser-use':
         specifier: '*'
         version: link:../../browser-use/browser-use
+      '@freddie/freddie-browser-use-agent-browser':
+        specifier: '*'
+        version: link:../../browser-use/browser-use-agent-browser
       '@freddie/freddie-command-compact':
         specifier: '*'
         version: link:../../compaction/command-compact
@@ -928,6 +956,9 @@ importers:
       '@freddie/freddie-computer-use':
         specifier: '*'
         version: link:../../computer-use/computer-use
+      '@freddie/freddie-computer-use-agent-desktop':
+        specifier: '*'
+        version: link:../../computer-use/computer-use-agent-desktop
       '@freddie/freddie-credentials-local':
         specifier: '*'
         version: link:../../credentials/credentials-local
@@ -946,6 +977,18 @@ importers:
       '@freddie/freddie-goal-round-driver':
         specifier: '*'
         version: link:../../goal/goal-round-driver
+      '@freddie/freddie-harness':
+        specifier: '*'
+        version: link:../../harness/harness
+      '@freddie/freddie-harness-acp':
+        specifier: '*'
+        version: link:../../harness/harness-acp
+      '@freddie/freddie-harness-claude':
+        specifier: '*'
+        version: link:../../harness/harness-claude
+      '@freddie/freddie-harness-codex':
+        specifier: '*'
+        version: link:../../harness/harness-codex
       '@freddie/freddie-jobs-local':
         specifier: '*'
         version: link:../../jobs/jobs-local
@@ -3317,6 +3360,28 @@ importers:
         specifier: '*'
         version: link:../../../framework/cordis
 
+  packages/computer-use/computer-use-agent-desktop:
+    dependencies:
+      '@freddie/freddie-command-tool':
+        specifier: '*'
+        version: link:../../subprocess/command-tool
+    devDependencies:
+      '@freddie/cordis':
+        specifier: '*'
+        version: link:../../../framework/cordis
+      '@freddie/freddie-computer-use':
+        specifier: '*'
+        version: link:../computer-use
+      '@freddie/freddie-sandbox':
+        specifier: '*'
+        version: link:../../sandbox/sandbox
+      '@freddie/freddie-subprocess':
+        specifier: '*'
+        version: link:../../subprocess/subprocess
+      '@freddie/freddie-tools':
+        specifier: '*'
+        version: link:../../core/tools
+
   packages/context/agent-instructions:
     dependencies:
       '@freddie/freddie-runtime':
@@ -3512,6 +3577,9 @@ importers:
       '@freddie/freddie-llm':
         specifier: '*'
         version: link:../../llm/llm
+      '@freddie/freddie-runtime-node':
+        specifier: '*'
+        version: link:../../util/runtime-node
       '@freddie/freddie-scope':
         specifier: '*'
         version: link:../scope
@@ -3553,12 +3621,15 @@ importers:
         specifier: link:../../../framework/schemastery
         version: link:../../../framework/schemastery
       gm-lib:
-        specifier: github:AnEntrypoint/gm-lib#ca48973cd813d34844dc1a3a0802e1730d276cbf
-        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/ca48973cd813d34844dc1a3a0802e1730d276cbf
+        specifier: github:AnEntrypoint/gm-lib#bc59c27e8b56a0640bcca3e978a6f7e477e6421a
+        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/bc59c27e8b56a0640bcca3e978a6f7e477e6421a
     devDependencies:
       '@freddie/cordis':
         specifier: '*'
         version: link:../../../framework/cordis
+      '@freddie/freddie-agent':
+        specifier: '*'
+        version: link:../agent
       '@freddie/freddie-agent-loop':
         specifier: '*'
         version: link:../agent-loop
@@ -3702,8 +3773,8 @@ importers:
         specifier: link:../../../framework/schemastery
         version: link:../../../framework/schemastery
       gm-lib:
-        specifier: github:AnEntrypoint/gm-lib#ca48973cd813d34844dc1a3a0802e1730d276cbf
-        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/ca48973cd813d34844dc1a3a0802e1730d276cbf
+        specifier: github:AnEntrypoint/gm-lib#bc59c27e8b56a0640bcca3e978a6f7e477e6421a
+        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/bc59c27e8b56a0640bcca3e978a6f7e477e6421a
     devDependencies:
       '@freddie/cordis':
         specifier: '*'
@@ -4445,6 +4516,92 @@ importers:
         specifier: '*'
         version: link:../../core/tools
 
+  packages/harness/agent-harness:
+    dependencies:
+      '@freddie/schemastery':
+        specifier: link:../../../framework/schemastery
+        version: link:../../../framework/schemastery
+    devDependencies:
+      '@freddie/cordis':
+        specifier: '*'
+        version: link:../../../framework/cordis
+      '@freddie/freddie-agent':
+        specifier: '*'
+        version: link:../../core/agent
+      '@freddie/freddie-harness':
+        specifier: '*'
+        version: link:../harness
+      '@freddie/freddie-llm':
+        specifier: '*'
+        version: link:../../llm/llm
+      '@freddie/freddie-sandbox':
+        specifier: '*'
+        version: link:../../sandbox/sandbox
+      '@freddie/freddie-session':
+        specifier: '*'
+        version: link:../../core/session
+
+  packages/harness/harness:
+    dependencies:
+      '@freddie/freddie-runtime':
+        specifier: '*'
+        version: link:../../util/runtime
+      '@freddie/schemastery':
+        specifier: link:../../../framework/schemastery
+        version: link:../../../framework/schemastery
+    devDependencies:
+      '@freddie/cordis':
+        specifier: '*'
+        version: link:../../../framework/cordis
+      '@freddie/freddie-session':
+        specifier: '*'
+        version: link:../../core/session
+      '@freddie/freddie-subprocess':
+        specifier: '*'
+        version: link:../../subprocess/subprocess
+
+  packages/harness/harness-acp:
+    dependencies:
+      '@freddie/schemastery':
+        specifier: link:../../../framework/schemastery
+        version: link:../../../framework/schemastery
+    devDependencies:
+      '@freddie/cordis':
+        specifier: '*'
+        version: link:../../../framework/cordis
+      '@freddie/freddie-harness':
+        specifier: '*'
+        version: link:../harness
+
+  packages/harness/harness-claude:
+    dependencies:
+      '@freddie/freddie-runtime':
+        specifier: '*'
+        version: link:../../util/runtime
+      '@freddie/schemastery':
+        specifier: link:../../../framework/schemastery
+        version: link:../../../framework/schemastery
+    devDependencies:
+      '@freddie/cordis':
+        specifier: '*'
+        version: link:../../../framework/cordis
+      '@freddie/freddie-harness':
+        specifier: '*'
+        version: link:../harness
+
+  packages/harness/harness-codex:
+    dependencies:
+      '@freddie/schemastery':
+        specifier: link:../../../framework/schemastery
+        version: link:../../../framework/schemastery
+    devDependencies:
+      '@freddie/cordis':
+        specifier: '*'
+        version: link:../../../framework/cordis
+      '@freddie/freddie-harness':
+        specifier: '*'
+        version: link:../harness
+
   packages/host/apiproxy:
     dependencies:
       '@freddie/freddie-agent':
@@ -4986,8 +5143,8 @@ importers:
         specifier: '*'
         version: link:../../settings/settings
       gm-lib:
-        specifier: github:AnEntrypoint/gm-lib#ca48973cd813d34844dc1a3a0802e1730d276cbf
-        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/ca48973cd813d34844dc1a3a0802e1730d276cbf
+        specifier: github:AnEntrypoint/gm-lib#bc59c27e8b56a0640bcca3e978a6f7e477e6421a
+        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/bc59c27e8b56a0640bcca3e978a6f7e477e6421a
 
   packages/llm/llm-retry:
     dependencies:
@@ -6337,14 +6494,36 @@ importers:
         specifier: '*'
         version: link:../../core/tools
 
+  packages/subprocess/command-tool:
+    dependencies:
+      '@freddie/freddie-runtime':
+        specifier: '*'
+        version: link:../../util/runtime
+      '@freddie/schemastery':
+        specifier: link:../../../framework/schemastery
+        version: link:../../../framework/schemastery
+    devDependencies:
+      '@freddie/cordis':
+        specifier: '*'
+        version: link:../../../framework/cordis
+      '@freddie/freddie-sandbox':
+        specifier: '*'
+        version: link:../../sandbox/sandbox
+      '@freddie/freddie-subprocess':
+        specifier: '*'
+        version: link:../subprocess
+      '@freddie/freddie-tools':
+        specifier: '*'
+        version: link:../../core/tools
+
   packages/subprocess/subprocess:
     dependencies:
       '@freddie/freddie-runtime':
         specifier: '*'
         version: link:../../util/runtime
       gm-lib:
-        specifier: github:AnEntrypoint/gm-lib#ca48973cd813d34844dc1a3a0802e1730d276cbf
-        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/ca48973cd813d34844dc1a3a0802e1730d276cbf
+        specifier: github:AnEntrypoint/gm-lib#bc59c27e8b56a0640bcca3e978a6f7e477e6421a
+        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/bc59c27e8b56a0640bcca3e978a6f7e477e6421a
     devDependencies:
       '@freddie/cordis':
         specifier: '*'
@@ -6356,8 +6535,8 @@ importers:
         specifier: '*'
         version: link:../../util/runtime
       gm-lib:
-        specifier: github:AnEntrypoint/gm-lib#ca48973cd813d34844dc1a3a0802e1730d276cbf
-        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/ca48973cd813d34844dc1a3a0802e1730d276cbf
+        specifier: github:AnEntrypoint/gm-lib#bc59c27e8b56a0640bcca3e978a6f7e477e6421a
+        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/bc59c27e8b56a0640bcca3e978a6f7e477e6421a
       node-pty:
         specifier: 1.2.0-beta.19
         version: 1.2.0-beta.19(patch_hash=b40ae545608897914bd25fb009c97eeac478c34e8a910298ddcb01b746534bb0)
@@ -6378,8 +6557,8 @@ importers:
         specifier: '*'
         version: link:../../util/runtime
       gm-lib:
-        specifier: github:AnEntrypoint/gm-lib#ca48973cd813d34844dc1a3a0802e1730d276cbf
-        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/ca48973cd813d34844dc1a3a0802e1730d276cbf
+        specifier: github:AnEntrypoint/gm-lib#bc59c27e8b56a0640bcca3e978a6f7e477e6421a
+        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/bc59c27e8b56a0640bcca3e978a6f7e477e6421a
     devDependencies:
       '@freddie/cordis':
         specifier: '*'
@@ -6387,6 +6566,9 @@ importers:
       '@freddie/freddie-agent':
         specifier: '*'
         version: link:../../core/agent
+      '@freddie/freddie-harness':
+        specifier: '*'
+        version: link:../../harness/harness
       '@freddie/freddie-llm':
         specifier: '*'
         version: link:../../llm/llm
@@ -6403,8 +6585,8 @@ importers:
   packages/superagent/tool-superagent:
     dependencies:
       gm-lib:
-        specifier: github:AnEntrypoint/gm-lib#ca48973cd813d34844dc1a3a0802e1730d276cbf
-        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/ca48973cd813d34844dc1a3a0802e1730d276cbf
+        specifier: github:AnEntrypoint/gm-lib#bc59c27e8b56a0640bcca3e978a6f7e477e6421a
+        version: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/bc59c27e8b56a0640bcca3e978a6f7e477e6421a
     devDependencies:
       '@freddie/cordis':
         specifier: '*'
@@ -7370,8 +7552,8 @@ packages:
     resolution: {integrity: sha512-sTSfBjoXBp89JvIKIefqw7U2CCebsc74kiY6awiGogKtoSGbgjYE/G/+l9sF3MWFPNc9IcoOC4ODfKHfxFmp0g==}
     engines: {node: '>= 0.4'}
 
-  gm-lib@https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/ca48973cd813d34844dc1a3a0802e1730d276cbf:
-    resolution: {gitHosted: true, integrity: sha512-ZzLs4nIKN78UG8wlML0tBNCmr5h/dAIAc5CL9+LC5TuQmo5icqZjsHLJb1IDYFKAgxEoE3jCLGgGKGP5tmEihw==, tarball: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/ca48973cd813d34844dc1a3a0802e1730d276cbf}
+  gm-lib@https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/bc59c27e8b56a0640bcca3e978a6f7e477e6421a:
+    resolution: {gitHosted: true, integrity: sha512-6eGXmwzceVOQVlMKjlp/vU25CwkTFdEH7L12VoY79IUkzesl9yIEzHyrCwt+QuqhGrIb9Z/t+7jWJONOFAgv1g==, tarball: https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/bc59c27e8b56a0640bcca3e978a6f7e477e6421a}
     version: 0.1.0
     engines: {node: '>=22'}
     hasBin: true
@@ -8301,7 +8483,7 @@ snapshots:
       dunder-proto: 1.0.1
       es-object-atoms: 1.1.2
 
-  gm-lib@https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/ca48973cd813d34844dc1a3a0802e1730d276cbf: {}
+  gm-lib@https://codeload.github.com/AnEntrypoint/gm-lib/tar.gz/bc59c27e8b56a0640bcca3e978a6f7e477e6421a: {}
 
   gopd@1.2.0: {}
 

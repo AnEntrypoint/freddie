@@ -45,7 +45,7 @@ Here are some core packages that contribute to the Cordis tree.
 | [`core/tools`](subsystems/tools.md) | The scoped tool registry and guarded execution pipeline | `ctx.tools` |
 | [`core/agent`](subsystems/core.md) | The `Agent` interface, live registry, and `agent/*` events | `ctx.agents` |
 | [`core/agent-loop`](subsystems/core.md) | The default driver implementing that interface | `ctx.agentLoop` |
-| [`core/agent-gm`](../packages/core/agent-gm/README.md) | The engine every step is handed to: gm-lib's provider client with the freddie tools, the route table and the session-log recorder. The loop requires it; with a gm-lib host it mirrors sessions into gm-lib's store | `ctx.agentEngine`, `ctx.gmSessions` |
+| [`core/agent-gm`](../packages/core/agent-gm/README.md) | The default engine of a step: gm-lib's provider client with the freddie tools and the route table. The loop requires it; with a gm-lib host it mirrors sessions into gm-lib's store | `ctx.agentEngine`, `ctx.gmSessions` |
 | [`core/scope`](subsystems/scope.md) | The per-agent scoped-registration primitive | library, no key |
 | [`llm/llm`](subsystems/llm-streaming.md) | Message and stream vocabulary plus the adapter seam: model metadata for the request header, and the side-call stream (titles, compaction, review) | `ctx.llm` |
 | [`llm/llm-gm`](../packages/llm/llm-gm/README.md) | The `ctx.llm` provider over the agent-gm route (catalog, settings section, discovery, side-call stream) | registers on `ctx.llm` |
@@ -67,13 +67,14 @@ A **step** is one model request plus the tools it calls. A **turn** is zero or m
 ```text
 turn/start
   claim next-step input plus one queued message
+  agent/engine                        ctx.agentEngine | an engine with its own route
   assemble prompt sections + tool schemas
   -> agent/pre-step                   reject | enter(messages)
      reject, or a first enter rewritten empty -> close the turn with no step
      step/start
      append entered messages as user/message
      derive model history from the log
-     agent/request -> agentEngine.step -> assistant/chunk* -> assistant/message
+     agent/request -> engine.step -> assistant/chunk* -> assistant/message
      tool/call* -> tools/pre-execute -> tools/execute -> tools/post-execute -> tool/result*
      step/end
      tools owe another request, or next-step input arrived -> claim -> next step
@@ -81,9 +82,11 @@ turn/start
 turn/end
 ```
 
-`turn/*`, `step/*`, `user/message`, `assistant/*`, and `tool/*` are durable session events; the rest are live extension points across three domains. `agent/pre-step`, `agent/request`, `llm/stream` (side calls only), and the three `tools/*` events are waterfalls, whose listeners must call `next()` to delegate; `agent/turn-stopping` is serial and has no `next()`.
+`turn/*`, `step/*`, `user/message`, `assistant/*`, and `tool/*` are durable session events; the rest are live extension points across three domains. `agent/engine`, `agent/pre-step`, `agent/request`, `llm/stream` (side calls only), and the three `tools/*` events are waterfalls, whose listeners must call `next()` to delegate; `agent/turn-stopping` is serial and has no `next()`.
 
 Input reaches the driver through one inbox. Some messages wake it immediately; injected context waits in the inbox until another message does.
+
+An engine with its own route runs the turn in another coding agent ([harness](../packages/harness/README.md)); the loop then assembles no prompt or tools and skips `agent/request`.
 
 `agent/pre-step` decides what the model sees. Listeners may rewrite the claimed messages or reject them outright; a rejected or empty first claim still closes a durable turn that spent no step, so the log records the attempt. Each step reads the prompt sections and tool schemas that plugins registered. One `agentEngine.step` call can make several model requests; before each request after the first, the engine calls the loop's `enterStep`, which claims and enters next-step input exactly as the loop does between its own steps, so steering and injected context reach the next request rather than the end of the tool loop.
 
@@ -111,6 +114,7 @@ New behavior attaches to a documented extension point. Changing the loop itself 
 
 | Goal | Mechanism |
 |---|---|
+| Run turns in another coding agent | register a harness on [`ctx.harnesses`](../packages/harness/harness/README.md) and mount [`agent-harness`](../packages/harness/agent-harness/README.md) in a preset |
 | Add a model provider | add an `agent-gm` route (endpoint, protocol, credential reference) and register its metadata adapter on `ctx.llm` |
 | Add a model-facing capability | register on `ctx.tools`; its schema joins prompt assembly |
 | Give one session a different capability set | compose an agent preset; a service row there needs an `isolate` realm |

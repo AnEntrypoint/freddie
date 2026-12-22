@@ -32,6 +32,17 @@ flowchart TD
     pkg_system_prompt["system-prompt"]
     pkg_tools["tools"]
   end
+  subgraph group_harness["packages/harness"]
+    pkg_agent_harness["agent-harness"]
+    pkg_harness["harness"]
+    pkg_harness_acp["harness-acp"]
+    pkg_harness_claude["harness-claude"]
+    pkg_harness_codex["harness-codex"]
+  end
+  subgraph group_superagent["packages/superagent"]
+    pkg_superagent["superagent"]
+    pkg_tool_superagent["tool-superagent"]
+  end
   subgraph group_goal["packages/goal"]
     pkg_command_goal["command-goal"]
     pkg_goal["goal"]
@@ -238,7 +249,16 @@ flowchart TD
   subgraph group_storage["packages/storage"]
     pkg_storage["storage"]
   end
+  subgraph group_browser_use["packages/browser-use"]
+    pkg_browser_use["browser-use"]
+    pkg_browser_use_agent_browser["browser-use-agent-browser"]
+  end
+  subgraph group_computer_use["packages/computer-use"]
+    pkg_computer_use["computer-use"]
+    pkg_computer_use_agent_desktop["computer-use-agent-desktop"]
+  end
   subgraph group_subprocess["packages/subprocess"]
+    pkg_command_tool["command-tool"]
     pkg_subprocess["subprocess"]
     pkg_subprocess_local["subprocess-local"]
   end
@@ -269,6 +289,13 @@ flowchart TD
   pkg_host_plugin_inventory --> pkg_typert_protocol
   pkg_settings --> pkg_brand
   pkg_subprocess_local --> pkg_subprocess
+  pkg_command_tool --> pkg_sandbox
+  pkg_command_tool --> pkg_subprocess
+  pkg_command_tool --> pkg_tools
+  pkg_browser_use_agent_browser --> pkg_browser_use
+  pkg_browser_use_agent_browser --> pkg_command_tool
+  pkg_computer_use_agent_desktop --> pkg_command_tool
+  pkg_computer_use_agent_desktop --> pkg_computer_use
   pkg_subprocess_local --> pkg_timeout
   pkg_typert_loader --> pkg_typert_registry
   pkg_llm --> pkg_attachment
@@ -395,6 +422,24 @@ flowchart TD
   pkg_shell --> pkg_subprocess
   pkg_terminal --> pkg_agent
   pkg_terminal --> pkg_brand
+  pkg_harness --> pkg_session
+  pkg_harness --> pkg_subprocess
+  pkg_harness_acp --> pkg_harness
+  pkg_harness_claude --> pkg_harness
+  pkg_harness_codex --> pkg_harness
+  pkg_agent_harness --> pkg_agent
+  pkg_agent_harness --> pkg_harness
+  pkg_agent_harness --> pkg_llm
+  pkg_agent_harness --> pkg_sandbox
+  pkg_agent_harness --> pkg_session
+  pkg_superagent --> pkg_agent
+  pkg_superagent --> pkg_harness
+  pkg_superagent --> pkg_llm
+  pkg_superagent --> pkg_session
+  pkg_superagent --> pkg_session_projection
+  pkg_tool_superagent --> pkg_superagent
+  pkg_tool_superagent --> pkg_system_prompt
+  pkg_tool_superagent --> pkg_tools
   pkg_workflow --> pkg_agent
   pkg_workflow --> pkg_brand
   pkg_workflow --> pkg_llm

@@ -34,6 +34,7 @@ function peerNode(list, summary, archived) {
     id: summary.id,
     name: peer.name,
     dir: peer.dir,
+    backend: peer.backend,
     title: summary.displayTitle,
     running: summary.running,
     errored: summary.errored === true,

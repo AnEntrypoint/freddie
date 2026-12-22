@@ -375,6 +375,28 @@ export interface Config {
 
 Source: [`packages/code-runtime/code-runtime-worker-thread/src/index.js`](../packages/code-runtime/code-runtime-worker-thread/src/index.js)
 
+<a id="freddie-command-tool"></a>
+
+## `@freddie/freddie-browser-use-agent-browser` and `@freddie/freddie-computer-use-agent-desktop`
+
+Requires: `browserUse` or `computerUse` · `sandboxPolicy` · `subprocess` · `tools`
+
+```ts config-catalog
+/** Shared by both providers through `commandConfig(command)`. */
+export interface CommandConfig {
+  /** Program name on PATH, or an absolute path. Defaults to `agent-browser` / `agent-desktop`. */
+  command?: string
+  /** Tool-call budget in ms. Defaults to 120000. */
+  timeoutMs?: number
+  /** Largest answer kept from stdout, and from stderr; a longer answer is an error. Defaults to 1048576. */
+  maxOutputBytes?: number
+  /** Ms between the stop request and the kill when a call is cancelled. Defaults to 3000. */
+  graceMs?: number
+}
+```
+
+Source: [`packages/subprocess/command-tool/src/index.js`](../packages/subprocess/command-tool/src/index.js)
+
 <a id="freddie-compaction-basic"></a>
 
 ## `@freddie/freddie-compaction-basic`
@@ -597,6 +619,80 @@ export interface Config {
 ```
 
 Source: [`packages/goal/goal/src/index.js`](../packages/goal/goal/src/index.js)
+
+<a id="freddie-agent-harness"></a>
+
+## `@freddie/freddie-agent-harness`
+
+Requires: `harnesses`
+
+```ts config-catalog
+export interface Config {
+  /** Name of the harness on `ctx.harnesses` that runs the turns of this scope. */
+  harness: string
+  /** A model of that harness. Defaults to the one the harness is set to. */
+  model?: string
+}
+```
+
+Source: [`packages/harness/agent-harness/src/index.js`](../packages/harness/agent-harness/src/index.js)
+
+<a id="freddie-harness"></a>
+
+## `@freddie/freddie-harness`
+
+Requires: `subprocess`
+
+```ts config-catalog
+export interface Config {
+  /** Ms that a harness process has to end after its turn, and between the stop request and the kill. Defaults to 5000. */
+  graceMs?: number
+  /** Largest part of the stderr of a harness that an error quotes. Defaults to 8192. */
+  maxErrorBytes?: number
+}
+```
+
+Source: [`packages/harness/harness/src/index.js`](../packages/harness/harness/src/index.js)
+
+<a id="freddie-harness-acp"></a>
+
+## `@freddie/freddie-harness-acp`
+
+Requires: `harnesses`
+
+```ts config-catalog
+export interface Config {
+  /** Id of the harness, and of the agent preset that opens it. */
+  name: string
+  /** Text for people. */
+  title: string
+  /** The program and its arguments; the program is a name on PATH or an absolute path. */
+  command: string[]
+  /** Credential variables that the process may inherit. Defaults to none. */
+  passEnv?: string[]
+  /** Variables to set for each permission mode. */
+  sandboxEnv?: Partial<Record<'read-only' | 'workspace-write' | 'danger-full-access', Record<string, string>>>
+}
+```
+
+Source: [`packages/harness/harness-acp/src/index.js`](../packages/harness/harness-acp/src/index.js)
+
+<a id="freddie-harness-claude"></a>
+
+## `@freddie/freddie-harness-claude` and `@freddie/freddie-harness-codex`
+
+Requires: `harnesses`
+
+```ts config-catalog
+export interface Config {
+  /** The program and its first arguments. Defaults to `[claude]` / `[codex]`. */
+  command?: string[]
+  /** Credential variables that the process may inherit. Defaults to the ones that the program reads. */
+  passEnv?: string[]
+}
+```
+
+Source: [`packages/harness/harness-claude/src/index.js`](../packages/harness/harness-claude/src/index.js), [`packages/harness/harness-codex/src/index.js`](../packages/harness/harness-codex/src/index.js)
 
 <a id="freddie-headless"></a>
 
@@ -1934,6 +2030,8 @@ export interface Config {
   surfaceContext: boolean
   /** Explicit `--trusted-host` authorities from this invocation. */
   trustedHosts: string[]
+  /** The `--workspace` directory of this invocation, registered as a workspace at start. */
+  workspace?: string
 }
 ```
 

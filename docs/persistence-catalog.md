@@ -404,6 +404,23 @@ Source: [`packages/compaction/compaction/src/types.js`](../packages/compaction/c
 
 Source: [`packages/goal/goal/src/domain.js`](../packages/goal/goal/src/domain.js)
 
+### `harness/*`
+
+<a id="harnesssession--log-only"></a>
+
+#### `harness/session` — log-only
+
+```ts persistence-catalog
+/**
+ * The conversation `id` of the harness `harness` has every `user/message`
+ * before this event. Appended, `ignorable`, when the harness takes the prompt
+ * of a turn, and when a peer continues a saved conversation.
+ */
+'harness/session': { harness: string; id: string }
+```
+
+Source: [`packages/harness/harness/src/conversation.js`](../packages/harness/harness/src/conversation.js)
+
 ### `llm/*`
 
 <a id="llmretry--log-only"></a>
@@ -636,6 +653,23 @@ Source: [`packages/subagent/subagent/src/descriptor.js`](../packages/subagent/su
 ```
 
 Source: [`packages/subagent/subagent/src/retirement.js`](../packages/subagent/subagent/src/retirement.js)
+
+### `superagent/*`
+
+<a id="superagentpeer--log-only"></a>
+
+#### `superagent/peer` — log-only
+
+```ts persistence-catalog
+/**
+ * Marks the session as a peer of the root chat `root`. Appended, `ignorable`,
+ * as the first event of the peer. A peer without `backend` runs in Freddie's
+ * own engine.
+ */
+'superagent/peer': { version: 1; root: SessionId; name: string; dir: string; backend?: string }
+```
+
+Source: [`packages/superagent/superagent/src/projection.js`](../packages/superagent/superagent/src/projection.js)
 
 ### `team/*`
 

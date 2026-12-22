@@ -1,16 +1,17 @@
 import { mkdir, opendir, readFile, stat, statfs } from '@freddie/freddie-runtime/fs-promises'
 import { cpus, freemem, homedir, loadavg, totalmem } from '@freddie/freddie-runtime/os'
-import { basename, dirname, join, relative, resolve } from '@freddie/freddie-runtime/path'
+import { basename, dirname, join, relative, resolve, sep } from '@freddie/freddie-runtime/path'
 import { randomUUID } from '@freddie/freddie-runtime/crypto'
 import { Service } from '@freddie/cordis'
 import { foldConsumedWork } from '@freddie/freddie-agent'
-import { createUserMessage } from '@freddie/freddie-llm'
+import { enterConversation } from '@freddie/freddie-harness'
+import { boundContextSummary, createUserMessage } from '@freddie/freddie-llm'
 import { SessionId } from '@freddie/freddie-session'
 import { PEER_NAME } from 'gm-lib'
 import { exitCodeOf, journalOf, reasonOf, replyOf } from './peer-log.js'
-import { SUPERAGENT_PEER_EVENT, SUPERAGENT_PEER_VERSION, superagentPeerProjection } from './projection.js'
+import { INTERNAL_BACKEND, SUPERAGENT_PEER_EVENT, SUPERAGENT_PEER_VERSION, superagentPeerProjection } from './projection.js'
 
-export { SUPERAGENT_PEER_EVENT, SUPERAGENT_PEER_VERSION } from './projection.js'
+export { INTERNAL_BACKEND, SUPERAGENT_PEER_EVENT, SUPERAGENT_PEER_VERSION } from './projection.js'
 
 const NEVER_ABORTED = new AbortController().signal
 
@@ -133,11 +134,12 @@ export default class Superagent extends Service {
   backendFor(root, signal) {
     return {
       list: () => this.list(root),
-      start: (name, dir) => this.start(root, name, dir),
+      start: request => this.start(root, request, signal),
+      conversations: request => this.conversations(root, request, signal),
       cycle: () => this.cycle(root),
       stop: name => this.stop(root, name),
       status: name => this.status(root, name),
-      instruct: (name, prompt) => this.instruct(root, name, prompt, signal),
+      instruct: request => this.instruct(root, request, signal),
       journal: (name, count) => this.journal(root, name, count),
     }
   }
@@ -149,7 +151,7 @@ export default class Superagent extends Service {
     const adopt = (session) => {
       if (session.header.parentSession !== root.id) return
       const event = session.events.find(candidate => candidate.type === SUPERAGENT_PEER_EVENT)
-      if (event !== undefined) peers.set(event.data.name, { name: event.data.name, dir: event.data.dir, session: session.id })
+      if (event !== undefined) peers.set(event.data.name, { name: event.data.name, dir: event.data.dir, backend: event.data.backend ?? INTERNAL_BACKEND, session: session.id })
     }
     for (const session of this.ctx.sessions.list()) adopt(session)
     const persistence = this.ctx.get('sessionPersistence')
@@ -188,12 +190,27 @@ export default class Superagent extends Service {
     return this.ctx.get('sessionPersistence').inspect(peer.session).then(inspected => inspected.events)
   }
 
-  async start(root, name, dir) {
+  harnesses() {
+    const harnesses = this.ctx.get('harnesses')
+    if (harnesses === undefined) throw new SuperagentError(`this deployment has no outside backends, only ${INTERNAL_BACKEND}`, 'NO_BACKEND')
+    return harnesses
+  }
+
+  async conversations(root, { dir, backend, count = 10 }, signal) {
+    const folder = resolve(root.session.header.cwd, dir)
+    if (!await isDirectory(folder)) throw new SuperagentError(`not a directory: ${folder}`, 'NO_DIR')
+    const saved = await this.harnesses().get(backend).sessions({ dir: folder, limit: count, signal })
+    return { backend, dir: folder, conversations: saved }
+  }
+
+  async start(root, { name, dir, backend = INTERNAL_BACKEND, conversation }, signal) {
     if (!PEER_NAME.test(name)) throw new SuperagentError(`peer name must be lowercase letters, digits and dashes, starting with a letter or digit: ${name}${suggestionFor(name)}`, 'BAD_NAME')
+    const outside = backend !== INTERNAL_BACKEND
+    if (outside) await this.harnesses().programOf(this.harnesses().get(backend), signal)
+    else if (conversation !== undefined) throw new SuperagentError('only an outside backend continues one of its saved conversations; name the backend', 'NO_BACKEND')
     const folder = resolve(root.session.header.cwd, dir)
     if (!await isDirectory(folder)) {
-      const outside = relative(root.session.header.cwd, folder).split('/')[0] === '..'
-      if (outside) throw new SuperagentError(`not a directory: ${folder}; this chat creates new folders only inside ${root.session.header.cwd}`, 'NO_DIR')
+      if (relative(root.session.header.cwd, folder).split(sep)[0] === '..') throw new SuperagentError(`not a directory: ${folder}; this chat creates new folders only inside ${root.session.header.cwd}`, 'NO_DIR')
       if (await statOrUndefined(folder) !== undefined) throw new SuperagentError(`not a directory: ${folder} is a file`, 'NO_DIR')
       await mkdir(folder, { recursive: true })
     }
@@ -206,35 +223,54 @@ export default class Superagent extends Service {
       sessionId: session,
       dir: folder,
       parentSession: root.id,
+      ...outside ? { agentPreset: backend } : {},
       agentOptions: { provider: root.options.provider, model: root.options.model },
     })
-    agent.session.append(SUPERAGENT_PEER_EVENT, { version: SUPERAGENT_PEER_VERSION, root: root.id, name, dir: agent.session.header.cwd }, { ignorable: true })
+    agent.session.append(SUPERAGENT_PEER_EVENT, { version: SUPERAGENT_PEER_VERSION, root: root.id, name, dir: agent.session.header.cwd, ...outside ? { backend } : {} }, { ignorable: true })
+    if (conversation !== undefined) enterConversation(agent.session, { harness: backend, id: conversation })
     this.ctx.get('sessionTitle')?.rename(agent.session, name)
-    const peer = { name, dir: agent.session.header.cwd, session }
+    const peer = { name, dir: agent.session.header.cwd, backend, session }
     peers.set(name, peer)
-    return { name, dir: peer.dir, session }
+    return peer
   }
 
-  async instruct(root, name, prompt, signal) {
+  async instruct(root, { name, prompt, wait = true }, signal) {
     if (typeof prompt !== 'string' || prompt.trim() === '') throw new SuperagentError('a prompt is required', 'NO_PROMPT')
     const peer = await this.peerOf(root, name)
     const agent = await this.agentOf(root, peer)
     if (agent.status === 'running') throw new SuperagentError(`peer ${name} is busy with a turn; read status or journal, and send after its turn ends`, 'BUSY')
-    const boundary = agent.session.events.length
+    const turn = this.turnOf(root, agent, name, prompt)
+    if (!wait) {
+      void turn.catch(error => ({ name, exitCode: 1, text: '', stderr: error.message })).then(ended => this.report(root, ended))
+      return { name, running: true }
+    }
     const stop = () => { agent.cancel({ kind: 'parent' }) }
     signal.addEventListener('abort', stop, { once: true })
     try {
-      agent.followup(createUserMessage({
-        content: [{ type: 'text', text: prompt }],
-        source: { kind: 'coordinator', form: 'relay', senderSessionId: root.id },
-      }))
-      await agent.whenIdle()
+      return await turn
     } finally {
       signal.removeEventListener('abort', stop)
     }
+  }
+
+  async turnOf(root, agent, name, prompt) {
+    const boundary = agent.session.events.length
+    agent.followup(createUserMessage({
+      content: [{ type: 'text', text: prompt }],
+      source: { kind: 'coordinator', form: 'relay', senderSessionId: root.id },
+    }))
+    await agent.whenIdle()
     const own = agent.session.events.slice(boundary)
     const end = foldConsumedWork(own).end
-    return { name, exitCode: exitCodeOf(end), text: replyOf(own), stderr: reasonOf(end) }
+    return { name, running: false, exitCode: exitCodeOf(end), text: replyOf(own), stderr: reasonOf(end) }
+  }
+
+  report(root, { name, exitCode, text, stderr }) {
+    const ended = `Peer ${name} ended its turn with exit code ${exitCode}${stderr === '' ? '' : ` (${stderr})`}.`
+    this.ctx.agents.get(root.id)?.followup(createUserMessage({
+      content: [{ type: 'text', text: `${ended}\n${text}` }],
+      source: { kind: 'plugin', plugin: 'superagent', form: 'notice', summary: boundContextSummary(ended) },
+    }))
   }
 
   async stop(root, name) {
@@ -253,6 +289,7 @@ export default class Superagent extends Service {
     return {
       name: peer.name,
       dir: peer.dir,
+      backend: peer.backend,
       session: peer.session,
       sessionSaved: true,
       busy: agent !== undefined && agent.status === 'running',
@@ -302,7 +339,11 @@ export default class Superagent extends Service {
     const cwd = root.session.header.cwd
     const known = this.ctx.workspaceRegistry.list().map(workspace => workspace.path).filter(path => path !== cwd)
     const [beside, inside] = await Promise.all([projectFolders(dirname(cwd)), projectFolders(cwd)])
-    return { peers: [...(await this.peersOf(root)).keys()], projects: [...new Set([...known, ...beside, ...inside])] }
+    return {
+      peers: [...(await this.peersOf(root)).keys()],
+      projects: [...new Set([...known, ...beside, ...inside])],
+      backends: [{ name: INTERNAL_BACKEND, title: 'Freddie', installed: true }, ...(await this.ctx.get('harnesses')?.list() ?? []).map(({ name, title, installed }) => ({ name, title, installed }))],
+    }
   }
 
   async cycle(root) {

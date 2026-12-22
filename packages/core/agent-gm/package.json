@@ -25,6 +25,7 @@
   "license": "MIT",
   "peerDependencies": {
     "@freddie/cordis": "*",
+    "@freddie/freddie-agent": "*",
     "@freddie/freddie-agent-loop": "*",
     "@freddie/freddie-credentials": "*",
     "@freddie/freddie-llm": "*",
@@ -32,10 +33,11 @@
   },
   "dependencies": {
     "@freddie/schemastery": "*",
-    "gm-lib": "github:AnEntrypoint/gm-lib#ca48973cd813d34844dc1a3a0802e1730d276cbf"
+    "gm-lib": "github:AnEntrypoint/gm-lib#bc59c27e8b56a0640bcca3e978a6f7e477e6421a"
   },
   "devDependencies": {
     "@freddie/cordis": "*",
+    "@freddie/freddie-agent": "*",
     "@freddie/freddie-agent-loop": "*",
     "@freddie/freddie-credentials": "*",
     "@freddie/freddie-llm": "*",

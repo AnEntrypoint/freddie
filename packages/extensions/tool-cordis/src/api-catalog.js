@@ -2153,15 +2153,15 @@ export const SERVICE_API = [
         returns: 'the transformed body.',
       },
       {
-        signature: 'collectIndexInjections(): IndexInjection[]',
+        signature: 'collectIndexInjections(request: IncomingMessage): IndexInjection[]',
         description: 'Gather the structured injection table: one `webserver/index-inject` emit, every subscriber pushes its current rows. Fresh per call, so subscribers read live state (module graph, theme preference) at emit time.',
-        parameters: [],
+        parameters: [{ name: 'request', description: 'the request the index answers.' }],
         returns: 'rows in subscriber activation order.',
       },
       {
-        signature: 'renderIndex(html: string): string',
+        signature: 'renderIndex(html: string, request: IncomingMessage): string',
         description: 'Render one index.html body: the structured injection table first, then the raw `tapIndex` transforms over the result.',
-        parameters: [{ name: 'html', description: 'the raw index.html body.' }],
+        parameters: [{ name: 'html', description: 'the raw index.html body.' }, { name: 'request', description: 'the request the index answers.' }],
         returns: 'the transformed body.',
       },
     ],
@@ -2268,6 +2268,14 @@ export const EVENT_API = [
     summary: 'An agent left the registry; AgentLoop emits this after driver quiescence and scoped-registration unwind, but before session detachment.',
     description: 'An agent left the registry; AgentLoop emits this after driver quiescence and scoped-registration unwind, but before session detachment. Custom registry users own their driver-ordering contract.',
     parameters: [{ name: 'payload', description: '.agent - the exact agent removed from the registry. Scope-filtered dispatch (`@freddie/freddie-scope`): agent-scoped listeners receive only that agent.' }],
+  },
+  {
+    name: 'agent/engine',
+    mode: 'waterfall',
+    signature: '\'agent/engine\'(this: Scoped<Agent>, payload: { agent: Agent }, next: () => Promise<AgentEngine>): Promise<AgentEngine>',
+    summary: 'Choose the engine that runs the steps of this agent.',
+    description: 'Choose the engine that runs the steps of this agent. Calling `next()` keeps the default engine, `ctx.agentEngine`. An engine with a `route` owns its model, prompt and tools.',
+    parameters: [{ name: 'payload', description: '.agent - the agent whose steps the engine runs. Scope-filtered dispatch (`@freddie/freddie-scope`): agent-scoped listeners receive only that agent.' }],
   },
   {
     name: 'agent/error',
@@ -2648,10 +2656,10 @@ export const EVENT_API = [
   {
     name: 'webserver/index-inject',
     mode: 'emit',
-    signature: '\'webserver/index-inject\'(table: IndexInjection[]): void',
+    signature: '\'webserver/index-inject\'(table: IndexInjection[], request: IncomingMessage): void',
     summary: 'Collect the structured index injection table.',
-    description: 'Collect the structured index injection table. Emitted on every index render and every worker boot-payload request; listeners push their current rows, so a row\'s data is read fresh at emit time.',
-    parameters: [{ name: 'table', description: 'Mutable row table; listeners append in activation order.' }],
+    description: 'Collect the structured index injection table. Emitted on every index render; listeners push their current rows, so a row\'s data is read fresh at emit time.',
+    parameters: [{ name: 'table', description: 'Mutable row table; listeners append in activation order.' }, { name: 'request', description: 'The request the index answers.' }],
   },
   {
     name: 'workflow/agent-end',
@@ -2710,11 +2718,15 @@ export const TYPE_API = [
   },
   {
     name: 'Agent',
-    declaration: 'export interface Agent {\n    readonly id: SessionId;\n    readonly options: AgentOptions;\n    readonly session: Session;\n    readonly inbox: Inbox;\n    readonly status: AgentStatus;\n    readonly ctx: Context;\n    cancel(cause: AgentCancelCause, options?: CancelOptions): void;\n    whenIdle(): Promise<void>;\n    runMaintenance<T>(task: (signal: AbortSignal) => Promise<T>): Promise<T>;\n    send(message: UserMessage, target: InboxTarget, wakeup: boolean): void;\n    followup(message: UserMessage): void;\n    steer(message: UserMessage): void;\n    inject(message: UserMessage): void;\n}',
+    declaration: 'export interface Agent {\n    readonly id: SessionId;\n    readonly options: AgentOptions;\n    readonly session: Session;\n    readonly inbox: Inbox;\n    readonly status: AgentStatus;\n    readonly ctx: Context;\n    cancel(cause: AgentCancelCause, options?: CancelOptions): void;\n    engine(): Promise<AgentEngine>;\n    whenIdle(): Promise<void>;\n    runMaintenance<T>(task: (signal: AbortSignal) => Promise<T>): Promise<T>;\n    send(message: UserMessage, target: InboxTarget, wakeup: boolean): void;\n    followup(message: UserMessage): void;\n    steer(message: UserMessage): void;\n    inject(message: UserMessage): void;\n}',
   },
   {
     name: 'AgentCancelCause',
     declaration: 'export type AgentCancelCause = {\n    readonly kind: \'user\';\n} | {\n    readonly kind: \'parent\';\n} | {\n    readonly kind: \'hook\';\n    readonly reason: string;\n} | {\n    readonly kind: \'disposed\';\n};',
+  },
+  {
+    name: 'AgentEngine',
+    declaration: 'export interface AgentEngine {\n    readonly route?: {\n        provider: string;\n        model: string;\n    };\n    readonly inputModalities?: readonly string[];\n    step(request: AgentEngineStep): Promise<{\n        kind: \'completed\' | \'max-tokens\' | \'blocked\';\n    }>;\n}',
   },
   {
     name: 'AgentFactory',

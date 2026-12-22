@@ -1,6 +1,6 @@
 import { callModel } from 'gm-lib'
+import { FINISH_KINDS, MessageRecorder } from '@freddie/freddie-agent'
 import { CONTEXT_WINDOW_EXCEEDED_CODE, LlmError, isContextWindowExceededError } from '@freddie/freddie-llm'
-import { MessageRecorder, FINISH_KINDS } from './recorder.js'
 import { toGmMessages, toGmTools } from './messages.js'
 import { AttemptProbe } from './failure.js'
 

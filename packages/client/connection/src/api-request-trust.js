@@ -47,6 +47,11 @@ function requestAuthority(request) {
   return hostUrl !== undefined && isBareAuthority(hostUrl) ? hostUrl : undefined
 }
 
+export function isLoopbackRequest(request) {
+  const hostUrl = requestAuthority(request)
+  return hostUrl !== undefined && isLoopbackHostname(hostUrl.hostname)
+}
+
 function isOurAuthority(hostUrl, trustedHosts) {
   return isLoopbackHostname(hostUrl.hostname) || isTrustedAuthority(hostUrl, trustedHosts)
 }

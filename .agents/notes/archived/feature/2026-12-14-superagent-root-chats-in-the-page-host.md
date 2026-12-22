@@ -1,10 +1,11 @@
 # Agent Note: Superagent root chats in the in-page thebird host
 
 Status: implemented
+Archived: 2026-12-22
 
 ## Problem
 
-The deployed web-xfce desktop runs Freddie's web UI over an in-page host that thebird builds from Freddie sources (`web/freddie/` in thebird-almostnode, vendored as `web/vendor/freddie/host.js`). That host composed no agent-preset roster, no `superagent` service and no delegation tool, so the Superagent sidebar section was hidden (see [the follow-up of the root-chat note](2026-12-14-superagent-root-chats-as-sessions.md#follow-up-the-section-follows-the-roster)) and root chats were unavailable there. Two obstacles stood behind that: the page host put every agent-level feature (files, shell, jobs, thebird tools) on the root context, where a root chat would inherit them, and `@freddie/freddie-superagent` imported `node:fs/promises`, `node:os` and `node:path` directly.
+The deployed web-xfce desktop runs Freddie's web UI over an in-page host that thebird builds from Freddie sources (`web/freddie/` in thebird-almostnode, vendored as `web/vendor/freddie/host.js`). That host composed no agent-preset roster, no `superagent` service and no delegation tool, so the Superagent sidebar section was hidden (see [the follow-up of the root-chat note](../../implemented/feature/2026-12-14-superagent-root-chats-as-sessions.md#follow-up-the-section-follows-the-roster)) and root chats were unavailable there. Two obstacles stood behind that: the page host put every agent-level feature (files, shell, jobs, thebird tools) on the root context, where a root chat would inherit them, and `@freddie/freddie-superagent` imported `node:fs/promises`, `node:os` and `node:path` directly.
 
 ## Decision
 

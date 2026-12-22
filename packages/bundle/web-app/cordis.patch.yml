@@ -110,6 +110,7 @@
         printUrl: true
         surfaceContext: true
         trustedHosts: !!js ctx.webStartup.trustedHosts
+        workspace: !!js ctx.webStartup.workspace
 
     - id: client-hmr
       name: '@freddie/freddie-client-hmr'

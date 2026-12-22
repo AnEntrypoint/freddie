@@ -49,7 +49,7 @@ async function serveStatic(pathname, req, res, distRoot, distIndex, renderIndex)
   }
   let body
   try {
-    body = await renderIndex()
+    body = await renderIndex(req)
   } catch (error) {
     if (!STATIC_MISS_CODES.has(error.code)) throw error
     res.writeHead(404)
@@ -62,8 +62,8 @@ async function serveStatic(pathname, req, res, distRoot, distIndex, renderIndex)
 export function apply(ctx, config) {
   const distIndex = config.distIndex
   const distRoot = dirname(distIndex)
-  const renderIndex = async () =>
-    ctx.webServer.renderIndex(await readFile(distIndex, 'utf8'))
+  const renderIndex = async request =>
+    ctx.webServer.renderIndex(await readFile(distIndex, 'utf8'), request)
   ctx.effect(() => ctx.webServer.registerFallback(async (req, res) => {
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       res.writeHead(405)

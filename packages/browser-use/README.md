@@ -1,9 +1,10 @@
 # browser-use/ — browser-use capability group
 
-Browser-use providers let models inspect and operate web pages. This group owns exclusive provider registration only — a provider implementation (Playwright, Chrome DevTools, or a native driver) mounts separately and reserves the slot with `ctx.browserUse.register(name)`.
+Browser-use providers let models inspect and operate web pages. One provider holds the slot; it owns its operations, tools and platform requirements.
 
 | Package | Role | ctx key |
 |---|---|---|
 | [`browser-use/`](browser-use/README.md) | Exclusive named provider registration | `ctx.browserUse` |
+| [`browser-use-agent-browser/`](browser-use-agent-browser/README.md) | Provider and `browser` tool over the agent-browser program | — |
 
-The registration seam ships in this group and reserves its slot for a provider that a composition mounts explicitly; no provider package ships in this repository.
+The base bundle mounts both. The design is in the [providers Agent Note](../../.agents/notes/implemented/feature/2026-12-22-agent-desktop-and-agent-browser-providers.md).

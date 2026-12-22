@@ -29,7 +29,7 @@
   config:
     targetWords: 5
     maxInputBytes: 4096
-    maxOutputTokens: 64
+    maxOutputTokens: 1024
     timeoutMs: 60000
 - id: user-questions
   name: '@freddie/freddie-user-questions'
@@ -77,8 +77,12 @@
   name: '@freddie/freddie-subprocess-local'
 - id: computer-use
   name: '@freddie/freddie-computer-use'
+- id: computer-use-agent-desktop
+  name: '@freddie/freddie-computer-use-agent-desktop'
 - id: browser-use
   name: '@freddie/freddie-browser-use'
+- id: browser-use-agent-browser
+  name: '@freddie/freddie-browser-use-agent-browser'
 - id: terminal
   name: '@freddie/freddie-terminal'
 - id: terminal-bash
@@ -92,6 +96,7 @@
   name: '@freddie/freddie-bash-sandbox'
   config:
     timeoutMs: 60000
+    maxOutputBytes: 24000
 - id: approval
   name: '@freddie/freddie-user-approval'
   config:
@@ -337,8 +342,8 @@
 - id: tool-web
   name: '@freddie/freddie-tool-web'
   config:
+    search: false
     fetch: true
-    searchTimeoutMs: 60000
   disabled: true
 - id: tools
   name: '@freddie/freddie-tools'
@@ -369,6 +374,31 @@
     agents: []
 - id: fs-sandbox
   name: '@freddie/freddie-fs-sandbox'
+- id: harnesses
+  name: '@freddie/freddie-harness'
+- id: harness-claude
+  name: '@freddie/freddie-harness-claude'
+- id: harness-codex
+  name: '@freddie/freddie-harness-codex'
+- id: harness-opencode
+  name: '@freddie/freddie-harness-acp'
+  config:
+    name: opencode
+    title: opencode
+    command:
+      - opencode
+      - acp
+    passEnv:
+      - OPENCODE_API_KEY
+      - ANTHROPIC_API_KEY
+      - OPENAI_API_KEY
+      - OPENROUTER_API_KEY
+      - GEMINI_API_KEY
+    sandboxEnv:
+      read-only:
+        OPENCODE_PERMISSION: '{"edit":"ask","bash":"ask","webfetch":"ask","external_directory":"ask"}'
+      workspace-write:
+        OPENCODE_PERMISSION: '{"edit":"allow","bash":"ask","external_directory":"ask"}'
 - id: agent-gm
   name: '@freddie/freddie-agent-gm'
   config:
@@ -423,6 +453,8 @@
   name: '@freddie/freddie-host-plugin-inventory'
 - id: api-gateway
   name: '@freddie/freddie-host-apiproxy'
+- id: superagent
+  name: '@freddie/freddie-superagent'
 - id: remote-stream
   name: '@freddie/freddie-remote-stream'
 - id: session-controller
@@ -457,6 +489,7 @@
     printUrl: true
     surfaceContext: true
     trustedHosts: !!js ctx.webStartup.trustedHosts
+    workspace: !!js ctx.webStartup.workspace
 - id: client-hmr
   name: '@freddie/freddie-client-hmr'
 - id: file-upload
@@ -523,6 +556,8 @@
   name: '@freddie/freddie-client-ui-deliverables'
 - id: ui-workspace
   name: '@freddie/freddie-client-ui-workspace'
+- id: ui-superagent
+  name: '@freddie/freddie-client-ui-superagent'
 - id: ui-input-trigger
   name: '@freddie/freddie-client-ui-input-trigger'
 - id: ui-commands

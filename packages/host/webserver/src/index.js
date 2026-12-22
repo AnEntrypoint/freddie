@@ -198,14 +198,14 @@ class WebServer extends Service {
     return out
   }
 
-  collectIndexInjections() {
+  collectIndexInjections(request) {
     const table = []
-    this.ctx.emit('webserver/index-inject', table)
+    this.ctx.emit('webserver/index-inject', table, request)
     return table
   }
 
-  renderIndex(html) {
-    return this.applyIndexTaps(renderIndexInjections(html, this.collectIndexInjections()))
+  renderIndex(html, request) {
+    return this.applyIndexTaps(renderIndexInjections(html, this.collectIndexInjections(request)))
   }
 }
 

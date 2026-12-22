@@ -16,6 +16,7 @@ export const en = {
   'peer.prompt': 'Prompt',
   'peer.reply': 'Reply',
   'peer.noPrompt': 'No prompt yet',
+  'peer.backend': 'This peer runs {backend}',
   'status.running': 'Running',
   'status.idle': 'Idle',
   'status.errored': 'Errored',

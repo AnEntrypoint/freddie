@@ -4,7 +4,7 @@ Status: implemented
 
 ## Problem
 
-Freddie runs from a checkout (`pnpm freddie`) or an npm install. A user without Node 24, pnpm and a resolved 218-package workspace cannot run it, and a release page cannot offer one download per OS and architecture. The goal is one self-contained file per target (Linux, macOS and Windows on x64 and arm64) that boots the `headless` profile.
+Freddie runs from a checkout (`pnpm freddie`) or an npm install. A user without Node 24, pnpm and a resolved 218-package workspace cannot run it, and a release page cannot offer one download per OS and architecture. The goal is one self-contained file per target (Linux, macOS and Windows on x64 and arm64) that boots the `headless` and `web` profiles.
 
 Two single-file runtimes were considered. txiki.js (`tjs compile`) gives a 9.6 MB binary that starts in 15 ms, but Freddie reaches Node through the 24-module runtime adapter and a ledger that Freddie itself recorded when it carried a txiki runtime (removed in `f5329a7b`; `git show f5329a7b^` restores its Agent Notes). A Node single executable (SEA) is the Node binary with the bundle injected, so every Node API the adapter wraps is present.
 
@@ -21,19 +21,21 @@ How it works:
 
 - esbuild (0.28.2) and postject (1.0.0-alpha.6) install on demand into a temp directory, never into the workspace.
 - The entry (`scripts/binary/entry.js`) installs a runtime, replaces `ModuleLoader.fromInternal` with a static module map, and calls the same `main()` as `apps/cli/src/bin.js`.
-- The map has one lazy `import()` per plugin package that the `base`, `headless` and `agent-team-profile` bundle patches and the shipped agent presets name (92 modules); esbuild bundles each. The map's `hot: false` makes profile-boot disable the hmr row and the user-patch watchers.
+- The map has one lazy `import()` per plugin package that the `base`, `headless`, `web-app` and `agent-team-profile` bundle patches and the shipped agent presets name, plus the two directory pickers that `directory-picker-auto` chooses at run time; esbuild bundles each. The map's `hot: false` makes profile-boot disable the hmr row and the user-patch watchers.
 - Files the CLI reads relative to `import.meta.url` (`apps/cli/package.json`, the bundle manifests and `cordis.patch.yml`, the agent-preset tree) are embedded as text and served by `scripts/binary/vfs.js` through the runtime's `fs` and `fs/promises`. esbuild rewrites each file's `import.meta.url` to a virtual `file:///C:/$freddie/<repo path>` URL.
 - The two worker entries (`code-runtime-worker-thread`, `workflow-worker-thread`) are bundled separately; the runtime's `Worker` starts them from embedded source with `eval: true`. The build fails when a bundled module names a `worker.js` that is not listed.
 - `@freddie/freddie-typert-loader` is replaced by `scripts/binary/typert-loader.js`, which registers the same manifests from a build-time map instead of resolving `package.json` files.
+- The browser client is bundled by `scripts/binary/client.mjs`: it boots the web profile from the checkout, reads the served import map and boot graph, and lets esbuild fetch every module through them, so the page needs 13 requests instead of 862. The files are SEA assets (or files beside `freddie.cjs`), addressed through the virtual filesystem under `apps/web/`. The four source-serving plugins (`client-modules`, `client-css-manifest`, `client-vendor-modules`, `client-hmr`) are replaced: one stub publishes the boot graph of the mounted plugins, the others do nothing. A client import whose name is computed at run time cannot be bundled, so `api-remotes` names its two optional contributions literally.
+- `--script <directory>` writes `freddie.cjs`, the client files, and `node-pty` and `sharp` for `--target` and `--arch` instead of an executable. Ripgrep then comes from `PATH`. The browser Linux machine of thebird uses this form for arm64.
 - ripgrep is embedded as a SEA asset and extracted to the temp directory on first use (`stubs/ripgrep.js`); the build takes the host platform's `@vscode/ripgrep` binary or `--ripgrep`.
 - `sharp` and `node-pty` resolve to stubs that throw a named error when called. Session search uses the embedded Node's `node:sqlite`.
 - `apps/cli/src/main.js` exports `main()` so the launcher has one implementation.
 
 What the binary does not support:
 
-- Image attachments (sharp) and PTY sessions (node-pty): each fails with the stub's error at use.
+- Image attachments (sharp) and PTY sessions (node-pty) in the single file: each fails with the stub's error at use. The `--script` form has both.
 - The `landlock-run` launcher is not embedded, and no landlock prebuild exists in this checkout, so on a host without bubblewrap (Linux) or `sandbox-exec` (macOS) the default `workspace-write` mode refuses `bash` exactly as the Node run does; `FREDDIE_PERMISSION_MODE=danger-full-access` runs it. Windows has no sandbox backend.
-- The `web` profile and `freddie plugin`: the web bundle needs the browser assets, and out-of-tree profile plugins cannot resolve against a static map (a name missing from the map fails with `no module bundled for <name>`).
+- `freddie plugin`, client hot reload and opening the default browser (the URL is printed instead): out-of-tree profile plugins cannot resolve against a static map (a name missing from the map fails with `no module bundled for <name>`).
 - Code Mode `run_code` needs `module.stripTypeScriptTypes`, which the embedded Node provides; it prints Node's experimental warning on stderr.
 
 ## Alternatives considered

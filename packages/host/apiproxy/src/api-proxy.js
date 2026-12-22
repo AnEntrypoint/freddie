@@ -1273,6 +1273,8 @@ export function createApiProxy(ctx, defaults) {
     const found = await agentFor(sessionId)
     if ('error' in found) return { refused: err(request, found.error) }
     const agent = found.agent
+    const engine = await agent.engine()
+    if (engine.route !== undefined) return { agent, engine }
     const selection = selectionFor(agent).current
     if (!routeServed(selection.provider)) {
       return {
@@ -1283,7 +1285,7 @@ export function createApiProxy(ctx, defaults) {
         }),
       }
     }
-    return { agent }
+    return { agent, engine }
   }
 
   function settingsAbsent() {
@@ -1637,6 +1639,11 @@ export function createApiProxy(ctx, defaults) {
         if (refused !== undefined) return refused
         const found = await agentFor(sessionId)
         if ('error' in found) return err(request, found.error)
+        const { route } = await found.agent.engine()
+        if (route !== undefined) {
+          const model = { id: route.model, name: `${route.provider} ${route.model}` }
+          return ok(request, { current: { ...route }, routable: true, groups: [{ id: route.provider, name: route.provider, models: [model] }], failures: [] })
+        }
         const current = selectionFor(found.agent).current
         const { groups, failures } = await buildModelCatalog(ctx)
         const routable = routeServed(current.provider)
@@ -1835,7 +1842,7 @@ export function createApiProxy(ctx, defaults) {
         }
         const resolved = await turnAgentFor(request, sessionId)
         if ('refused' in resolved) return resolved.refused
-        const agent = resolved.agent
+        const { agent, engine } = resolved
         const source = {
           kind: 'user',
           rpcId: request.rpcId,
@@ -1845,9 +1852,9 @@ export function createApiProxy(ctx, defaults) {
         const admit = async () => {
           try {
             if (hasImage) {
-              const current = selectionFor(agent).current
-              const modelInfo = await ctx.llm.resolveModelInfo(current.provider, current.model)
-              if (modelInfo.inputModalities !== undefined && !modelInfo.inputModalities.includes('image')) {
+              const current = engine.route ?? selectionFor(agent).current
+              const { inputModalities } = engine.route === undefined ? await ctx.llm.resolveModelInfo(current.provider, current.model) : engine
+              if (inputModalities !== undefined && !inputModalities.includes('image')) {
                 return err(request, {
                   code: 'attachment-error',
                   message: `Model "${current.model}" does not support image input.`,
@@ -2483,14 +2490,15 @@ export function createApiProxy(ctx, defaults) {
         const presets = ctx.get('agentPresets')
         if (presets === undefined) return ok(request, { presets: [], authorable: false, hasDocument: false })
         const defaultId = presets.defaultId
+        const problems = new Map((await ctx.get('harnesses')?.list() ?? []).map(harness => [harness.name, harness.problem]))
         return ok(request, {
-          presets: (await presets.list()).map(preset => ({
-            id: preset.id,
-            trust: preset.trust,
-            isDefault: preset.id === defaultId,
-            ...preset.name === undefined ? {} : { name: preset.name },
-            ...preset.description === undefined ? {} : { description: preset.description },
-            ...preset.broken === undefined ? {} : { broken: preset.broken },
+          presets: (await presets.list()).map(({ id, trust, name, description, broken = problems.get(id) }) => ({
+            id,
+            trust,
+            isDefault: id === defaultId,
+            ...name === undefined ? {} : { name },
+            ...description === undefined ? {} : { description },
+            ...broken === undefined ? {} : { broken },
           })),
           authorable: presets.authorable,
           hasDocument: canOpenPaths(),

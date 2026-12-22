@@ -173,11 +173,8 @@ export class AbstractApiClient {
   }
 
   async postJson(path, body, signal, timeoutPolicy = 'default') {
-    const requestSignal = timeoutPolicy === 'default'
-      ? signal === undefined
-        ? AbortSignal.timeout(this.timeoutMs)
-        : AbortSignal.any([AbortSignal.timeout(this.timeoutMs), signal])
-      : signal
+    const limits = [signal, ...(timeoutPolicy === 'default' && this.timeoutMs !== null ? [AbortSignal.timeout(this.timeoutMs)] : [])].filter(limit => limit !== undefined)
+    const requestSignal = limits.length > 1 ? AbortSignal.any(limits) : limits[0]
     const response = await this.doFetch(new URL(path, this.resolveBase()), {
       method: 'POST',
       headers: { 'content-type': 'application/json' },

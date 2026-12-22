@@ -16,6 +16,7 @@ function webCommand() {
     .option('--host <host>', 'bind host')
     .option('--no-open', 'do not open the Web UI in the default browser')
     .option('--port <port>', 'listen port; pass 0 to let the OS pick a free one')
+    .option('--workspace <directory>', 'register this directory as a workspace')
     .option('--trusted-host <authority...>', 'extra authority the /api browser-trust fence accepts (host or host:port; repeatable)')
     .addHelpText('after', `
 Examples:
@@ -39,6 +40,7 @@ export function apply(ctx) {
       openBrowser: options.open,
       ...options.host !== undefined && { host: options.host },
       ...options.port !== undefined && { port: Number(options.port) },
+      ...options.workspace !== undefined && { workspace: options.workspace },
       trustedHosts: options.trustedHost ?? [],
     })
   })

@@ -4,7 +4,7 @@ export const VIRTUAL_ROOT_URL = 'file:///C:/$freddie/'
 
 const VIRTUAL = /^[\\/]?C:[\\/]\$freddie(?:[\\/](.*))?$/i
 
-export function createVfs(files) {
+export function createVfs(files, external) {
   const directories = new Set([''])
   for (const key of Object.keys(files)) {
     for (let at = key.lastIndexOf('/'); at > 0; at = key.lastIndexOf('/', at - 1)) directories.add(key.slice(0, at))
@@ -19,12 +19,13 @@ export function createVfs(files) {
     new Error(`ENOENT: no such file or directory, ${syscall} '${path}'`),
     { code: 'ENOENT', errno: -2, syscall, path },
   )
+  const bytesOf = key => (files[key] === null ? external(key) : Buffer.from(files[key]))
   const stat = (path, syscall) => {
     const key = keyOf(path)
     const kind = kindOf(key)
     if (kind === undefined) throw missing(syscall, path)
     return {
-      size: kind === 'file' ? Buffer.byteLength(files[key]) : 0,
+      size: kind === 'file' ? bytesOf(key).length : 0,
       mtimeMs: 0,
       mtime: new Date(0),
       mode: kind === 'file' ? 0o100444 : 0o40555,
@@ -37,7 +38,7 @@ export function createVfs(files) {
     const key = keyOf(path)
     if (kindOf(key) !== 'file') throw missing('open', path)
     const encoding = typeof options === 'string' ? options : options?.encoding
-    return encoding === undefined || encoding === null ? Buffer.from(files[key]) : files[key]
+    return encoding === undefined || encoding === null ? bytesOf(key) : bytesOf(key).toString(encoding)
   }
   const list = (path, options) => {
     const key = keyOf(path)
@@ -74,6 +75,10 @@ export function createVfs(files) {
     readdir: async (path, options) => list(path, options),
     realpath: async path => path,
     access: async path => access(path),
+    open: async (path) => {
+      if (kindOf(keyOf(path)) === undefined) throw missing('open', path)
+      return { stat: async () => stat(path, 'fstat'), readFile: async options => read(path, options), close: async () => undefined }
+    },
   }
   const overlay = (real, table, targetIndex = 0) => {
     const wrapped = { ...real }

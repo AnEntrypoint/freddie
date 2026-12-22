@@ -290,6 +290,15 @@
         "src/brand.js"
       ]
     },
+    "packages/browser-use/browser-use-agent-browser": {
+      "entries": {
+        ".": "src/index.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/index.js"
+      ]
+    },
     "packages/bundle/agent-team-profile": {
       "entries": {
         ".": "src/index.js"
@@ -1049,6 +1058,15 @@
         "src/brand.js"
       ]
     },
+    "packages/computer-use/computer-use-agent-desktop": {
+      "entries": {
+        ".": "src/index.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/index.js"
+      ]
+    },
     "packages/context/agent-instructions": {
       "entries": {
         ".": "src/index.js"
@@ -1141,6 +1159,7 @@
         "src/inbox.js",
         "src/consumed-work.js",
         "src/model-selection.js",
+        "src/recorder.js",
         "src/runtime-types.js"
       ]
     },
@@ -1471,6 +1490,51 @@
       "srcWildcard": true,
       "files": [
         "src/index.js"
+      ]
+    },
+    "packages/harness/agent-harness": {
+      "entries": {
+        ".": "src/index.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/*.js"
+      ]
+    },
+    "packages/harness/harness": {
+      "entries": {
+        ".": "src/index.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/*.js"
+      ]
+    },
+    "packages/harness/harness-acp": {
+      "entries": {
+        ".": "src/index.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/*.js"
+      ]
+    },
+    "packages/harness/harness-claude": {
+      "entries": {
+        ".": "src/index.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/*.js"
+      ]
+    },
+    "packages/harness/harness-codex": {
+      "entries": {
+        ".": "src/index.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/*.js"
       ]
     },
     "packages/host/apiproxy": {
@@ -2124,6 +2188,15 @@
       ]
     },
     "packages/subagent/tool-subagent-report": {
+      "entries": {
+        ".": "src/index.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/index.js"
+      ]
+    },
+    "packages/subprocess/command-tool": {
       "entries": {
         ".": "src/index.js"
       },

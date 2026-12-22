@@ -2,7 +2,7 @@ import z from '@freddie/schemastery'
 import { toFetchHandler } from '@freddie/freddie-host-apiproxy'
 import { API_PATH, HOST_EVENTS_PATH, MUX_EVENTS_PATH } from './api-path.js'
 import { bridge, DEFAULT_MAX_REQUEST_BODY_BYTES } from './http-bridge.js'
-import { assertTrustedAuthority, isTrustedApiRequest } from './api-request-trust.js'
+import { assertTrustedAuthority, isLoopbackRequest, isTrustedApiRequest } from './api-request-trust.js'
 import { HostConnectionService } from './rpc-host.js'
 import { rejectWebSocketUpgrade, WebSocketDownlinks } from './websocket-downlink.js'
 
@@ -232,6 +232,9 @@ export function apply(ctx, config) {
     },
   }
   ctx.effect(() => ctx.webServer.register(route), 'client-connection: /api route')
+  ctx.on('webserver/index-inject', (table, request) => {
+    table.push({ kind: 'global', name: '__FREDDIE_HOST_IS_LOOPBACK__', value: isLoopbackRequest(request) })
+  })
   ctx.inject(['apiProxy'], (apiCtx) => {
     assertImageBodyCapacity(apiCtx, maxRequestBodyBytes)
     const downlinks = new WebSocketDownlinks(apiCtx.apiProxy)
