@@ -29,7 +29,7 @@ This table connects model-visible tool names to the plugin package and service s
 | `@freddie/freddie-tool-goal` | `create_goal`, `get_goal`, `update_goal` | `ctx.tools`, `ctx.agents`, `ctx.goals`, `ctx.systemPrompt`, `a calling Agent in an authorized open turn` | `tool/call`, `goal/change for mutations`, `tool/result` | - | create, edit, pause, and resume require direct-human root authority; complete and blocked also accept the exact current goal round. The default blocked lower bound is three admitted rounds. |
 | `@freddie/freddie-tool-ralph` | `ralph` | `ctx.tools`, `ctx.workflowEngine`, `ctx.subagents`, `ctx.systemPrompt`, `a calling Agent (exec.agent parents every fresh round)` | `tool/call`, `tool/result`, `workflow and child session events during execution` | - | A fixed foreground workflow starts one fresh structured child per round; the model selects only the immutable objective and an optional round cap. |
 | `@freddie/freddie-tool-skill` | `skill` | `ctx.tools`, `ctx.agents`, `ctx.skills` | `tool/call`, `tool/result`, `user/message replacement catalogs via agent.inject()` | - | - |
-| `@freddie/freddie-tool-superagent` | `cycle`, `instruct`, `journal`, `list_projects`, `start`, `status`, `stop` | `ctx.tools`, `ctx.systemPrompt`, `ctx.superagent`, `a calling Agent as the root chat` | `tool/call`, `peer session events (superagent/peer, a relay user/message per instruct)`, `tool/result` | - | Mounted only by the `superagent` preset. Names, descriptions and input schemas come from gm-lib's `SUPERAGENT_TOOLS`; every peer is a Freddie session. |
+| `@freddie/freddie-tool-superagent` | `cycle`, `instruct`, `journal`, `list_conversations`, `list_projects`, `start`, `status`, `stop` | `ctx.tools`, `ctx.systemPrompt`, `ctx.superagent`, `a calling Agent as the root chat` | `tool/call`, `peer session events (superagent/peer, a relay user/message per instruct)`, `tool/result` | - | Mounted only by the `superagent` preset. Names, descriptions and input schemas come from gm-lib's `SUPERAGENT_TOOLS`; every peer is a Freddie session. |
 | `@freddie/freddie-tool-session-query` | `session_event_read`, `session_event_search`, `session_event_trace`, `session_search`, `session_trace` | `ctx.tools`, `ctx.systemPrompt`, `ctx.sessionQuery`, `a calling Agent for workspace authority` | `tool/call`, `tool/result` | - | The five read-only tools hide provider cursors and authorize every result from the immutable calling agent session. The package is mounted by default (base host row; every Web preset except `minimal`) together with the generic timeout and spill policies that enforce deadlines and bound inline output. |
 | `@freddie/freddie-tool-subagent` | `subagent` | `ctx.tools`, `ctx.subagents`, `ctx.systemPrompt` | `tool/call`, `tool/result`, `child session events through the chosen provider` | `subagent`, `subagent_fork` | The registered tool name is the load-time `toolName` config (default `subagent`); the schema above is that default. The shipped compositions load this package once per subagent backend, so the model additionally sees `subagent_fork` bound to the fork backend. Each instance's description, `run_in_background` parameter, and system-prompt policy follow its own `backgroundMode` and `enableRunInBackground`, so the two shipped schemas are not identical: `subagent` is `continuable` and defaults omitted calls to background with automatic settlement delivery, while `subagent_fork` stays `one-shot` and defaults them to foreground — see `packages/bundle/base/cordis.patch.yml`. |
 | `@freddie/freddie-tool-subagent-control` | `close_agent`, `interrupt_agent`, `list_agents`, `send_message` | `ctx.tools`, `ctx.subagents`, `ctx.agents and ctx.sessionProjections (list_agents only)` | `tool/call`, `tool/result`, `child session events through ctx.subagents` | - | The globally named control tools over continuable background subagents: provider-bound `tool-subagent` instances register distinct delegation tools, while this package registers `send_message`, `close_agent` and `interrupt_agent` once, plus `list_agents` from its separately loaded `/list-agents` plugin (whose catalog rows use the sessionProjections and live Agent registries). |
@@ -1750,6 +1750,10 @@ Send a prompt to a peer, resume its saved session and wait for the turn to end; 
     },
     "prompt": {
       "type": "string"
+    },
+    "wait": {
+      "type": "boolean",
+      "description": "false: return at once; the final reply comes as a message when the turn ends. Default true."
     }
   },
   "required": [
@@ -1780,6 +1784,31 @@ Read the last entries of a peer journal.
 }
 ```
 
+### `list_conversations`
+
+List the conversations that an outside backend saved in a project folder, newest first.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "dir": {
+      "type": "string"
+    },
+    "backend": {
+      "type": "string"
+    },
+    "count": {
+      "type": "integer"
+    }
+  },
+  "required": [
+    "dir",
+    "backend"
+  ]
+}
+```
+
 ### `list_projects`
 
 List the registered peers and the project folders beside the workspace.
@@ -1804,6 +1833,14 @@ Register a peer: a project folder that its own saved session belongs to.
     },
     "dir": {
       "type": "string"
+    },
+    "backend": {
+      "type": "string",
+      "description": "The agent that does the work: a backend name from list_projects. Without it the peer is a Freddie session."
+    },
+    "conversation": {
+      "type": "string",
+      "description": "Id of a saved conversation of that backend, from list_conversations, to continue."
     }
   },
   "required": [
@@ -1848,7 +1885,7 @@ Stop the running turn of a peer by its recorded process.
 
 Source: [`packages/superagent/tool-superagent/src/index.js`](../packages/superagent/tool-superagent/src/index.js)
 
-The schemas and descriptions are the portable `SUPERAGENT_TOOLS` table of gm-lib; the package adds output schemas, renderers and call presenters. Only sessions started with the `superagent` preset see these tools. Each peer is a Freddie session; `stop` cancels the peer's turn and `cycle` returns peers plus host memory.
+The schemas and descriptions are the portable `SUPERAGENT_TOOLS` table of gm-lib; the package adds `list_conversations`, the inputs `backend`, `conversation` and `wait`, output schemas, renderers and call presenters. Only sessions started with the `superagent` preset see these tools. Each peer is a Freddie session; `stop` cancels the peer's turn and `cycle` returns peers plus host memory.
 
 <a id="freddie-tool-todo"></a>
 

@@ -352,6 +352,28 @@
     - id: fs-sandbox
       name: '@freddie/freddie-fs-sandbox'
 
+    - id: harnesses
+      name: '@freddie/freddie-harness'
+
+    - id: harness-claude
+      name: '@freddie/freddie-harness-claude'
+
+    - id: harness-codex
+      name: '@freddie/freddie-harness-codex'
+
+    - id: harness-opencode
+      name: '@freddie/freddie-harness-acp'
+      config:
+        name: opencode
+        title: opencode
+        command: [opencode, acp]
+        passEnv: [OPENCODE_API_KEY, ANTHROPIC_API_KEY, OPENAI_API_KEY, OPENROUTER_API_KEY, GEMINI_API_KEY]
+        sandboxEnv:
+          read-only:
+            OPENCODE_PERMISSION: '{"edit":"ask","bash":"ask","webfetch":"ask","external_directory":"ask"}'
+          workspace-write:
+            OPENCODE_PERMISSION: '{"edit":"allow","bash":"ask","external_directory":"ask"}'
+
     - id: agent-gm
       name: '@freddie/freddie-agent-gm'
       config:

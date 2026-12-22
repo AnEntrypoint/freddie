@@ -80,6 +80,12 @@ interface Agent {
   cancel(cause: AgentCancelCause, options?: CancelOptions): void
 
   /**
+   * The engine that runs this agent's steps, from the `agent/engine` waterfall.
+   * @returns the engine in force now.
+   */
+  engine(): Promise<AgentEngine>
+
+  /**
    * Resolve after the current whole-agent activity reaches quiescence. This
    * follows replacement work started before the observed driver retires,
    * but does not identify the settlement of any particular message.
@@ -764,6 +770,28 @@ An agent left the registry; AgentLoop emits this after driver quiescence and sco
  * @mode emit
  */
 'agent/disposed'(this: Scoped<Agent>, payload: { agent: Agent }): void
+```
+
+Types: [Scoped](scope.md)
+
+Source: [`packages/core/agent/src/runtime-types.js`](../../packages/core/agent/src/runtime-types.js)
+
+<a id="agentengine--waterfall"></a>
+
+#### `agent/engine` — waterfall
+
+Choose the engine that runs the steps of this agent. Calling `next()` keeps the default engine.
+
+```ts cordis-catalog
+/**
+ * Choose the engine that runs the steps of this agent. Calling `next()` keeps
+ * the default engine, `ctx.agentEngine`. An engine with a `route` owns its
+ * model, prompt and tools.
+ * @param payload.agent - the agent whose steps the engine runs.
+ * Scope-filtered dispatch (`@freddie/freddie-scope`): agent-scoped listeners receive only that agent.
+ * @mode waterfall
+ */
+'agent/engine'(this: Scoped<Agent>, payload: { agent: Agent }, next: () => Promise<AgentEngine>): Promise<AgentEngine>
 ```
 
 Types: [Scoped](scope.md)

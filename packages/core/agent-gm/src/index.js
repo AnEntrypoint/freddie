@@ -7,7 +7,6 @@ import { idleTimeout, thinkingOff } from './transport.js'
 
 export { GmEngine, usageOf } from './engine.js'
 export { toGmMessages, toGmTools } from './messages.js'
-export { MessageRecorder } from './recorder.js'
 export { GmRoutes } from './routes.js'
 export { GmSessions, eventsOfGmMessages, gmMessagesOf } from './sessions.js'
 export { idleTimeout, thinkingOff } from './transport.js'

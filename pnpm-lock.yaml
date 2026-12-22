@@ -62,6 +62,9 @@ importers:
       '@freddie/freddie-agent-gm':
         specifier: '*'
         version: link:../../packages/core/agent-gm
+      '@freddie/freddie-agent-harness':
+        specifier: '*'
+        version: link:../../packages/harness/agent-harness
       '@freddie/freddie-agent-instructions':
         specifier: '*'
         version: link:../../packages/context/agent-instructions
@@ -974,6 +977,18 @@ importers:
       '@freddie/freddie-goal-round-driver':
         specifier: '*'
         version: link:../../goal/goal-round-driver
+      '@freddie/freddie-harness':
+        specifier: '*'
+        version: link:../../harness/harness
+      '@freddie/freddie-harness-acp':
+        specifier: '*'
+        version: link:../../harness/harness-acp
+      '@freddie/freddie-harness-claude':
+        specifier: '*'
+        version: link:../../harness/harness-claude
+      '@freddie/freddie-harness-codex':
+        specifier: '*'
+        version: link:../../harness/harness-codex
       '@freddie/freddie-jobs-local':
         specifier: '*'
         version: link:../../jobs/jobs-local
@@ -3562,6 +3577,9 @@ importers:
       '@freddie/freddie-llm':
         specifier: '*'
         version: link:../../llm/llm
+      '@freddie/freddie-runtime-node':
+        specifier: '*'
+        version: link:../../util/runtime-node
       '@freddie/freddie-scope':
         specifier: '*'
         version: link:../scope
@@ -3609,6 +3627,9 @@ importers:
       '@freddie/cordis':
         specifier: '*'
         version: link:../../../framework/cordis
+      '@freddie/freddie-agent':
+        specifier: '*'
+        version: link:../agent
       '@freddie/freddie-agent-loop':
         specifier: '*'
         version: link:../agent-loop
@@ -4494,6 +4515,92 @@ importers:
       '@freddie/freddie-tools':
         specifier: '*'
         version: link:../../core/tools
+
+  packages/harness/agent-harness:
+    dependencies:
+      '@freddie/schemastery':
+        specifier: link:../../../framework/schemastery
+        version: link:../../../framework/schemastery
+    devDependencies:
+      '@freddie/cordis':
+        specifier: '*'
+        version: link:../../../framework/cordis
+      '@freddie/freddie-agent':
+        specifier: '*'
+        version: link:../../core/agent
+      '@freddie/freddie-harness':
+        specifier: '*'
+        version: link:../harness
+      '@freddie/freddie-llm':
+        specifier: '*'
+        version: link:../../llm/llm
+      '@freddie/freddie-sandbox':
+        specifier: '*'
+        version: link:../../sandbox/sandbox
+      '@freddie/freddie-session':
+        specifier: '*'
+        version: link:../../core/session
+
+  packages/harness/harness:
+    dependencies:
+      '@freddie/freddie-runtime':
+        specifier: '*'
+        version: link:../../util/runtime
+      '@freddie/schemastery':
+        specifier: link:../../../framework/schemastery
+        version: link:../../../framework/schemastery
+    devDependencies:
+      '@freddie/cordis':
+        specifier: '*'
+        version: link:../../../framework/cordis
+      '@freddie/freddie-session':
+        specifier: '*'
+        version: link:../../core/session
+      '@freddie/freddie-subprocess':
+        specifier: '*'
+        version: link:../../subprocess/subprocess
+
+  packages/harness/harness-acp:
+    dependencies:
+      '@freddie/schemastery':
+        specifier: link:../../../framework/schemastery
+        version: link:../../../framework/schemastery
+    devDependencies:
+      '@freddie/cordis':
+        specifier: '*'
+        version: link:../../../framework/cordis
+      '@freddie/freddie-harness':
+        specifier: '*'
+        version: link:../harness
+
+  packages/harness/harness-claude:
+    dependencies:
+      '@freddie/freddie-runtime':
+        specifier: '*'
+        version: link:../../util/runtime
+      '@freddie/schemastery':
+        specifier: link:../../../framework/schemastery
+        version: link:../../../framework/schemastery
+    devDependencies:
+      '@freddie/cordis':
+        specifier: '*'
+        version: link:../../../framework/cordis
+      '@freddie/freddie-harness':
+        specifier: '*'
+        version: link:../harness
+
+  packages/harness/harness-codex:
+    dependencies:
+      '@freddie/schemastery':
+        specifier: link:../../../framework/schemastery
+        version: link:../../../framework/schemastery
+    devDependencies:
+      '@freddie/cordis':
+        specifier: '*'
+        version: link:../../../framework/cordis
+      '@freddie/freddie-harness':
+        specifier: '*'
+        version: link:../harness
 
   packages/host/apiproxy:
     dependencies:
@@ -6459,6 +6566,9 @@ importers:
       '@freddie/freddie-agent':
         specifier: '*'
         version: link:../../core/agent
+      '@freddie/freddie-harness':
+        specifier: '*'
+        version: link:../../harness/harness
       '@freddie/freddie-llm':
         specifier: '*'
         version: link:../../llm/llm

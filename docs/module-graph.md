@@ -32,6 +32,17 @@ flowchart TD
     pkg_system_prompt["system-prompt"]
     pkg_tools["tools"]
   end
+  subgraph group_harness["packages/harness"]
+    pkg_agent_harness["agent-harness"]
+    pkg_harness["harness"]
+    pkg_harness_acp["harness-acp"]
+    pkg_harness_claude["harness-claude"]
+    pkg_harness_codex["harness-codex"]
+  end
+  subgraph group_superagent["packages/superagent"]
+    pkg_superagent["superagent"]
+    pkg_tool_superagent["tool-superagent"]
+  end
   subgraph group_goal["packages/goal"]
     pkg_command_goal["command-goal"]
     pkg_goal["goal"]
@@ -411,6 +422,24 @@ flowchart TD
   pkg_shell --> pkg_subprocess
   pkg_terminal --> pkg_agent
   pkg_terminal --> pkg_brand
+  pkg_harness --> pkg_session
+  pkg_harness --> pkg_subprocess
+  pkg_harness_acp --> pkg_harness
+  pkg_harness_claude --> pkg_harness
+  pkg_harness_codex --> pkg_harness
+  pkg_agent_harness --> pkg_agent
+  pkg_agent_harness --> pkg_harness
+  pkg_agent_harness --> pkg_llm
+  pkg_agent_harness --> pkg_sandbox
+  pkg_agent_harness --> pkg_session
+  pkg_superagent --> pkg_agent
+  pkg_superagent --> pkg_harness
+  pkg_superagent --> pkg_llm
+  pkg_superagent --> pkg_session
+  pkg_superagent --> pkg_session_projection
+  pkg_tool_superagent --> pkg_superagent
+  pkg_tool_superagent --> pkg_system_prompt
+  pkg_tool_superagent --> pkg_tools
   pkg_workflow --> pkg_agent
   pkg_workflow --> pkg_brand
   pkg_workflow --> pkg_llm

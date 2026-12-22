@@ -25,6 +25,7 @@
   "license": "MIT",
   "peerDependencies": {
     "@freddie/cordis": "*",
+    "@freddie/freddie-agent": "*",
     "@freddie/freddie-agent-loop": "*",
     "@freddie/freddie-credentials": "*",
     "@freddie/freddie-llm": "*",
@@ -36,6 +37,7 @@
   },
   "devDependencies": {
     "@freddie/cordis": "*",
+    "@freddie/freddie-agent": "*",
     "@freddie/freddie-agent-loop": "*",
     "@freddie/freddie-credentials": "*",
     "@freddie/freddie-llm": "*",

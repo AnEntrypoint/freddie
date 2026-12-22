@@ -230,6 +230,7 @@ class FreddieSuperagentTree extends HTMLElement {
         style: '--depth: 1',
         role: 'treeitem',
         'data-superagent-node': 'project',
+        'data-superagent-backend': project.backend,
         'data-node-id': project.id,
         'aria-selected': String(selected),
         tabindex: '0',
@@ -240,6 +241,7 @@ class FreddieSuperagentTree extends HTMLElement {
         this.#chevron(project.id, expandable, expanded, t),
         h(StateDot, { state: dotState(project) }),
         h('span', { class: css.name }, project.name),
+        h('span', { class: css.badgeQuiet, title: t('peer.backend', { backend: project.backend }) }, project.backend),
         project.runningSubagents > 0
           ? h('span', { class: css.badge }, t('counts.running', { n: project.runningSubagents }))
           : expandable

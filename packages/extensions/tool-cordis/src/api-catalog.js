@@ -2270,6 +2270,14 @@ export const EVENT_API = [
     parameters: [{ name: 'payload', description: '.agent - the exact agent removed from the registry. Scope-filtered dispatch (`@freddie/freddie-scope`): agent-scoped listeners receive only that agent.' }],
   },
   {
+    name: 'agent/engine',
+    mode: 'waterfall',
+    signature: '\'agent/engine\'(this: Scoped<Agent>, payload: { agent: Agent }, next: () => Promise<AgentEngine>): Promise<AgentEngine>',
+    summary: 'Choose the engine that runs the steps of this agent.',
+    description: 'Choose the engine that runs the steps of this agent. Calling `next()` keeps the default engine, `ctx.agentEngine`. An engine with a `route` owns its model, prompt and tools.',
+    parameters: [{ name: 'payload', description: '.agent - the agent whose steps the engine runs. Scope-filtered dispatch (`@freddie/freddie-scope`): agent-scoped listeners receive only that agent.' }],
+  },
+  {
     name: 'agent/error',
     mode: 'emit',
     signature: '\'agent/error\'(this: Scoped<Agent>, payload: { agent: Agent; turn: number; step: number; error: unknown }): void',
@@ -2710,11 +2718,15 @@ export const TYPE_API = [
   },
   {
     name: 'Agent',
-    declaration: 'export interface Agent {\n    readonly id: SessionId;\n    readonly options: AgentOptions;\n    readonly session: Session;\n    readonly inbox: Inbox;\n    readonly status: AgentStatus;\n    readonly ctx: Context;\n    cancel(cause: AgentCancelCause, options?: CancelOptions): void;\n    whenIdle(): Promise<void>;\n    runMaintenance<T>(task: (signal: AbortSignal) => Promise<T>): Promise<T>;\n    send(message: UserMessage, target: InboxTarget, wakeup: boolean): void;\n    followup(message: UserMessage): void;\n    steer(message: UserMessage): void;\n    inject(message: UserMessage): void;\n}',
+    declaration: 'export interface Agent {\n    readonly id: SessionId;\n    readonly options: AgentOptions;\n    readonly session: Session;\n    readonly inbox: Inbox;\n    readonly status: AgentStatus;\n    readonly ctx: Context;\n    cancel(cause: AgentCancelCause, options?: CancelOptions): void;\n    engine(): Promise<AgentEngine>;\n    whenIdle(): Promise<void>;\n    runMaintenance<T>(task: (signal: AbortSignal) => Promise<T>): Promise<T>;\n    send(message: UserMessage, target: InboxTarget, wakeup: boolean): void;\n    followup(message: UserMessage): void;\n    steer(message: UserMessage): void;\n    inject(message: UserMessage): void;\n}',
   },
   {
     name: 'AgentCancelCause',
     declaration: 'export type AgentCancelCause = {\n    readonly kind: \'user\';\n} | {\n    readonly kind: \'parent\';\n} | {\n    readonly kind: \'hook\';\n    readonly reason: string;\n} | {\n    readonly kind: \'disposed\';\n};',
+  },
+  {
+    name: 'AgentEngine',
+    declaration: 'export interface AgentEngine {\n    readonly route?: {\n        provider: string;\n        model: string;\n    };\n    readonly inputModalities?: readonly string[];\n    step(request: AgentEngineStep): Promise<{\n        kind: \'completed\' | \'max-tokens\' | \'blocked\';\n    }>;\n}',
   },
   {
     name: 'AgentFactory',

@@ -10,6 +10,7 @@ export * from './types.js'
 export * from './inbox.js'
 export * from './consumed-work.js'
 export * from './model-selection.js'
+export * from './recorder.js'
 export { agentCarrier, agentEvents, assembleContextFor, emitAgentEvent } from './dispatch.js'
 
 const NO_FACTORY_MESSAGE = 'no agent factory registered (load an agent-loop plugin and an agentEngine provider such as agent-gm)'

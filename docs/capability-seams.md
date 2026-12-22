@@ -95,6 +95,13 @@ flowchart LR
   svc_agentLoop["ctx.agentLoop<br/>Concrete loop driver"]
   pkg_goal["goal"]
   svc_goals["ctx.goals<br/>Same-session goal domain"]
+  pkg_harness["harness"]
+  svc_harnesses["ctx.harnesses<br/>Other coding agents that run turns"]
+  pkg_harness_claude["harness-claude"]
+  pkg_harness_codex["harness-codex"]
+  pkg_harness_acp["harness-acp"]
+  pkg_agent_harness["agent-harness"]
+  pkg_superagent["superagent"]
   pkg_subprocess["subprocess"]
   svc_subprocess["ctx.subprocess<br/>Subprocess seam"]
   pkg_subprocess_local["subprocess-local"]
@@ -194,6 +201,12 @@ flowchart LR
   pkg_fs_local --> svc_fs
   pkg_fs_sandbox --> svc_fs
   pkg_goal --> svc_goals
+  pkg_harness --> svc_harnesses
+  pkg_harness_claude --> svc_harnesses
+  pkg_harness_codex --> svc_harnesses
+  pkg_harness_acp --> svc_harnesses
+  svc_harnesses --> pkg_agent_harness
+  svc_harnesses --> pkg_superagent
   pkg_jobs --> svc_jobs
   pkg_jobs_local --> svc_jobs
   pkg_llm --> svc_llm
@@ -364,6 +377,7 @@ flowchart LR
 | `ctx.subprocess` | `seam` | [`subprocess`](../packages/subprocess/subprocess) | [`subprocess-local`](../packages/subprocess/subprocess-local) | [`bash-local`](../packages/shell/bash-local), [`bash-sandbox`](../packages/shell/bash-sandbox), [`terminal-bash`](../packages/terminal/terminal-bash), [`command-tool`](../packages/subprocess/command-tool) | - | The bash executors and the PTY shell backend spawn through ctx.subprocess; the service owns process coordinates, tree/session lifetime, stdio dispositions, terminal mechanics, and kill escalation. |
 | `ctx.computerUse` | `seam` | [`computer-use`](../packages/computer-use/computer-use) | [`computer-use-agent-desktop`](../packages/computer-use/computer-use-agent-desktop) | - | - | Exclusive provider slot; the provider registers its own model-facing tool. |
 | `ctx.browserUse` | `seam` | [`browser-use`](../packages/browser-use/browser-use) | [`browser-use-agent-browser`](../packages/browser-use/browser-use-agent-browser) | - | - | Exclusive provider slot; the provider registers its own model-facing tool. |
+| `ctx.harnesses` | `seam` | [`harness`](../packages/harness/harness) | [`harness-claude`](../packages/harness/harness-claude), [`harness-codex`](../packages/harness/harness-codex), [`harness-acp`](../packages/harness/harness-acp) | [`agent-harness`](../packages/harness/agent-harness), [`superagent`](../packages/superagent/superagent) | - | Named-provider registry: `agent-harness` runs the turns of one session in one harness through `agent/engine`, and the superagent service offers every harness as a backend of its peers. |
 | `ctx.shell` | `seam` | [`shell`](../packages/shell/shell) | [`bash-local`](../packages/shell/bash-local), [`bash-sandbox`](../packages/shell/bash-sandbox) | [`tool-bash`](../packages/shell/tool-bash) | - | The model-facing shell tools consume this seam; sandboxed or remote executors replace bash-local without touching them. |
 | `ctx.shellEnv` | `core` | [`shell-env`](../packages/shell/shell-env) | - | [`tool-bash`](../packages/shell/tool-bash) | - | Plugins declare effect-scoped FREDDIE_* facts; each shell tool collects one trusted snapshot per execution and its executor rebuilds the namespace. |
 | `ctx.terminals` | `seam` | [`terminal`](../packages/terminal/terminal) | [`terminal-bash`](../packages/terminal/terminal-bash) | - | - | The registry owns exact-Agent session identity and cleanup; backends own terminal mechanics. |

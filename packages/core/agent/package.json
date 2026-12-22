@@ -29,6 +29,7 @@
     "src/inbox.js",
     "src/consumed-work.js",
     "src/model-selection.js",
+    "src/recorder.js",
     "src/runtime-types.js"
   ],
   "license": "MIT",
@@ -42,6 +43,7 @@
   },
   "devDependencies": {
     "@freddie/freddie-llm": "*",
+    "@freddie/freddie-runtime-node": "*",
     "@freddie/freddie-scope": "*",
     "@freddie/freddie-session": "*",
     "@freddie/freddie-system-prompt": "*",

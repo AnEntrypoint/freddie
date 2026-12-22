@@ -204,14 +204,24 @@ export class ReactLoopAgent {
     }
   }
 
+  engine() {
+    return this.dispatch.waterfall('agent/engine', {}, () => Promise.resolve(this.loopCtx.agentEngine))
+  }
+
   async preStep(target, position) {
     if (this.phase.kind !== 'running') throw new Error(`agent "${this.id}": pre-step outside running phase`)
     const signal = this.phase.abort.signal
     const claimed = this.inbox.claim(target, position.turn)
-    const assembly = await this.loopCtx.systemPrompt.assemble(assembleContextFor(this, signal))
+    const engine = await this.engine()
     signal.throwIfAborted()
-    const sections = renderContextSections(assembly)
-    const context = this.runtimeContext.project(joinContextSections(sections), sections)
+    let assembly
+    let context
+    if (engine.route === undefined) {
+      assembly = await this.loopCtx.systemPrompt.assemble(assembleContextFor(this, signal))
+      signal.throwIfAborted()
+      const sections = renderContextSections(assembly)
+      context = this.runtimeContext.project(joinContextSections(sections), sections)
+    }
     const decision = await this.dispatch.waterfall(
       'agent/pre-step', { messages: claimed, ...position, signal },
       () => Promise.resolve({
@@ -220,7 +230,7 @@ export class ReactLoopAgent {
       }),
     )
     signal.throwIfAborted()
-    return decision.kind === 'reject' ? decision : { ...decision, assembly }
+    return decision.kind === 'reject' ? decision : { ...decision, assembly, engine }
   }
 
   async turn() {
@@ -260,7 +270,7 @@ export class ReactLoopAgent {
           for (const message of decision.messages) {
             this.session.append('user/message', message, { surfaceOp: 'append' })
           }
-          const stepEnd = await this.step(decision.assembly)
+          const stepEnd = await this.step(decision)
           if (turnEnds === null || turnEnds.kind !== 'max-tokens') turnEnds = stepEnd
         } finally {
           phase.step = this.closeOpenStep(turn)
@@ -313,17 +323,17 @@ export class ReactLoopAgent {
     }
   }
 
-  async step(assembly) {
+  async step({ assembly, engine }) {
     if (this.phase.kind !== 'running') throw new Error(`agent "${this.id}": step outside running phase`)
     const { turn, step, abort: { signal } } = this.phase
     signal.throwIfAborted()
-    const system = renderPrompt(assembly)
-    const engine = this.loopCtx.agentEngine
+    const system = assembly === undefined ? '' : renderPrompt(assembly)
     while (true) {
-      const { request } = await this.buildRequest(turn, step, assembly.tools, system, this.session.deriveMessages(), signal)
+      const { request } = await this.buildRequest(turn, step, assembly?.tools ?? [], system, this.session.deriveMessages(), signal, engine.route)
       const committed = this.session.events.length
       try {
         return await engine.step({
+          agent: this,
           request,
           turn,
           step,
@@ -383,45 +393,10 @@ export class ReactLoopAgent {
     system,
     boundaryMessages,
     signal,
+    route,
   ) {
     const { session } = this
-
-    const persistedHeader = session.requestHeader()
-    const persistedConfig = persistedHeader?.config
-    const route = { provider: this.options.provider ?? '', model: this.options.model ?? '' }
-    const reasoningEffort = persistedConfig?.provider === route.provider
-      && persistedConfig.model === route.model
-      && persistedHeader?.adapterDefaults?.reasoningEffort !== true
-      ? persistedConfig.reasoningEffort
-      : undefined
-    const maxTokens = this.options.maxTokens
-    const seedConfig = deepFreeze(structuredClone(
-      this.requestHeaderLogged
-        ? requestProposal(persistedHeader)
-        : {
-          ...route,
-          ...reasoningEffort === undefined ? {} : { reasoningEffort },
-          ...maxTokens === undefined ? {} : { maxTokens },
-        },
-    ))
-    const proposedConfig = await this.dispatch.waterfall(
-      'agent/request', { turn, step, signal },
-      () => Promise.resolve(seedConfig),
-    )
-    signal.throwIfAborted()
-    if (!proposedConfig.provider || !proposedConfig.model) {
-      throw new Error('No model is selected: choose a provider and model in the model settings before sending (embedders set AgentOptions.provider and AgentOptions.model, or supply both through the agent/request waterfall)')
-    }
-    let config
-    let preparedCall
-    try {
-      preparedCall = await this.loopCtx.llm.prepareCall(proposedConfig, signal)
-      config = preparedCall.config
-    } catch (error) {
-      if (!(error instanceof LlmError) || error.code !== 'NO_ADAPTER') throw error
-      config = proposedConfig
-    }
-    signal.throwIfAborted()
+    const { config, preparedCall } = route === undefined ? await this.modelCall(turn, step, signal) : { config: route }
 
     const header = canonicalHeader({
       config,
@@ -460,5 +435,42 @@ export class ReactLoopAgent {
       signal,
     }))
     return { request, header, ...preparedCall === undefined ? {} : { preparedCall } }
+  }
+
+  async modelCall(turn, step, signal) {
+    const persistedHeader = this.session.requestHeader()
+    const persistedConfig = persistedHeader?.config
+    const route = { provider: this.options.provider ?? '', model: this.options.model ?? '' }
+    const reasoningEffort = persistedConfig?.provider === route.provider
+      && persistedConfig.model === route.model
+      && persistedHeader?.adapterDefaults?.reasoningEffort !== true
+      ? persistedConfig.reasoningEffort
+      : undefined
+    const maxTokens = this.options.maxTokens
+    const seedConfig = deepFreeze(structuredClone(
+      this.requestHeaderLogged
+        ? requestProposal(persistedHeader)
+        : {
+          ...route,
+          ...reasoningEffort === undefined ? {} : { reasoningEffort },
+          ...maxTokens === undefined ? {} : { maxTokens },
+        },
+    ))
+    const proposedConfig = await this.dispatch.waterfall(
+      'agent/request', { turn, step, signal },
+      () => Promise.resolve(seedConfig),
+    )
+    signal.throwIfAborted()
+    if (!proposedConfig.provider || !proposedConfig.model) {
+      throw new Error('No model is selected: choose a provider and model in the model settings before sending (embedders set AgentOptions.provider and AgentOptions.model, or supply both through the agent/request waterfall)')
+    }
+    try {
+      const preparedCall = await this.loopCtx.llm.prepareCall(proposedConfig, signal)
+      signal.throwIfAborted()
+      return { config: preparedCall.config, preparedCall }
+    } catch (error) {
+      if (!(error instanceof LlmError) || error.code !== 'NO_ADAPTER') throw error
+      return { config: proposedConfig }
+    }
   }
 }
