@@ -5,10 +5,6 @@ import { BootPage } from './boot-page.js'
 import { getStaticModules } from './seed.js'
 import { FIBER_STATE, STATE_LABELS } from './loader-status.js'
 
-function preinjectedTransport() {
-  return globalThis.__FREDDIE_TRANSPORT__
-}
-
 const leavePrefetchFailureToLoaderImport = () => {}
 
 const CONSOLE_LOG_TYPES = new Set(['error', 'warn'])
@@ -53,12 +49,10 @@ export class AppWebEntry {
       if (win.__FREDDIE_BOOT__ === undefined) {
         throw new Error('web boot: window.__FREDDIE_BOOT__ boot graph is missing')
       }
-      const transport = preinjectedTransport()
       const { createClientModuleSystem } = await import('@freddie/freddie-client-modules/client')
       this.modules = createClientModuleSystem({
         boot: win.__FREDDIE_BOOT__,
         staticModules: this.seams?.staticModules ?? getStaticModules(),
-        ...transport?.importModule === undefined ? {} : { importModule: transport.importModule },
         ...this.seams?.importModule === undefined ? {} : { importModule: this.seams.importModule },
       })
       this.manifest = this.modules.manifest
@@ -148,8 +142,6 @@ export class AppWebEntry {
   }
 
   async prefetchImmediateTier() {
-    const transportOwnsBundleBytes = preinjectedTransport()?.loadBundle !== undefined
-    if (transportOwnsBundleBytes) return
     await Promise.all(this.manifest.plugins
       .filter(row => row.immediately)
       .map(row => this.modules.prefetch(row.id).catch(leavePrefetchFailureToLoaderImport)))

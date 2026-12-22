@@ -4,24 +4,6 @@ import { FILE_UPLOAD_ROUTE, displayName } from '../shared.js'
 import { fileUploadWorker } from './worker.js'
 import { isRecord } from '@freddie/freddie-values'
 
-const FILE_UPLOAD_HOOK = '__FREDDIE_FILE_UPLOAD__'
-
-function customTransport(customFetch) {
-  return {
-    async post(request) {
-      const init = {
-        method: 'POST',
-        ...(request.headers === undefined ? {} : { headers: request.headers }),
-        body: request.body,
-        ...(request.body instanceof ReadableStream ? { duplex: 'half' } : {}),
-        ...(request.signal === undefined ? {} : { signal: request.signal }),
-      }
-      const response = await customFetch(request.path, init)
-      return { status: response.status, body: await response.text() }
-    },
-  }
-}
-
 function workerTransport() {
   return {
     post(request) {
@@ -98,10 +80,7 @@ function postTransferringStreamBody(worker, message) {
 export class FileUploadRuntime extends Service {
   constructor(ctx) {
     super(ctx, 'fileUpload')
-    const hook = globalThis[FILE_UPLOAD_HOOK]
-    this.transport = typeof hook?.fetch === 'function'
-      ? customTransport(hook.fetch)
-      : workerTransport()
+    this.transport = workerTransport()
   }
 
   post(request) {

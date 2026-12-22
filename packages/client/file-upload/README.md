@@ -69,7 +69,7 @@ const { receiptId, file } = await ctx.fileUpload.upload(sessionId, blobOrBytesOr
 - `signal` cancels the upload in flight: the carrier stops sending, the host sees the request aborted, and the intake stops and removes its partial file.
 - `onProgress` receives `{loaded}` and, when the browser supplies one, `{loaded,total}`. A `Blob` reports real browser upload progress through `XMLHttpRequest.upload.onprogress`, total included. A stream reports bytes handed to the transport and carries no total, because the stream API has no length — with a slow network the send-side count runs ahead of the bytes the host has accepted, so a stream progress bar is a lower bound on completion, not a completion signal. Through a page-installed carrier (below) a `Blob` reports no progress at all, because `fetch` exposes none; only the stream byte count is reported there.
 
-One carrier is chosen once, before Cordis boots. A page that already owns its Host transport installs `__FREDDIE_FILE_UPLOAD__ = { fetch }` and that fetch is used directly. Every other page gets a short-lived dedicated Worker (`new Worker(blobUrl)`) that owns the request — an `XMLHttpRequest` for a `Blob`, `fetch` with `duplex: 'half'` for a stream — so upload progress and cancellation do not depend on the page's own fetch, and the worker is terminated on completion, failure, or cancellation.
+The carrier is a short-lived dedicated Worker (`new Worker(blobUrl)`) that owns the request — an `XMLHttpRequest` for a `Blob`, `fetch` with `duplex: 'half'` for a stream — so upload progress and cancellation do not depend on the page's own fetch, and the worker is terminated on completion, failure, or cancellation.
 
 ## Security posture
 

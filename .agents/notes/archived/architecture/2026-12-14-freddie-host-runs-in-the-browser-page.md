@@ -1,6 +1,7 @@
 # Agent Note: the Freddie host runs in the browser page
 
 Status: implemented
+Archived: 2026-12-22
 
 ## Problem
 

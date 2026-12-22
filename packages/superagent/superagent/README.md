@@ -42,7 +42,7 @@ A service package: the default export is the `Superagent` class; `name` is `supe
 
 The service reaches the file system, paths and host figures only through `@freddie/freddie-runtime` (`fs-promises` `opendir`, `readFile`, `stat` and `statfs`, `path`, `os`), so it runs unchanged where that seam is installed by something other than Node. The thebird page host mounts it over the page's virtual file system: project folders are listed with `opendir`, and `cycle.host` carries whatever the installed runtime's `os` reports (the page engine's fixed shim values, not measured ones). A page runtime without `readFile` (the governed fs-promises proxy refuses unlisted surface by name) reads gate/specs/queues/decisions as explicit empties; adding `readFile` to that runtime's governed table is the page-host follow-up.
 
-A root chat only exists on a session composed from an agent preset that carries [`tool-superagent`](../tool-superagent/README.md): the bundled `superagent` directory preset under Node, or the in-process `superagent` preset the page host declares ([Agent Note](../../../.agents/notes/implemented/feature/2026-12-14-superagent-root-chats-in-the-page-host.md)).
+A root chat only exists on a session composed from an agent preset that carries [`tool-superagent`](../tool-superagent/README.md): the bundled `superagent` directory preset.
 
 ## Model Experience
 

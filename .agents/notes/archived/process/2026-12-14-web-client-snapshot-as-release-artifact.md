@@ -1,6 +1,7 @@
 # Agent Note: The Web client snapshot is a release artifact
 
 Status: implemented
+Archived: 2026-12-22
 
 ## Problem
 

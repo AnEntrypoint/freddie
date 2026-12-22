@@ -1,6 +1,7 @@
 # Agent Note: a private transport asserts loopback, and the page settings link to the host's own
 
 Status: implemented
+Archived: 2026-12-22
 
 ## Problem
 
