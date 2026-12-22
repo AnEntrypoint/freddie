@@ -16,7 +16,7 @@ The `/client` exports are the plugin body (`apply`/`inject`), `ModelDirectoryRes
 
 Within the composer's inline-size query container, the menu uses border-box widths capped at that container's content width. Its static root leaves absolute positioning to the positioned composer card, placing the upward menu above the card and aligning its right edge. This relationship applies at every composer width; outside a query container, the root retains its relative positioning and viewport-based menu bounds. Trigger text may ellipsize while its title and accessible name retain the complete current label; provider groups and adapter effort names remain available in the menu.
 
-Opening the menu or changing panes focuses the first enabled item after the actual DOM update, falling back to the trigger when no item is enabled. Arrow keys enter at the first or last enabled item and wrap through enabled items. Escape returns from a child pane to the root pane, then closes the root menu and restores the trigger. Focus navigation does not select a model or effort.
+Opening the menu or changing panes focuses the first enabled item after the actual DOM update, falling back to the trigger when no item is enabled. Arrow keys enter at the first or last enabled item and wrap through enabled items. Escape returns from a child pane to the root pane, then closes the root menu and restores the trigger. An accepted selection also restores the trigger, unless the user moved the focus to another element while the Host was answering. Focus navigation does not select a model or effort.
 
 ## Model Experience
 
