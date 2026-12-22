@@ -1,6 +1,6 @@
 # freddie-command-tool
 
-Makes one model-facing tool from a command-line program that already is an agent interface: it has a guide for models, one command per call, and text or JSON answers. The computer-use and browser-use providers use it, so both tools run, answer, fail and render alike.
+Makes one model-facing tool from a command-line program that already is an agent interface: it has a guide for models, one command per call, and text or JSON answers. The browser-use provider uses it. The approval rule is an export of its own, which the computer-use provider shares.
 
 It is a **library, not a service or plugin**: the calling plugin's `ctx` owns every registration.
 
@@ -10,15 +10,16 @@ It is a **library, not a service or plugin**: the calling plugin's `ctx` owns ev
 import { commandConfig, registerCommandTool } from '@freddie/freddie-command-tool'
 
 export const inject = ['sandboxPolicy', 'subprocess', 'tools']
-export const Config = commandConfig('agent-desktop')
+export const Config = commandConfig('agent-browser')
 
 export function apply(ctx, config) {
-  registerCommandTool(ctx, config, { row: name, name: 'desktop', description, environment: exec => ({}) })
+  registerCommandTool(ctx, config, { row: name, name: 'browser', description, environment: exec => ({}) })
 }
 ```
 
 - `commandConfig(command)` returns the Config schema below, with `command` as the default program.
 - `registerCommandTool(ctx, config, { row, name, description, environment })` registers the tool `name` and its approval gate. `row` is the plugin name that the missing-program error points to. `environment(exec)` returns variables to add to the program's environment for this call.
+- `askOutsideSandbox(ctx, tool, what)` registers only the approval gate for the tool named `tool`; `what` begins the sentence the user reads, for example `agent-browser acts`.
 
 | Key | Default | Meaning |
 |---|---|---|

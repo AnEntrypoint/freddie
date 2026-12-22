@@ -8,7 +8,9 @@ Status: implemented
 
 ## Decision
 
-Two providers, `freddie-computer-use-agent-desktop` and `freddie-browser-use-agent-browser`, each reserve their slot and register one tool, `desktop` and `browser`. A call is one command of the maintained program of the same name, passed as an argument list. [`freddie-command-tool`](../../../../packages/subprocess/command-tool/README.md) holds everything the two share: configuration, spawn, bounds, errors, terminal card and approval gate.
+The computer-use half is superseded by the [Freefall Agent Note](2026-12-22-freefall-computer-use-provider.md): `freddie-computer-use-freefall` holds that slot and its tool `desktop`. The rest of this decision stands for the browser.
+
+A provider reserves its slot and registers one tool; `freddie-browser-use-agent-browser` registers `browser`. A call is one command of the maintained program of the same name, passed as an argument list. [`freddie-command-tool`](../../../../packages/subprocess/command-tool/README.md) holds what such a provider needs: configuration, spawn, bounds, errors, terminal card and approval gate.
 
 - **One tool with the program's own arguments, not one tool per command.** agent-desktop has over 50 commands and agent-browser more; both ship a guide for models that matches the installed version. The tool description names the guide command, so a program update needs no change here and the request carries two short schemas.
 - **The base bundle mounts both.** Registration follows enablement, not the presence of the program: a missing program is an error at the call that says what to install and which row to configure.

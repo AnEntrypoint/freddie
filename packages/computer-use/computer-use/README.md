@@ -1,6 +1,6 @@
 # freddie-computer-use
 
-Exclusive named registration for the computer-use capability: exactly one provider (in this repository, [`freddie-computer-use-agent-desktop`](../computer-use-agent-desktop/README.md)) may hold `ctx.computerUse` at a time, so a deployment can swap backends without any consumer caring which one is mounted.
+Exclusive named registration for the computer-use capability: exactly one provider (in this repository, [`freddie-computer-use-freefall`](../computer-use-freefall/README.md)) may hold `ctx.computerUse` at a time, so a deployment can swap backends without any consumer caring which one is mounted.
 
 ## Surface
 

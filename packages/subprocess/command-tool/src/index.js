@@ -24,6 +24,16 @@ function renderAnswer({ exitCode, output, stderr }) {
   return parts.filter(part => part !== '').join('\n') || '(no output)'
 }
 
+export function askOutsideSandbox(ctx, tool, what) {
+  ctx.on('tools/pre-execute', async (exec, next) => {
+    const decision = await next()
+    if (exec.name !== tool || decision.kind !== 'allow') return decision
+    const { mode } = ctx.sandboxPolicy.resolve({ session: exec.agent?.session })
+    if (mode === 'danger-full-access') return decision
+    return { kind: 'ask', reason: `${what} outside the ${mode} sandbox of this chat` }
+  })
+}
+
 export function registerCommandTool(ctx, config, { row, name, description, environment }) {
   const { command, timeoutMs, maxOutputBytes, graceMs } = config
 
@@ -42,13 +52,7 @@ export function registerCommandTool(ctx, config, { row, name, description, envir
     return text.trimEnd()
   }
 
-  ctx.on('tools/pre-execute', async (exec, next) => {
-    const decision = await next()
-    if (exec.name !== name || decision.kind !== 'allow') return decision
-    const { mode } = ctx.sandboxPolicy.resolve({ session: exec.agent?.session })
-    if (mode === 'danger-full-access') return decision
-    return { kind: 'ask', reason: `${command} acts outside the ${mode} sandbox of this chat` }
-  })
+  askOutsideSandbox(ctx, name, `${command} acts`)
 
   ctx.tools.register(defineTool({
     name,

@@ -377,14 +377,14 @@ Source: [`packages/code-runtime/code-runtime-worker-thread/src/index.js`](../pac
 
 <a id="freddie-command-tool"></a>
 
-## `@freddie/freddie-browser-use-agent-browser` and `@freddie/freddie-computer-use-agent-desktop`
+## `@freddie/freddie-browser-use-agent-browser`
 
-Requires: `browserUse` or `computerUse` · `sandboxPolicy` · `subprocess` · `tools`
+Requires: `browserUse` · `sandboxPolicy` · `subprocess` · `tools`
 
 ```ts config-catalog
-/** Shared by both providers through `commandConfig(command)`. */
+/** Built by `commandConfig(command)`. */
 export interface CommandConfig {
-  /** Program name on PATH, or an absolute path. Defaults to `agent-browser` / `agent-desktop`. */
+  /** Program name on PATH, or an absolute path. Defaults to `agent-browser`. */
   command?: string
   /** Tool-call budget in ms. Defaults to 120000. */
   timeoutMs?: number
@@ -396,6 +396,48 @@ export interface CommandConfig {
 ```
 
 Source: [`packages/subprocess/command-tool/src/index.js`](../packages/subprocess/command-tool/src/index.js)
+
+<a id="freddie-computer-use-freefall"></a>
+
+## `@freddie/freddie-computer-use-freefall`
+
+Requires: `agentDefaultModel` · `agentEngine` · `attachments` · `computerUse` · `credentials` · `llm` · `sandboxPolicy` · `subprocess` · `tools`
+
+```ts config-catalog
+/** Also the `computer-use` settings namespace. */
+export interface ComputerUseFreefallConfig {
+  /** Provider of `model`. Blank means the default provider of new chats. */
+  provider?: string
+  /** Model that plans whole tasks from pictures of the screen. Blank means the default model of new chats. */
+  model?: string
+  /** Freefall's safety checker. Defaults to `local`. */
+  decider?: string
+  /** Credential reference of a hosted checker's key. */
+  deciderKeyEnv?: string
+  /** Fixes how Freefall acts. Blank leaves the mode to Freefall and the agent. */
+  mode?: '' | 'dry-run' | 'background' | 'guide'
+  /** Start Freefall when a call needs it and it is not running. Defaults to true. */
+  autoStart?: boolean
+  /** Program name on PATH, or an absolute path. Defaults to `freefall`. */
+  command?: string
+  /** Loopback port of Freefall. Defaults to 8765. */
+  port?: number
+  /** Longest wait in ms for a started Freefall and its first picture. Defaults to 120000. */
+  startMs?: number
+  /** Ms between the last command of `act` and its picture. Defaults to 1000. */
+  settleMs?: number
+  /** Longest wait in ms for a task within one call. Defaults to 60000. */
+  taskWaitMs?: number
+  /** Tool-call budget in ms. Defaults to 240000. */
+  timeoutMs?: number
+  /** Program output kept for the error of a failed start. Defaults to 65536. */
+  maxLogBytes?: number
+  /** Ms between the stop request and the kill of a started Freefall. Defaults to 3000. */
+  graceMs?: number
+}
+```
+
+Source: [`packages/computer-use/computer-use-freefall/src/index.js`](../packages/computer-use/computer-use-freefall/src/index.js)
 
 <a id="freddie-compaction-basic"></a>
 
@@ -2126,6 +2168,7 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 - `@freddie/freddie-client-ui-reference` ([`packages/client/ui-reference/src/index.js`](../packages/client/ui-reference/src/index.js))
 - `@freddie/freddie-client-ui-renderer` ([`packages/client/ui-renderer/src/index.js`](../packages/client/ui-renderer/src/index.js))
 - `@freddie/freddie-client-ui-settings` ([`packages/client/ui-settings/src/index.js`](../packages/client/ui-settings/src/index.js))
+- `@freddie/freddie-client-ui-settings-computer-use` ([`packages/client/ui-settings-computer-use/src/index.js`](../packages/client/ui-settings-computer-use/src/index.js))
 - `@freddie/freddie-client-ui-settings-general` ([`packages/client/ui-settings-general/src/index.js`](../packages/client/ui-settings-general/src/index.js))
 - `@freddie/freddie-client-ui-settings-models` ([`packages/client/ui-settings-models/src/index.js`](../packages/client/ui-settings-models/src/index.js))
 - `@freddie/freddie-client-ui-settings-plugin-inventory` ([`packages/client/ui-settings-plugin-inventory/src/index.js`](../packages/client/ui-settings-plugin-inventory/src/index.js))

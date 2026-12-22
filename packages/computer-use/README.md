@@ -5,6 +5,6 @@ Computer-use providers let models observe and operate a desktop. One provider ho
 | Package | Role | ctx key |
 |---|---|---|
 | [`computer-use/`](computer-use/README.md) | Exclusive named provider registration | `ctx.computerUse` |
-| [`computer-use-agent-desktop/`](computer-use-agent-desktop/README.md) | Provider and `desktop` tool over the agent-desktop program | — |
+| [`computer-use-freefall/`](computer-use-freefall/README.md) | Provider and `desktop` tool over Freefall | — |
 
-The base bundle mounts both. The design is in the [providers Agent Note](../../.agents/notes/implemented/feature/2026-12-22-agent-desktop-and-agent-browser-providers.md).
+The base bundle mounts both. The design is in the [Freefall Agent Note](../../.agents/notes/implemented/feature/2026-12-22-freefall-computer-use-provider.md).

@@ -8,7 +8,8 @@ import { SHELL_NS, BashCardController } from './bash-card-controller.js'
 import { ConfigurablePluginsTabController } from './tab-store.js'
 import { en } from './locales.js'
 
-export { CardForm, endpointField, integerField, numberField } from './card-form.js'
+export { CardForm, endpointField, flagField, integerField, numberField, textField } from './card-form.js'
+export { ValueField } from './fields.js'
 export { settingsCardCss } from './settings-card.css.js'
 
 const NS = 'settings.plugins'

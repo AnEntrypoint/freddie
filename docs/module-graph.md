@@ -137,6 +137,7 @@ flowchart TD
     pkg_client_ui_reference["client-ui-reference"]
     pkg_client_ui_renderer["client-ui-renderer"]
     pkg_client_ui_settings["client-ui-settings"]
+    pkg_client_ui_settings_computer_use["client-ui-settings-computer-use"]
     pkg_client_ui_settings_general["client-ui-settings-general"]
     pkg_client_ui_settings_models["client-ui-settings-models"]
     pkg_client_ui_settings_plugin_inventory["client-ui-settings-plugin-inventory"]
@@ -255,7 +256,7 @@ flowchart TD
   end
   subgraph group_computer_use["packages/computer-use"]
     pkg_computer_use["computer-use"]
-    pkg_computer_use_agent_desktop["computer-use-agent-desktop"]
+    pkg_computer_use_freefall["computer-use-freefall"]
   end
   subgraph group_subprocess["packages/subprocess"]
     pkg_command_tool["command-tool"]
@@ -294,8 +295,17 @@ flowchart TD
   pkg_command_tool --> pkg_tools
   pkg_browser_use_agent_browser --> pkg_browser_use
   pkg_browser_use_agent_browser --> pkg_command_tool
-  pkg_computer_use_agent_desktop --> pkg_command_tool
-  pkg_computer_use_agent_desktop --> pkg_computer_use
+  pkg_computer_use_freefall --> pkg_agent_default_model
+  pkg_computer_use_freefall --> pkg_agent_gm
+  pkg_computer_use_freefall --> pkg_attachment
+  pkg_computer_use_freefall --> pkg_command_tool
+  pkg_computer_use_freefall --> pkg_computer_use
+  pkg_computer_use_freefall --> pkg_credentials
+  pkg_computer_use_freefall --> pkg_llm
+  pkg_computer_use_freefall --> pkg_sandbox
+  pkg_computer_use_freefall --> pkg_settings
+  pkg_computer_use_freefall --> pkg_subprocess
+  pkg_computer_use_freefall --> pkg_tools
   pkg_subprocess_local --> pkg_timeout
   pkg_typert_loader --> pkg_typert_registry
   pkg_llm --> pkg_attachment
@@ -803,6 +813,10 @@ flowchart TD
   pkg_client_ui_settings_plugin_inventory --> pkg_client_locale
   pkg_client_ui_settings_plugin_inventory --> pkg_client_runtime
   pkg_client_ui_settings_plugin_inventory --> pkg_client_ui_settings
+  pkg_client_ui_settings_computer_use --> pkg_client_locale
+  pkg_client_ui_settings_computer_use --> pkg_client_runtime
+  pkg_client_ui_settings_computer_use --> pkg_client_ui_settings
+  pkg_client_ui_settings_computer_use --> pkg_client_ui_settings_plugins
   pkg_client_ui_settings_plugins --> pkg_api_remotes
   pkg_client_ui_settings_plugins --> pkg_client_connection
   pkg_client_ui_settings_plugins --> pkg_client_locale

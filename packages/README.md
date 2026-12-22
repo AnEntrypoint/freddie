@@ -50,7 +50,7 @@ Groups hold `packages/<group>/<pkg>/`; names stay `@freddie/freddie-<pkg>`. **Gr
 | [`client/`](client/README.md) | Web-GUI browser half: shell, wire, object services, slots, `ui-*` plugins | Product — stable API |
 | [`util/`](util/README.md) | Zero-dependency utilities shared across groups | Support — small, stable, harness-dep-free |
 | [`browser-use/`](browser-use/README.md) | Browser-use slot and its agent-browser provider with the `browser` tool | Product — stable API |
-| [`computer-use/`](computer-use/README.md) | Computer-use slot and its agent-desktop provider with the `desktop` tool | Product — stable API |
+| [`computer-use/`](computer-use/README.md) | Computer-use slot and its Freefall provider with the `desktop` tool | Product — stable API |
 
 New packages join existing groups; new groups update their README and this table.
 

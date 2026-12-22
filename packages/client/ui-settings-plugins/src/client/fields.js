@@ -22,17 +22,26 @@ export function ValueField(props) {
           )
           : null,
       ),
-      h('input', {
-        id: props.id,
-        class: props.invalid ? css.inputInvalid ?? '' : css.input ?? '',
-        type: 'text',
-        inputmode: props.numeric === true ? 'numeric' : undefined,
-        'aria-invalid': props.invalid ? true : undefined,
-        value: props.text,
-        placeholder: props.placeholder ?? '',
-        disabled: props.disabled,
-        oninput: (event) => { props.onEdit((event.target).value) },
-      }),
+      props.options === undefined
+        ? h('input', {
+          id: props.id,
+          class: props.invalid ? css.inputInvalid ?? '' : css.input ?? '',
+          type: 'text',
+          inputmode: props.numeric === true ? 'numeric' : undefined,
+          'aria-invalid': props.invalid ? true : undefined,
+          value: props.text,
+          placeholder: props.placeholder ?? '',
+          disabled: props.disabled,
+          oninput: (event) => { props.onEdit((event.target).value) },
+        })
+        : h('select', {
+          id: props.id,
+          class: css.input ?? '',
+          disabled: props.disabled,
+          onchange: (event) => { props.onEdit(event.target.value) },
+        },
+          props.options.map(({ value, label }) => h('option', { value, selected: value === props.text }, label)),
+        ),
       h('p', {class: props.invalid ? css.invalid ?? '' : css.hint ?? ''},
         props.invalid ? props.invalidLabel : props.hint,
       ),

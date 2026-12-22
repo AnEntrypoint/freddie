@@ -734,6 +734,19 @@
         "src/client/contract/*.js"
       ]
     },
+    "packages/client/ui-settings-computer-use": {
+      "entries": {
+        ".": "src/index.js",
+        "./client": "src/client/index.js"
+      },
+      "srcWildcard": true,
+      "files": [
+        "src/index.js",
+        "src/client/index.js",
+        "src/client/ComputerUseCard.js",
+        "src/client/locales.js"
+      ]
+    },
     "packages/client/ui-settings-general": {
       "entries": {
         ".": "src/index.js",
@@ -1058,7 +1071,7 @@
         "src/brand.js"
       ]
     },
-    "packages/computer-use/computer-use-agent-desktop": {
+    "packages/computer-use/computer-use-freefall": {
       "entries": {
         ".": "src/index.js"
       },
