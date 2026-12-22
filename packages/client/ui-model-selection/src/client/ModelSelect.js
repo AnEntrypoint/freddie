@@ -143,7 +143,8 @@ class FreddieModelSelect extends HTMLElement {
 
   #settleSelection(state, accepted) {
     if (accepted) {
-      if (this.#rootEl !== null) this.#close(true)
+      const active = document.activeElement
+      if (this.#rootEl !== null) this.#close(active === null || active === document.body || this.#rootEl.contains(active))
       return
     }
     const message = state.error
