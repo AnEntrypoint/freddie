@@ -108,7 +108,9 @@
     "@freddie/freddie-session-turn-outline": "*",
     "@freddie/freddie-auto-review": "*",
     "@freddie/freddie-computer-use": "*",
+    "@freddie/freddie-computer-use-agent-desktop": "*",
     "@freddie/freddie-browser-use": "*",
+    "@freddie/freddie-browser-use-agent-browser": "*",
     "@freddie/freddie-time-context": "*",
     "@freddie/freddie-tmux-context": "*",
     "@freddie/freddie-tool-session-query": "*"

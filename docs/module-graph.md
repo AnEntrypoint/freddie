@@ -238,7 +238,16 @@ flowchart TD
   subgraph group_storage["packages/storage"]
     pkg_storage["storage"]
   end
+  subgraph group_browser_use["packages/browser-use"]
+    pkg_browser_use["browser-use"]
+    pkg_browser_use_agent_browser["browser-use-agent-browser"]
+  end
+  subgraph group_computer_use["packages/computer-use"]
+    pkg_computer_use["computer-use"]
+    pkg_computer_use_agent_desktop["computer-use-agent-desktop"]
+  end
   subgraph group_subprocess["packages/subprocess"]
+    pkg_command_tool["command-tool"]
     pkg_subprocess["subprocess"]
     pkg_subprocess_local["subprocess-local"]
   end
@@ -269,6 +278,13 @@ flowchart TD
   pkg_host_plugin_inventory --> pkg_typert_protocol
   pkg_settings --> pkg_brand
   pkg_subprocess_local --> pkg_subprocess
+  pkg_command_tool --> pkg_sandbox
+  pkg_command_tool --> pkg_subprocess
+  pkg_command_tool --> pkg_tools
+  pkg_browser_use_agent_browser --> pkg_browser_use
+  pkg_browser_use_agent_browser --> pkg_command_tool
+  pkg_computer_use_agent_desktop --> pkg_command_tool
+  pkg_computer_use_agent_desktop --> pkg_computer_use
   pkg_subprocess_local --> pkg_timeout
   pkg_typert_loader --> pkg_typert_registry
   pkg_llm --> pkg_attachment

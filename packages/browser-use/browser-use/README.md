@@ -1,6 +1,6 @@
 # freddie-browser-use
 
-Exclusive named registration for the browser-use capability: exactly one provider (a Playwright driver, a Chrome DevTools driver, a native automation backend) may hold `ctx.browserUse` at a time, so a deployment can swap backends without any consumer caring which one is mounted.
+Exclusive named registration for the browser-use capability: exactly one provider (in this repository, [`freddie-browser-use-agent-browser`](../browser-use-agent-browser/README.md)) may hold `ctx.browserUse` at a time, so a deployment can swap backends without any consumer caring which one is mounted.
 
 ## Surface
 
@@ -20,4 +20,4 @@ class MyBrowserDriver extends Service {
 
 ## Known Limitations and Deferred Work
 
-- **No provider ships in this group.** Two experimental providers implement this seam under [`experimental/`](../../experimental/README.md) — a shared resource-ownership runtime and a Chrome DevTools MCP driver — and were not promoted to release packages this session (they are private, mount only when a composition names them explicitly, and the driver resolves a pinned third-party server entry at launch rather than declaring a dependency).
+- **Provider selection** — composition selects the provider; the model cannot switch registered drivers at runtime.

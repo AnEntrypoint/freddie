@@ -375,6 +375,28 @@ export interface Config {
 
 Source: [`packages/code-runtime/code-runtime-worker-thread/src/index.js`](../packages/code-runtime/code-runtime-worker-thread/src/index.js)
 
+<a id="freddie-command-tool"></a>
+
+## `@freddie/freddie-browser-use-agent-browser` and `@freddie/freddie-computer-use-agent-desktop`
+
+Requires: `browserUse` or `computerUse` · `sandboxPolicy` · `subprocess` · `tools`
+
+```ts config-catalog
+/** Shared by both providers through `commandConfig(command)`. */
+export interface CommandConfig {
+  /** Program name on PATH, or an absolute path. Defaults to `agent-browser` / `agent-desktop`. */
+  command?: string
+  /** Tool-call budget in ms. Defaults to 120000. */
+  timeoutMs?: number
+  /** Largest answer kept from stdout, and from stderr; a longer answer is an error. Defaults to 1048576. */
+  maxOutputBytes?: number
+  /** Ms between the stop request and the kill when a call is cancelled. Defaults to 3000. */
+  graceMs?: number
+}
+```
+
+Source: [`packages/subprocess/command-tool/src/index.js`](../packages/subprocess/command-tool/src/index.js)
+
 <a id="freddie-compaction-basic"></a>
 
 ## `@freddie/freddie-compaction-basic`

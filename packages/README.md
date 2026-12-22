@@ -14,7 +14,7 @@ Groups hold `packages/<group>/<pkg>/`; names stay `@freddie/freddie-<pkg>`. **Gr
 | [`goal/`](goal/README.md) | Same-session goal persistence and lifecycle | Product — stable API |
 | [`feedback/`](feedback/README.md) | Human feedback | Product — stable API |
 | [`llm/`](llm/README.md) | LLM capability family: the abstract service + provider adapters | Product — stable API |
-| [`subprocess/`](subprocess/README.md) | Subprocess capability family: Service Definition, local process-tree provider | Product — stable API |
+| [`subprocess/`](subprocess/README.md) | Subprocess capability family: Service Definition, local process-tree provider, command-program tool library | Product — stable API |
 | [`shell/`](shell/README.md) | Bash capability family: executor seam, local impl, model-facing tool | Product — stable API |
 | [`terminal/`](terminal/README.md) | Persistent PTY capability family: owner-scoped sessions | Product — stable API |
 | [`code-runtime/`](code-runtime/README.md) | Code-execution capability family: Service Definition, worker-thread provider, Code Mode Consumer | Product — stable API |
@@ -48,8 +48,8 @@ Groups hold `packages/<group>/<pkg>/`; names stay `@freddie/freddie-<pkg>`. **Gr
 | [`host/`](host/README.md) | Web-GUI host half: API gateway + HTTP route server | Product — stable API |
 | [`client/`](client/README.md) | Web-GUI browser half: shell, wire, object services, slots, `ui-*` plugins | Product — stable API |
 | [`util/`](util/README.md) | Zero-dependency utilities shared across groups | Support — small, stable, harness-dep-free |
-| [`browser-use/`](browser-use/README.md) | Exclusive named browser-use provider registration | Product — stable API |
-| [`computer-use/`](computer-use/README.md) | Exclusive named computer-use provider registration | Product — stable API |
+| [`browser-use/`](browser-use/README.md) | Browser-use slot and its agent-browser provider with the `browser` tool | Product — stable API |
+| [`computer-use/`](computer-use/README.md) | Computer-use slot and its agent-desktop provider with the `desktop` tool | Product — stable API |
 
 New packages join existing groups; new groups update their README and this table.
 

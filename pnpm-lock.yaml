@@ -856,6 +856,28 @@ importers:
         specifier: '*'
         version: link:../../../framework/cordis
 
+  packages/browser-use/browser-use-agent-browser:
+    dependencies:
+      '@freddie/freddie-command-tool':
+        specifier: '*'
+        version: link:../../subprocess/command-tool
+    devDependencies:
+      '@freddie/cordis':
+        specifier: '*'
+        version: link:../../../framework/cordis
+      '@freddie/freddie-browser-use':
+        specifier: '*'
+        version: link:../browser-use
+      '@freddie/freddie-sandbox':
+        specifier: '*'
+        version: link:../../sandbox/sandbox
+      '@freddie/freddie-subprocess':
+        specifier: '*'
+        version: link:../../subprocess/subprocess
+      '@freddie/freddie-tools':
+        specifier: '*'
+        version: link:../../core/tools
+
   packages/bundle/agent-team-profile:
     dependencies:
       '@freddie/freddie-experimental-agent-team':
@@ -910,6 +932,9 @@ importers:
       '@freddie/freddie-browser-use':
         specifier: '*'
         version: link:../../browser-use/browser-use
+      '@freddie/freddie-browser-use-agent-browser':
+        specifier: '*'
+        version: link:../../browser-use/browser-use-agent-browser
       '@freddie/freddie-command-compact':
         specifier: '*'
         version: link:../../compaction/command-compact
@@ -928,6 +953,9 @@ importers:
       '@freddie/freddie-computer-use':
         specifier: '*'
         version: link:../../computer-use/computer-use
+      '@freddie/freddie-computer-use-agent-desktop':
+        specifier: '*'
+        version: link:../../computer-use/computer-use-agent-desktop
       '@freddie/freddie-credentials-local':
         specifier: '*'
         version: link:../../credentials/credentials-local
@@ -3316,6 +3344,28 @@ importers:
       '@freddie/cordis':
         specifier: '*'
         version: link:../../../framework/cordis
+
+  packages/computer-use/computer-use-agent-desktop:
+    dependencies:
+      '@freddie/freddie-command-tool':
+        specifier: '*'
+        version: link:../../subprocess/command-tool
+    devDependencies:
+      '@freddie/cordis':
+        specifier: '*'
+        version: link:../../../framework/cordis
+      '@freddie/freddie-computer-use':
+        specifier: '*'
+        version: link:../computer-use
+      '@freddie/freddie-sandbox':
+        specifier: '*'
+        version: link:../../sandbox/sandbox
+      '@freddie/freddie-subprocess':
+        specifier: '*'
+        version: link:../../subprocess/subprocess
+      '@freddie/freddie-tools':
+        specifier: '*'
+        version: link:../../core/tools
 
   packages/context/agent-instructions:
     dependencies:
@@ -6333,6 +6383,28 @@ importers:
       '@freddie/freddie-tool-subagent-control':
         specifier: '*'
         version: link:../tool-subagent-control
+      '@freddie/freddie-tools':
+        specifier: '*'
+        version: link:../../core/tools
+
+  packages/subprocess/command-tool:
+    dependencies:
+      '@freddie/freddie-runtime':
+        specifier: '*'
+        version: link:../../util/runtime
+      '@freddie/schemastery':
+        specifier: link:../../../framework/schemastery
+        version: link:../../../framework/schemastery
+    devDependencies:
+      '@freddie/cordis':
+        specifier: '*'
+        version: link:../../../framework/cordis
+      '@freddie/freddie-sandbox':
+        specifier: '*'
+        version: link:../../sandbox/sandbox
+      '@freddie/freddie-subprocess':
+        specifier: '*'
+        version: link:../subprocess
       '@freddie/freddie-tools':
         specifier: '*'
         version: link:../../core/tools

@@ -1,0 +1,43 @@
+{
+  "name": "@freddie/freddie-browser-use-agent-browser",
+  "description": "Browser-use provider and browser tool over the agent-browser program",
+  "version": "0.1.1-rc.2",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lanmower/freddie.git",
+    "directory": "packages/browser-use/browser-use-agent-browser"
+  },
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": {
+      "default": "./src/index.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src/index.js"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "@freddie/cordis": "*",
+    "@freddie/freddie-browser-use": "*",
+    "@freddie/freddie-sandbox": "*",
+    "@freddie/freddie-subprocess": "*",
+    "@freddie/freddie-tools": "*"
+  },
+  "dependencies": {
+    "@freddie/freddie-command-tool": "*"
+  },
+  "devDependencies": {
+    "@freddie/cordis": "*",
+    "@freddie/freddie-browser-use": "*",
+    "@freddie/freddie-sandbox": "*",
+    "@freddie/freddie-subprocess": "*",
+    "@freddie/freddie-tools": "*"
+  }
+}

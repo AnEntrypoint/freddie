@@ -1,6 +1,6 @@
 # freddie-computer-use
 
-Exclusive named registration for the computer-use capability: exactly one provider (a Cua Driver MCP backend, a native desktop driver, an OS-automation backend) may hold `ctx.computerUse` at a time, so a deployment can swap backends without any consumer caring which one is mounted.
+Exclusive named registration for the computer-use capability: exactly one provider (in this repository, [`freddie-computer-use-agent-desktop`](../computer-use-agent-desktop/README.md)) may hold `ctx.computerUse` at a time, so a deployment can swap backends without any consumer caring which one is mounted.
 
 ## Surface
 
@@ -28,6 +28,5 @@ This package adds no model-visible tools and does not coordinate concurrent Sess
 
 ## Known Limitations and Deferred Work
 
-- **No provider ships yet.** This is the exclusivity seam only — dsh's own driver implementations (Cua Driver MCP, Cua Driver native) live under its `experimental/` group and were not ported this session: each is its own substantial desktop-automation surface deserving independent review, and freddie's stack carries no desktop application framework (Electron excluded), so nothing here can drive a desktop on its own.
 - **Shared desktop** — concurrent Sessions and separate processes can operate the same desktop; callers coordinate whole computer-use workflows.
 - **Provider selection** — composition selects the provider; the model cannot switch registered drivers at runtime.
