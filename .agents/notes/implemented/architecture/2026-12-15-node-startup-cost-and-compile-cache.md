@@ -15,6 +15,7 @@ Status: implemented
 - `runtime-node` reads `node:http` and `node:https` with `process.getBuiltinModule`, which skips the ESM facade that evaluated every lazy getter on `node:http` and loaded internal undici.
 - `attachment-local` (`sharp`) and `tool-web` (`turndown`) load their native or heavy dependency at first use through `createRequire`.
 - The loader asks `hasTasks()` instead of materialising every task per entry, and `typert-loader` and `client-modules` build the mounted-name set once per flush.
+- The Cordis context proxy creates its "without inject" and "without provide" errors where it throws them. It used to create one, with a stack trace, on every service read. `internal/get`, `internal/set`, `accessor` and `reflect.set` therefore no longer receive an `error` argument, and the message and the first stack frame a plugin author sees are unchanged.
 - `scripts/bench-startup.mjs` is the repeatable measurement.
 
 ## Alternatives considered
@@ -37,5 +38,7 @@ Medians of ten interleaved runs on a shared 4-core box (this branch against orig
 | web warm (cache primed) | 1219 | 700 |
 | headless cold | 818 | 785 |
 | headless warm | 699 | 632 |
+
+Creating the context errors only when thrown was measured later on its own, on a busy box: median CPU time to the URL line fell from 1130 to 1060 ms (web warm, ten interleaved runs).
 
 Peak RSS fell from 194 to 162 MB (web) and 168 to 153 MB (headless). The largest single saving is the compile cache. The first launch in a fresh `$FREDDIE_HOME` pays no extra wall time and writes about 5 MB. `hmr` starts watching later, so an edit in the first second after the URL line is not reloaded. A host that sets `NODE_DISABLE_COMPILE_CACHE` or has an unwritable home runs as before (the unwritable case prints one stderr line). What remains is module loading (resolution, link, compile) and the plugin applies on one thread; the web profile still polls the watched `src/` directories (`usePolling: true`), which costs about 14% of a core while idle.
