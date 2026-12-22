@@ -2,6 +2,7 @@ import './runtime.js'
 import { ModuleLoader } from '@freddie/cordis-plugin-loader'
 import { main } from '../../apps/cli/src/main.js'
 import modules from 'virtual:freddie-modules'
+import { flushCompileCache } from 'node:module'
 
 const internal = {
   version: 'static',
@@ -15,7 +16,7 @@ const internal = {
 
 ModuleLoader.fromInternal = () => internal
 
-main().catch((error) => {
+main({ exposeInternals: () => {} }).then(() => flushCompileCache()).catch((error) => {
   process.stderr.write(`freddie: ${error instanceof Error ? error.stack ?? error.message : String(error)}\n`)
   process.exit(1)
 })

@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join, relative, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
 import { fileURLToPath } from 'node:url'
+import { bundleClient } from './client.mjs'
 import { VIRTUAL_ROOT_URL } from './vfs.js'
 
 const ESBUILD_VERSION = '0.28.2'
@@ -14,7 +15,7 @@ const SEA_FUSE = 'NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2'
 const HERE = dirname(fileURLToPath(import.meta.url))
 const ROOT = resolve(HERE, '../..')
 const CLI = join(ROOT, 'apps/cli')
-const BUNDLES = ['@freddie/freddie-base', '@freddie/freddie-headless', '@freddie/freddie-agent-team-profile']
+const BUNDLES = ['@freddie/freddie-base', '@freddie/freddie-headless', '@freddie/freddie-web-app', '@freddie/freddie-agent-team-profile']
 const PRESETS = join(CLI, 'config/agent-presets')
 const WORKERS = [
   'packages/code-runtime/code-runtime-worker-thread/src/worker.js',
@@ -26,12 +27,25 @@ const STUBS = {
   '@vscode/ripgrep': 'stubs/ripgrep.js',
   '@freddie/freddie-typert-loader': 'typert-loader.js',
   '@freddie/freddie-runtime-node/install-node': 'runtime.js',
+  '@freddie/freddie-client-modules': 'stubs/client-modules.js',
+  '@freddie/freddie-client-css-manifest': 'stubs/client-source.js',
+  '@freddie/freddie-client-vendor-modules': 'stubs/client-source.js',
+  '@freddie/freddie-client-hmr': 'stubs/client-source.js',
 }
+const NATIVE = ['node-pty', 'sharp']
+const PICKED_AT_RUN_TIME = ['native', 'browse'].flatMap(kind => [`@freddie/freddie-host-directory-picker-${kind}`, `@freddie/freddie-client-ui-directory-picker-${kind}`])
+const REWRITES = [
+  [/^const require = createRequire\(import\.meta\.url\)$/m, ''],
+  ["require.resolve('@freddie/freddie-web-frontend/index.html')", "fileURLToPath(new URL('../../../../apps/web/index.html', import.meta.url))"],
+  ["import.meta.resolve('open')", "(() => { throw new Error('the single-file build cannot start a browser') })()"],
+]
 
 const { values: options } = parseArgs({
   allowNegative: true,
   options: {
     out: { type: 'string' },
+    script: { type: 'string' },
+    arch: { type: 'string', default: process.arch },
     node: { type: 'string', default: process.execPath },
     target: { type: 'string', default: process.platform },
     ripgrep: { type: 'string' },
@@ -41,7 +55,7 @@ const { values: options } = parseArgs({
     metafile: { type: 'string' },
   },
 })
-if (options.out === undefined) throw new Error('usage: node scripts/binary/build.mjs --out <file> [--node <node binary>] [--target linux|darwin|win32] [--ripgrep <rg binary>|none] [--no-code-cache] [--minify] [--keep <dir>] [--metafile <file>]')
+if ((options.out === undefined) === (options.script === undefined)) throw new Error('usage: node scripts/binary/build.mjs --script <directory> [--target linux|darwin|win32] [--arch x64|arm64] [--minify], or --out <file> [--node <node binary>] [--target linux|darwin|win32] [--ripgrep <rg binary>|none] [--no-code-cache] [--minify] [--keep <dir>] [--metafile <file>]')
 
 function installTools() {
   const dir = process.env.FREDDIE_BINARY_TOOLS ?? join(tmpdir(), `freddie-binary-tools-${ESBUILD_VERSION}-${POSTJECT_VERSION}`)
@@ -57,6 +71,7 @@ function installTools() {
 const toolsDir = installTools()
 const toolsRequire = createRequire(join(toolsDir, 'package.json'))
 const esbuild = toolsRequire('esbuild')
+const client = await bundleClient({ esbuild, root: ROOT, extra: PICKED_AT_RUN_TIME.filter(name => name.includes('-client-ui-')) })
 const yaml = createRequire(join(ROOT, 'framework/include/package.json'))('js-yaml')
 
 const isJsExpr = value => value !== null && typeof value === 'object' && '__jsExpr' in value
@@ -81,7 +96,7 @@ function rowSpecifiers(node, found = new Set()) {
 }
 
 const bundleDir = name => realpathSync(join(CLI, 'node_modules', name))
-const files = {}
+const files = Object.fromEntries(Object.keys(client.files).map(key => [key, null]))
 const addFile = (path) => {
   files[posix(relative(ROOT, path))] = readFileSync(path, 'utf8')
 }
@@ -91,7 +106,7 @@ const addVirtual = (key, path) => {
 
 addFile(join(CLI, 'package.json'))
 for (const file of walk(PRESETS)) addFile(file)
-const specifiers = new Set()
+const specifiers = new Set(PICKED_AT_RUN_TIME)
 for (const name of BUNDLES) {
   const dir = bundleDir(name)
   const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8'))
@@ -121,9 +136,10 @@ const typertEntries = [...new Set([...specifiers].map(packageNameOf))].map(name 
 
 const lazyMap = entries => `export default {\n${entries.map(([key, target]) => `  ${JSON.stringify(key)}: () => import(${JSON.stringify(target)}),`).join('\n')}\n}\n`
 
-function resolvePlugin(workers) {
+function resolvePlugin(workers, files) {
   const virtual = {
     'virtual:freddie-vfs': () => `export default ${JSON.stringify(files)}\n`,
+    'virtual:freddie-client-graph': () => `export default ${JSON.stringify(client.graph)}\n`,
     'virtual:freddie-workers': () => `export default ${JSON.stringify(workers)}\n`,
     'virtual:freddie-modules': () => lazyMap([...specifiers].sort().map(specifier => [specifier, specifier])),
     'virtual:freddie-typert': () => lazyMap(typertEntries),
@@ -135,6 +151,7 @@ function resolvePlugin(workers) {
       build.onLoad({ filter: /.*/, namespace: 'freddie-virtual' }, args => ({ contents: virtual[args.path](), loader: 'js', resolveDir: CLI }))
       build.onResolve({ filter: /^[^./]/ }, async (args) => {
         if (args.pluginData?.skip === true || args.kind === 'entry-point') return undefined
+        if (options.script !== undefined && NATIVE.includes(args.path)) return { path: args.path, external: true }
         const stub = STUBS[args.path]
         if (stub !== undefined) return { path: join(HERE, stub) }
         const fromRepoRoots = args.namespace === 'freddie-virtual' || args.importer.startsWith(HERE)
@@ -146,8 +163,9 @@ function resolvePlugin(workers) {
         return undefined
       })
       build.onLoad({ filter: /\.js$/, namespace: 'file' }, (args) => {
-        const text = readFileSync(args.path, 'utf8')
-        if (!text.includes('import.meta.url')) return undefined
+        const source = readFileSync(args.path, 'utf8')
+        if (!source.includes('import.meta.')) return undefined
+        const text = REWRITES.reduce((code, [from, to]) => code.replace(from, to), source)
         const url = `${VIRTUAL_ROOT_URL}${posix(relative(ROOT, realpathSync(args.path)))}`
         return { contents: text.replaceAll('import.meta.url', JSON.stringify(url)), loader: 'js', resolveDir: dirname(args.path) }
       })
@@ -158,7 +176,7 @@ function resolvePlugin(workers) {
 const work = options.keep === undefined ? mkdtempSync(join(tmpdir(), 'freddie-binary-')) : resolve(options.keep)
 mkdirSync(work, { recursive: true })
 
-async function bundle(entry, outfile, workers) {
+async function bundle(entry, outfile, workers, files) {
   const result = await esbuild.build({
     entryPoints: [entry],
     bundle: true,
@@ -170,7 +188,7 @@ async function bundle(entry, outfile, workers) {
     legalComments: 'none',
     minify: options.minify,
     sourcemap: false,
-    plugins: [resolvePlugin(workers)],
+    plugins: [resolvePlugin(workers, files)],
     logLevel: 'warning',
   })
   return result.metafile
@@ -180,16 +198,39 @@ const workerSources = {}
 for (const worker of WORKERS) {
   const entry = join(work, `worker-${worker.replaceAll('/', '_')}`)
   writeFileSync(`${entry}.entry.js`, `import ${JSON.stringify(join(ROOT, worker))}\n`)
-  await bundle(`${entry}.entry.js`, `${entry}.cjs`, {})
+  await bundle(`${entry}.entry.js`, `${entry}.cjs`, {}, {})
   workerSources[worker] = readFileSync(`${entry}.cjs`, 'utf8')
 }
 
 const main = join(work, 'freddie.cjs')
-const metafile = await bundle(join(HERE, 'entry.js'), main, workerSources)
+const metafile = await bundle(join(HERE, 'entry.js'), main, workerSources, files)
 if (options.metafile !== undefined) writeFileSync(resolve(options.metafile), JSON.stringify(metafile))
 const workerFiles = Object.keys(metafile.inputs).filter(input => existsSync(join(ROOT, input)) && !input.includes('node_modules') && /new URL\('\.\/worker\.js', import\.meta\.url\)/.test(readFileSync(join(ROOT, input), 'utf8')))
 const unbundled = workerFiles.filter(input => !WORKERS.includes(join(dirname(input), 'worker.js').split('\\').join('/')))
 if (unbundled.length > 0) throw new Error(`worker entries missing from WORKERS: ${unbundled.join(', ')}`)
+
+const writeClient = dir => Object.entries(client.files).map(([key, bytes]) => {
+  const path = join(dir, key)
+  mkdirSync(dirname(path), { recursive: true })
+  writeFileSync(path, bytes)
+  return [key, path]
+})
+const contents = `${specifiers.size} plugin modules, ${typertEntries.length} typert manifests, ${Object.keys(files).length} virtual files`
+
+if (options.script !== undefined) {
+  const out = resolve(options.script)
+  writeClient(out)
+  copyFileSync(main, join(out, 'freddie.cjs'))
+  const versionOf = (name, owner) => JSON.parse(readFileSync(join(ROOT, owner, 'node_modules', name, 'package.json'), 'utf8')).version
+  const natives = [`node-pty@${versionOf('node-pty', 'packages/subprocess/subprocess-local')}`, `sharp@${versionOf('sharp', 'packages/attachment/attachment-local')}`]
+  execFileSync('npm', ['install', '--prefix', out, '--no-save', '--no-package-lock', '--ignore-scripts', '--os', options.target, '--cpu', options.arch, ...natives], { stdio: 'inherit', shell: process.platform === 'win32' })
+  const pty = join(out, 'node_modules/node-pty')
+  for (const name of ['deps', 'src', 'third_party', 'scripts', 'typings']) rmSync(join(pty, name), { recursive: true, force: true })
+  for (const name of readdirSync(join(pty, 'prebuilds'))) if (name !== `${options.target}-${options.arch}`) rmSync(join(pty, 'prebuilds', name), { recursive: true })
+  if (options.keep === undefined) rmSync(work, { recursive: true, force: true })
+  console.log(`${out}: freddie.cjs ${statSync(join(out, 'freddie.cjs')).size} bytes, ${contents}`)
+  process.exit(0)
+}
 
 function findRipgrep() {
   if (options.ripgrep === 'none') return undefined
@@ -212,7 +253,7 @@ const config = {
   output: blob,
   disableExperimentalSEAWarning: true,
   useCodeCache: options['code-cache'] ?? options.node === process.execPath,
-  ...ripgrep === undefined ? {} : { assets: { rg: ripgrep } },
+  assets: { ...Object.fromEntries(writeClient(work)), ...ripgrep === undefined ? {} : { rg: ripgrep } },
 }
 writeFileSync(join(work, 'sea-config.json'), JSON.stringify(config, null, 2))
 execFileSync(process.execPath, ['--experimental-sea-config', join(work, 'sea-config.json')], { stdio: 'inherit' })
@@ -228,4 +269,4 @@ if (options.target === 'darwin') execFileSync('codesign', ['--sign', '-', out], 
 const blobBytes = statSync(blob).size
 if (options.keep === undefined) rmSync(work, { recursive: true, force: true })
 
-console.log(`${out}: ${statSync(out).size} bytes, ${blobBytes} blob bytes, ${specifiers.size} plugin modules, ${typertEntries.length} typert manifests, ${Object.keys(files).length} virtual files, ripgrep ${ripgrep === undefined ? 'not embedded' : 'embedded'}`)
+console.log(`${out}: ${statSync(out).size} bytes, ${blobBytes} blob bytes, ${contents}, ripgrep ${ripgrep === undefined ? 'not embedded' : 'embedded'}`)

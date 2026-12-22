@@ -23,12 +23,12 @@ export async function apply(ctx) {
     for (const dispose of disposers.reverse()) await dispose()
     throw error
   }
-  for (const spec of [
-    '@freddie/freddie-job-controller/remote',
-    '@freddie/freddie-api-workspace-files/remote',
+  for (const [spec, load] of [
+    ['@freddie/freddie-job-controller/remote', () => import('@freddie/freddie-job-controller/remote')],
+    ['@freddie/freddie-api-workspace-files/remote', () => import('@freddie/freddie-api-workspace-files/remote')],
   ]) {
     try {
-      disposers.push(await ctx.remote.$mount((await import(spec)).default))
+      disposers.push(await ctx.remote.$mount((await load()).default))
     } catch (error) {
       console.error(`client api: Remote contribution ${spec} failed to mount`, error)
     }

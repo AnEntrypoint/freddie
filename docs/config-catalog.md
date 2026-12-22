@@ -1934,6 +1934,8 @@ export interface Config {
   surfaceContext: boolean
   /** Explicit `--trusted-host` authorities from this invocation. */
   trustedHosts: string[]
+  /** The `--workspace` directory of this invocation, registered as a workspace at start. */
+  workspace?: string
 }
 ```
 

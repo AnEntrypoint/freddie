@@ -24,6 +24,7 @@ export const Config = z.object({
   printUrl: z.boolean().default(true),
   surfaceContext: z.boolean().default(true),
   trustedHosts: z.array(String).default([]),
+  workspace: z.string(),
 })
 
 const FREDDIE_WEB_URL = 'FREDDIE_WEB_URL'
@@ -43,11 +44,9 @@ function browserSharesThisHost(ctx) {
   return !launchedThroughSsh(ctx)
 }
 
-const BROWSER_OPENER_MODULE = import.meta.resolve('open')
-
-const BROWSER_OPENER_PROGRAM = `
+const browserOpenerProgram = () => `
 try {
-  const { default: open } = await import(${JSON.stringify(BROWSER_OPENER_MODULE)})
+  const { default: open } = await import(${JSON.stringify(import.meta.resolve('open'))})
   const launcher = await open(process.argv[1])
   process.exitCode = 0
 } catch (error) {
@@ -98,7 +97,7 @@ function resolveDistIndex() {
 function spawnBrowserLauncher(url) {
   return spawn(process.execPath, [
     '--input-type=module',
-    '--eval', BROWSER_OPENER_PROGRAM,
+    '--eval', browserOpenerProgram(),
     '--', url,
   ], {
     env: scrubbedParentEnv(),
@@ -156,6 +155,11 @@ export function apply(ctx, config) {
   const handoffBrowser = config.openBrowser && browserSharesThisHost(ctx)
   ctx.provide(WEB_RUNTIME_SERVICE, runtime)
   ctx.plugin(FrontendStatic, { distIndex: internals.resolveDistIndex() })
+  if (config.workspace !== undefined) {
+    ctx.inject(['workspaceRegistry'], async (workspaceCtx) => {
+      await workspaceCtx.workspaceRegistry.create(config.workspace)
+    })
+  }
   if (config.surfaceContext) {
     ctx.inject(['systemPrompt'], (promptCtx) => {
       addHarnessSourceSection(promptCtx, SOURCE_ROOT)
