@@ -76,6 +76,9 @@ const web = await startWeb({
     }
     mkdirSync(join(work, 'home', 'bin'), { recursive: true })
     mkdirSync(join(work, 'home-dir'))
+    const absent = join(work, 'home', '.agent-presets', 'absent')
+    mkdirSync(absent, { recursive: true })
+    writeFileSync(join(absent, 'agent.cordis.yml'), "- id: agent-harness\n  name: '@freddie/freddie-agent-harness'\n  config:\n    harness: absent\n")
     for (const harness of OUTSIDE) {
       const file = join(work, 'home', 'bin', harness)
       writeFileSync(file, `#!/bin/sh\nexec "${process.execPath}" "${STUB}" ${harness} "$@"\n`)
@@ -103,6 +106,10 @@ try {
     for (const answer of answers[words]) console.log(`${words} <- ${answer.replaceAll(workspace, 'WORKSPACE').slice(0, 700)}\n`)
     return answers[words]
   }
+
+  const { presets } = (await web.call('agentPreset.list', {})).value
+  assert.deepEqual(presets.filter(preset => preset.broken !== undefined).map(preset => preset.id), ['absent'])
+  assert.match(presets.find(preset => preset.id === 'absent').broken, /^Absent agent is not installed on this computer: /)
 
   const root = await chat('superagent')
   const first = await run(root, 'ROOT START')

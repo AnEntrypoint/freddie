@@ -8,7 +8,7 @@
 |---|---|
 | `register(harness)` | Adds a harness for the lifetime of the calling fiber and returns the disposer. A second harness with the same name fails with `HARNESS_TAKEN`. |
 | `get(name)` | The harness, or `UNKNOWN_HARNESS` with the names that exist. |
-| `list()` | `[{name, title, installed}]`; `installed` says whether the program resolves on this computer now. |
+| `list()` | `[{name, title, installed, problem?}]`; `installed` says whether the program resolves on this computer now, and `problem` says why not. |
 | `programOf(harness, signal)` | The absolute path of the program, or `NOT_INSTALLED` with what to do. |
 | `open(harness, {args, dir, env, signal})` | Starts the program in `dir` through `ctx.subprocess` and returns its `LineProcess`. The abort signal stops the whole process tree. |
 

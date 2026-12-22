@@ -342,7 +342,7 @@ export default class Superagent extends Service {
     return {
       peers: [...(await this.peersOf(root)).keys()],
       projects: [...new Set([...known, ...beside, ...inside])],
-      backends: [{ name: INTERNAL_BACKEND, title: 'Freddie', installed: true }, ...await this.ctx.get('harnesses')?.list() ?? []],
+      backends: [{ name: INTERNAL_BACKEND, title: 'Freddie', installed: true }, ...(await this.ctx.get('harnesses')?.list() ?? []).map(({ name, title, installed }) => ({ name, title, installed }))],
     }
   }
 

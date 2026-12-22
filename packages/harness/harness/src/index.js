@@ -41,7 +41,7 @@ export default class Harnesses extends Service {
     return Promise.all([...this.registered.values()].map(async harness => ({
       name: harness.name,
       title: harness.title,
-      installed: await this.programOf(harness).then(() => true, () => false),
+      ...await this.programOf(harness).then(() => ({ installed: true }), error => ({ installed: false, problem: error.message })),
     })))
   }
 

@@ -2490,14 +2490,15 @@ export function createApiProxy(ctx, defaults) {
         const presets = ctx.get('agentPresets')
         if (presets === undefined) return ok(request, { presets: [], authorable: false, hasDocument: false })
         const defaultId = presets.defaultId
+        const problems = new Map((await ctx.get('harnesses')?.list() ?? []).map(harness => [harness.name, harness.problem]))
         return ok(request, {
-          presets: (await presets.list()).map(preset => ({
-            id: preset.id,
-            trust: preset.trust,
-            isDefault: preset.id === defaultId,
-            ...preset.name === undefined ? {} : { name: preset.name },
-            ...preset.description === undefined ? {} : { description: preset.description },
-            ...preset.broken === undefined ? {} : { broken: preset.broken },
+          presets: (await presets.list()).map(({ id, trust, name, description, broken = problems.get(id) }) => ({
+            id,
+            trust,
+            isDefault: id === defaultId,
+            ...name === undefined ? {} : { name },
+            ...description === undefined ? {} : { description },
+            ...broken === undefined ? {} : { broken },
           })),
           authorable: presets.authorable,
           hasDocument: canOpenPaths(),
