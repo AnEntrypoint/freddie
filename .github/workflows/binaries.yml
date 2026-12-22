@@ -67,11 +67,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd dist
+          notes="Binaries built from main at $GITHUB_SHA."
+          if [ "${GITHUB_REF_TYPE}" != tag ]; then
+            built=$(echo freddie-*)
+            gh release download edge --repo "$GITHUB_REPOSITORY" --pattern 'freddie-*' --skip-existing || true
+            for file in freddie-*; do
+              [[ " $built " == *" $file "* ]] || notes+=" $file is from an earlier build."
+            done
+          fi
           sha256sum freddie-* > SHA256SUMS
           ls -l
           if [ "${GITHUB_REF_TYPE}" = tag ]; then
             gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes freddie-* SHA256SUMS
           else
             gh release delete edge --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag || true
-            gh release create edge --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "edge (main $GITHUB_SHA)" --notes "Binaries built from main at $GITHUB_SHA." freddie-* SHA256SUMS
+            gh release create edge --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "edge (main $GITHUB_SHA)" --notes "$notes" freddie-* SHA256SUMS
           fi
