@@ -94,8 +94,8 @@
     - id: computer-use
       name: '@freddie/freddie-computer-use'
 
-    - id: computer-use-agent-desktop
-      name: '@freddie/freddie-computer-use-agent-desktop'
+    - id: computer-use-freefall
+      name: '@freddie/freddie-computer-use-freefall'
 
     - id: browser-use
       name: '@freddie/freddie-browser-use'

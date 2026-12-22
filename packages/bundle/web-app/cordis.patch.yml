@@ -258,6 +258,9 @@
     - id: ui-settings-subagent
       name: '@freddie/freddie-client-ui-settings-subagent'
 
+    - id: ui-settings-computer-use
+      name: '@freddie/freddie-client-ui-settings-computer-use'
+
     - id: ui-settings-web-search
       name: '@freddie/freddie-client-ui-settings-web-search'
 

@@ -67,6 +67,7 @@
     "@freddie/freddie-client-ui-permission-presets": "*",
     "@freddie/freddie-client-ui-plan": "*",
     "@freddie/freddie-client-ui-settings-plugins": "*",
+    "@freddie/freddie-client-ui-settings-computer-use": "*",
     "@freddie/freddie-client-ui-settings-subagent": "*",
     "@freddie/freddie-client-ui-settings-web-search": "*",
     "@freddie/freddie-client-ui-user-questions": "*",

@@ -1,0 +1,58 @@
+{
+  "name": "@freddie/freddie-computer-use-freefall",
+  "description": "Computer-use provider and desktop tool over the Freefall program",
+  "version": "0.1.1-rc.2",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lanmower/freddie.git",
+    "directory": "packages/computer-use/computer-use-freefall"
+  },
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": {
+      "default": "./src/index.js"
+    },
+    "./src/*": "./src/*",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src/index.js"
+  ],
+  "license": "MIT",
+  "peerDependencies": {
+    "@freddie/cordis": "*",
+    "@freddie/freddie-agent-default-model": "*",
+    "@freddie/freddie-agent-gm": "*",
+    "@freddie/freddie-attachment": "*",
+    "@freddie/freddie-computer-use": "*",
+    "@freddie/freddie-credentials": "*",
+    "@freddie/freddie-llm": "*",
+    "@freddie/freddie-sandbox": "*",
+    "@freddie/freddie-settings": "*",
+    "@freddie/freddie-subprocess": "*",
+    "@freddie/freddie-tools": "*"
+  },
+  "dependencies": {
+    "@freddie/freddie-command-tool": "*",
+    "@freddie/freddie-runtime": "*",
+    "@freddie/schemastery": "*",
+    "gm-lib": "github:AnEntrypoint/gm-lib#1aa40441b881367e756480cc9b3b82980c8b54a0"
+  },
+  "devDependencies": {
+    "@freddie/cordis": "*",
+    "@freddie/freddie-agent-default-model": "*",
+    "@freddie/freddie-agent-gm": "*",
+    "@freddie/freddie-attachment": "*",
+    "@freddie/freddie-computer-use": "*",
+    "@freddie/freddie-credentials": "*",
+    "@freddie/freddie-llm": "*",
+    "@freddie/freddie-sandbox": "*",
+    "@freddie/freddie-settings": "*",
+    "@freddie/freddie-subprocess": "*",
+    "@freddie/freddie-tools": "*"
+  }
+}

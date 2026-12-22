@@ -149,7 +149,8 @@ export function toolRowModel(toolName, block, cwd, home) {
     && typeof block.resultView.title === 'string' && block.resultView.title !== ''
     ? block.resultView.title
     : undefined
-  const summary = resultTitle ?? (variant === 'others' && toolName !== '' && toolTitle === undefined
+  const callTitle = block.callView?.card === 'generic' && block.callView.title !== toolName ? block.callView.title : undefined
+  const summary = resultTitle ?? (variant === 'others' && callTitle ? firstLine(callTitle) : undefined) ?? (variant === 'others' && toolName !== '' && toolTitle === undefined
     ? `${toolName} · ${base}`
     : base)
   const output = done ? (resultText(block) || null) : null

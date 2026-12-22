@@ -51,7 +51,7 @@
     "@freddie/freddie-compaction-basic": "*",
     "@freddie/freddie-compaction-tool-result-pruner": "*",
     "@freddie/freddie-computer-use": "*",
-    "@freddie/freddie-computer-use-agent-desktop": "*",
+    "@freddie/freddie-computer-use-freefall": "*",
     "@freddie/freddie-credentials-local": "*",
     "@freddie/freddie-fs-local": "*",
     "@freddie/freddie-fs-observation-policy": "*",
