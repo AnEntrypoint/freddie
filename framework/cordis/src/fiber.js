@@ -422,10 +422,12 @@ export class Fiber {
     this.context.emit('internal/status', this, oldState)
 
     if (oldState !== FiberState.ACTIVE && this.state !== FiberState.ACTIVE) return
-    for (const key of Reflect.ownKeys(this.ctx.reflect.store)) {
-      const impl = this.ctx.reflect.store[key]
+    const { reflect } = this.ctx
+    const { store } = reflect
+    for (const key of Reflect.ownKeys(store)) {
+      const impl = store[key]
       if (impl.fiber !== this) continue
-      this.ctx.reflect.notify([impl.name])
+      reflect.notify([impl.name])
     }
   }
 
