@@ -92,7 +92,7 @@ export class ConnectionController {
 
       try {
         const timeout = new AbortController()
-        const { result: descriptionResult } = await this.api.host.describe({})
+        const { result: descriptionResult } = await this.api.host.describe({}, ac.signal)
         const streamsReady = await Promise.race([
           streamsOpen.then(() => true),
           sleep(this.config.streamOpenTimeoutMs, timeout.signal).then(() => false),

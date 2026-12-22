@@ -6,6 +6,10 @@ import { randomUuid } from './random-uuid.js'
 const MAX_INBOX_ITEMS = 2048
 
 export class WebApiClient extends AbstractApiClient {
+  constructor() {
+    super(null)
+  }
+
   doFetch(input, init) {
     return globalThis.fetch(input, init)
   }
