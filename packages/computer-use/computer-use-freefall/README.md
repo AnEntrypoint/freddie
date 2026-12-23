@@ -55,7 +55,7 @@ One line of JSON, and the picture for `observe` and `act`. Errors:
 
 ```text
 Error: model "<model>" does not declare image input: switch to a model that takes images, or give the whole task to op run_task
-Error: Freefall is not installed on this computer: open the Freefall app, or install the program from https://github.com/walidboulanouar/freefall, and set its path in the Computer use card of the settings when it is not on PATH (<reason>)
+Error: There is no freefall command on this computer: open the Freefall app, or install it from https://github.com/walidboulanouar/freefall, and set its path in the Computer use card of the settings when it is not on PATH (<reason>)
 Error: Freefall is not running: open the Freefall app
 Error: the settings of Freddie keep Freefall in mode "<mode>"
 Error: Freefall: <reason>
