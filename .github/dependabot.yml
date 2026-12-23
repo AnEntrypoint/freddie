@@ -5,6 +5,8 @@ updates:
     directory: "/"
     exclude-paths:
       - "framework/**"
+    ignore:
+      - dependency-name: "node-pty"
     schedule:
       interval: "cron"
       cronjob: "0 4 * * *"
