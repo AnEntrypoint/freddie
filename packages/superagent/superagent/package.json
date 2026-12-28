@@ -25,7 +25,7 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "gm-lib": "github:AnEntrypoint/gm-lib#0822a8bdd3c845fbff4c4c6181922dfaaa8e08f3",
+    "gm-lib": "github:AnEntrypoint/gm-lib#69d068a8986088387c9f131caef7dc405f0f8f2a",
     "@freddie/freddie-runtime": "*"
   },
   "peerDependencies": {
