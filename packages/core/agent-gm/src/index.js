@@ -36,7 +36,8 @@ export function apply(ctx, config) {
   if (config.streamIdleTimeoutMs < 1 || config.streamIdleTimeoutMs > 2_147_483_647) {
     throw new Error(`agent-gm: streamIdleTimeoutMs must be between 1 and 2147483647 (got ${config.streamIdleTimeoutMs})`)
   }
-  const engine = new GmEngine({ routeFor, transport: idleTimeout(thinkingOff(globalThis.fetch.bind(globalThis)), config.streamIdleTimeoutMs) })
+  const readImage = async ref => ctx.get('attachments')?.readImage(ref)
+  const engine = new GmEngine({ routeFor, readImage, transport: idleTimeout(thinkingOff(globalThis.fetch.bind(globalThis)), config.streamIdleTimeoutMs) })
   engine.routes = routes
   ctx.provide('agentEngine', engine)
   const host = ctx.get('gmSessionHost')

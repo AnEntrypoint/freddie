@@ -1,10 +1,39 @@
 const textOf = (blocks) => (blocks ?? []).filter(block => block.type === 'text').map(block => block.text).join('')
 
-const resultContentOf = (content) => {
+export const resultContentOf = (content) => {
   if (typeof content === 'string') return content
   if (!Array.isArray(content)) return JSON.stringify(content ?? null)
   if (content.every(block => block.type === 'text')) return content.map(block => block.text).join('')
-  return content.map(block => (block.type === 'image' ? { type: 'image', mediaType: block.mediaType ?? block.media_type, data: block.data } : { type: 'text', text: String(block.text ?? '') }))
+  return content.map((block) => {
+    if (block.type !== 'image') return { type: 'text', text: String(block.text ?? '') }
+    if (block.data === undefined) return { type: 'text', text: '[picture]' }
+    return { type: 'image', mediaType: block.mediaType ?? block.media_type, data: block.data }
+  })
+}
+
+const base64Of = (bytes) => {
+  let binary = ''
+  for (let at = 0; at < bytes.length; at += 0x8000) binary += String.fromCharCode(...bytes.subarray(at, at + 0x8000))
+  return btoa(binary)
+}
+
+const picturedBlock = async (block, readImage) => {
+  if (block.type !== 'image' || block.attachment === undefined) return block
+  const stored = await readImage(block.attachment)
+  if (stored === undefined) return block
+  return { type: 'image', mediaType: stored.ref.mediaType, data: base64Of(stored.data) }
+}
+
+export async function picturedContent(content, readImage) {
+  if (!Array.isArray(content)) return content
+  return Promise.all(content.map(block => picturedBlock(block, readImage)))
+}
+
+export async function picturedMessages(messages, readImage) {
+  return Promise.all(messages.map(async message => ({
+    ...message,
+    content: await Promise.all(message.content.map(async block => (block.type === 'tool-result' ? { ...block, content: await picturedContent(block.content, readImage) } : block))),
+  })))
 }
 
 const inputOf = (raw) => {

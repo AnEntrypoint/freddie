@@ -40,7 +40,7 @@
     "@freddie/freddie-command-tool": "*",
     "@freddie/freddie-runtime": "*",
     "@freddie/schemastery": "*",
-    "gm-lib": "github:AnEntrypoint/gm-lib#69d068a8986088387c9f131caef7dc405f0f8f2a"
+    "gm-lib": "github:AnEntrypoint/gm-lib#a6984256568a872ffda038eda3e9eca67480a263"
   },
   "devDependencies": {
     "@freddie/cordis": "*",

@@ -1,7 +1,7 @@
 import { callModel } from 'gm-lib'
 import { FINISH_KINDS, MessageRecorder } from '@freddie/freddie-agent'
 import { CONTEXT_WINDOW_EXCEEDED_CODE, LlmError, isContextWindowExceededError } from '@freddie/freddie-llm'
-import { toGmMessages, toGmTools } from './messages.js'
+import { picturedContent, picturedMessages, resultContentOf, toGmMessages, toGmTools } from './messages.js'
 import { AttemptProbe } from './failure.js'
 
 export const usageOf = (raw) => {
@@ -18,9 +18,10 @@ export const usageOf = (raw) => {
 const finishKindOf = (stopReason) => (stopReason === 'max_output_tokens' ? FINISH_KINDS.maxTokens : FINISH_KINDS.stop)
 
 export class GmEngine {
-  constructor({ routeFor, transport }) {
+  constructor({ routeFor, transport, readImage = async () => undefined }) {
     this.routeFor = routeFor
     this.transport = transport
+    this.readImage = readImage
     this.ownedAttempts = new WeakMap()
   }
 
@@ -47,7 +48,7 @@ export class GmEngine {
     const { provider, apiKey } = await this.routeFor(request.provider, request.model)
     let tools = toGmTools(request.tools ?? [])
     let current = request
-    const messages = toGmMessages(request.messages)
+    const messages = toGmMessages(await picturedMessages(request.messages, this.readImage))
     let recorder = new MessageRecorder(session, turn, step, source)
     for (let modelStep = 0; ; modelStep++) {
       if (modelStep > 0) {
@@ -58,7 +59,7 @@ export class GmEngine {
         current = (await headerFor(modelStep)).request
         tools = toGmTools(current.tools ?? [])
         recorder = new MessageRecorder(session, turn, step + modelStep, source)
-        if (entered.messages !== undefined) messages.splice(0, messages.length, ...toGmMessages(entered.messages))
+        if (entered.messages !== undefined) messages.splice(0, messages.length, ...toGmMessages(await picturedMessages(entered.messages, this.readImage)))
       }
       const owned = modelStep === 0
       const probe = new AttemptProbe()
@@ -98,7 +99,7 @@ export class GmEngine {
       for (const call of reply.toolCalls) {
         const claimed = recorder.claim(call.id, call.name)
         const outcome = await runToolCall(claimed, signal, step + modelStep)
-        messages.push({ role: 'tool', id: call.id, content: typeof outcome.content === 'string' ? outcome.content : (outcome.content ?? []).map(block => block.text ?? '').join('') })
+        messages.push({ role: 'tool', id: call.id, content: resultContentOf(await picturedContent(outcome.content ?? [], this.readImage)) })
         if (outcome.concluded) concluded = true
       }
       if (concluded) return { kind: 'completed' }
