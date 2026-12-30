@@ -8,7 +8,8 @@ const INTERNAL_BASE = 'http://freddie.internal'
 const CHANNEL_PATTERN = /^\/[A-Za-z0-9._~-]+$/
 const ENDPOINT_SEGMENT_PATTERN = /^[A-Za-z0-9_$.-]+$/
 
-export function createWebConnectionRpc() {
+export function createWebConnectionRpc(doFetch) {
+  const send = doFetch ?? ((input, init) => globalThis.fetch(input, init))
   return {
     async call(channel, endpoint, payload, signal) {
       assertTarget(channel, endpoint)
@@ -19,7 +20,7 @@ export function createWebConnectionRpc() {
         method: endpoint,
         payload,
       }
-      const response = await fetch(
+      const response = await send(
         new URL(`${channel}/${endpoint}`, resolveBase()),
         {
           method: 'POST',
