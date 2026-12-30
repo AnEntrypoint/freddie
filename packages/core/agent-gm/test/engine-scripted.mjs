@@ -48,4 +48,19 @@ assert.equal(rejecting.requests.length, 1, 'a rejected step sends no further req
 const overflow = scriptedProvider([{ status: 400, error: 'This model\'s maximum context length is 1000 tokens' }])
 const overflowEngine = new GmEngine({ routeFor: async () => ({ provider: resolveProvider(fakeSettings()), apiKey: 'k' }), transport: overflow.fetch })
 await assert.rejects(() => overflowEngine.call({ provider: resolveProvider(fakeSettings()), apiKey: 'k', messages: [{ role: 'user', content: 'x' }], tools: [] }), error => error.code === 'CONTEXT_WINDOW_EXCEEDED' && error.failure.status === 400)
-console.log('engine over gm-lib: streamed arguments, cached tokens subtracted, tool result returned, two requests, entered messages forwarded, rejected step stops, context overflow classified')
+const seeing = scriptedProvider([
+  { text: 'looking', tools: [{ id: 'call_2', name: 'read', args: {} }] },
+  { text: 'seen' },
+])
+const stored = { a: Uint8Array.of(1, 2, 3), b: Uint8Array.of(4, 5, 6) }
+const seeingEngine = new GmEngine({ routeFor: async () => ({ provider: resolveProvider(fakeSettings()), apiKey: 'k' }), transport: seeing.fetch, readImage: async ref => ({ ref: { ...ref, mediaType: 'image/jpeg' }, data: stored[ref.attachmentId] }) })
+const picture = id => ({ type: 'image', attachment: { attachmentId: id } })
+const history = [
+  ...request.messages,
+  { role: 'assistant', content: [{ type: 'tool-call', id: 'call_1', name: 'read', arguments: '{}' }] },
+  { role: 'user', content: [{ type: 'tool-result', toolCallId: 'call_1', content: [{ type: 'text', text: 'earlier' }, picture('a')] }] },
+]
+await seeingEngine.step({ request: { ...request, messages: history }, turn: 1, step: 1, session, signal: undefined, runToolCall: async () => ({ content: [{ type: 'text', text: 'now' }, picture('b')] }), enterStep: async () => ({ kind: 'enter' }), headerFor: async () => ({ request }) })
+const sent = seeing.requests.map(each => each.body.messages.flatMap(message => (Array.isArray(message.content) ? message.content.filter(part => part.type === 'image_url').map(part => part.image_url.url) : [])))
+assert.deepEqual(sent, [['data:image/jpeg;base64,AQID'], ['data:image/jpeg;base64,AQID', 'data:image/jpeg;base64,BAUG']], 'pictures of earlier and new tool results reach the model')
+console.log('engine over gm-lib: streamed arguments, cached tokens subtracted, tool result returned, two requests, entered messages forwarded, rejected step stops, context overflow classified, tool-result pictures sent as images')
