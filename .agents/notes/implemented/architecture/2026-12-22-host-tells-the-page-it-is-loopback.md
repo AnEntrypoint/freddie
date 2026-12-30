@@ -10,7 +10,7 @@ The client judged whether its Host is local from `location.hostname`. thebird sh
 
 The Host half of `client-connection` writes `__FREDDIE_HOST_IS_LOOPBACK__` into each index it serves, from the `Host` header of that request, with the same classification that the `/api` fence uses. `ctx.connection.isLoopback` is that value. `webserver/index-inject` listeners receive the request as their second argument.
 
-This replaces the page hooks of the in-page Host, which has no user left: `__FREDDIE_TRANSPORT__` (`createApiClient`, `fetch`, `importModule`, `loadBundle`, `isLoopback`) and `__FREDDIE_FILE_UPLOAD__`. The loose-module snapshot of the Web client (`scripts/snapshot-web-client.js` and its release workflow) went with them: its only consumer embedded the client in a static page and now opens the [bundled web profile](../feature/2026-12-14-single-file-sea-binary.md) instead.
+This replaces the page hooks of the in-page Host, taken to have no user left (web-xfce used two members of the first, restored by [a page may bring its own transport](2026-12-30-a-page-may-bring-its-own-transport.md)): `__FREDDIE_TRANSPORT__` (`createApiClient`, `fetch`, `importModule`, `loadBundle`, `isLoopback`) and `__FREDDIE_FILE_UPLOAD__`. The loose-module snapshot of the Web client (`scripts/snapshot-web-client.js` and its release workflow) went with them: its only consumer embedded the client in a static page and now opens the [bundled web profile](../feature/2026-12-14-single-file-sea-binary.md) instead.
 
 ## Alternatives considered
 

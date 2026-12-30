@@ -11,8 +11,9 @@ export {
 export const inject = []
 
 export function apply(ctx) {
-  const api = new WebApiClient()
-  const rpc = createWebConnectionRpc()
+  const transport = globalThis.__FREDDIE_TRANSPORT__
+  const api = transport?.createApiClient() ?? new WebApiClient()
+  const rpc = createWebConnectionRpc(transport?.fetch)
   let started = false
   let description
   let state = 'connecting'
