@@ -78,11 +78,13 @@ export class ConnectionController {
       ])
 
       let finishGeneration = () => {}
+      let cause
       const failed = new Promise((resolve) => {
         let finished = false
-        finishGeneration = () => {
+        finishGeneration = (error) => {
           if (finished) return
           finished = true
+          cause = error
           if (gen === this.generation && !ac.signal.aborted) ac.abort()
           resolve()
         }
@@ -108,7 +110,8 @@ export class ConnectionController {
           this.callSink(() => { this.sinks.onConnected?.(descriptionResult.value) })
         }
       } catch (error) {
-        if (this.running) this.emitFailure(error instanceof Error ? error.message : String(error))
+        const reason = ac.signal.aborted ? cause ?? new Error('The host closed its event streams during the handshake.') : error
+        if (this.running) this.emitFailure(reason instanceof Error ? reason.message : String(reason))
         finishGeneration()
       }
 
@@ -141,14 +144,19 @@ export class ConnectionController {
     sink,
     onEnd,
   ) {
+    let failure
     try {
       for await (const envelope of stream) {
-        if (envelope.payload.type === 'stream/error') break
+        if (envelope.payload.type === 'stream/error') {
+          failure = new Error(envelope.payload.error.message)
+          break
+        }
         if (sink !== undefined) this.callSink(() => { sink(envelope) })
       }
-    } catch {
+    } catch (error) {
+      failure = error
     }
-    onEnd()
+    onEnd(failure)
   }
 
   callSink(fn) {
