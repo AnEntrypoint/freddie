@@ -227,6 +227,10 @@
   scroll-padding-block-end: var(--freddie-composer-height, 0px);
 }
 
+.freddie-conversationRoot__scrollBody:has(> .freddie-conversationRoot__composerSeat:focus-within) {
+  scroll-padding-block-end: 0px;
+}
+
 .freddie-conversationRoot__root[data-phase='active'] .freddie-conversationRoot__viewArea {
   flex: 1 0 auto;
   min-height: auto;
